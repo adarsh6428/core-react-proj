@@ -1152,11 +1152,13 @@ Each component must have:
 
 The order is based on dependency graph and building-block priority:
 
-### Phase 1 — Foundation & Hooks
+### Phase 1 — Foundation & Hooks ✅
 
-1. Shared hooks (`useControllable`, `useId`, `useClickOutside`, `useFloating`, `useFocusTrap`, `useMediaQuery`)
-2. Semantic color tokens expansion in `src/index.css`
-3. Button enhancement (loading, icons)
+1. ~~Shared hooks (`useControllable`, `useId`, `useClickOutside`, `useFloating`, `useFocusTrap`, `useMediaQuery`)~~
+2. ~~Semantic color tokens expansion in `src/index.css`~~
+3. ~~Button enhancement (loading, icons)~~
+
+> **Completed** — commit `544a8f2`
 
 ### Phase 2 — Core Form Inputs
 
@@ -1172,12 +1174,14 @@ The order is based on dependency graph and building-block priority:
 10. Slider
 11. DatePicker (single → range → age)
 
-### Phase 4 — Disclosure & Overlay
+### Phase 4 — Disclosure & Overlay ✅
 
-12. Tooltip
-13. Modal
-14. Menu
-15. Accordion
+12. ~~Tooltip~~
+13. ~~Modal~~
+14. ~~Menu~~
+15. ~~Accordion~~
+
+> **Completed** — commit `e06ea43`
 
 ### Phase 5 — Navigation & Layout
 
