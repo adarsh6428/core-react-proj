@@ -2,6 +2,31 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Button, BUTTON_SIZES, BUTTON_VARIANTS } from './button'
 
+// Simple inline SVG icons for stories (no icon library needed)
+function PlusIcon() {
+    return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M12 5v14M5 12h14" />
+        </svg>
+    )
+}
+
+function ArrowRightIcon() {
+    return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M5 12h14M12 5l7 7-7 7" />
+        </svg>
+    )
+}
+
+function DownloadIcon() {
+    return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" />
+        </svg>
+    )
+}
+
 const meta = {
     title: 'Components/Button',
     component: Button,
@@ -14,7 +39,10 @@ const meta = {
         size: { control: 'select', options: [...BUTTON_SIZES] },
         fullWidth: { control: 'boolean' },
         disabled: { control: 'boolean' },
+        loading: { control: 'boolean' },
         onClick: { table: { disable: true } },
+        startIcon: { table: { disable: true } },
+        endIcon: { table: { disable: true } },
     },
     parameters: {
         docs: {
@@ -56,6 +84,68 @@ export const FullWidth: Story = {
 
 export const Disabled: Story = {
     args: { disabled: true, children: 'Disabled' },
+}
+
+export const Loading: Story = {
+    args: { loading: true, children: 'Saving...' },
+}
+
+export const LoadingOutlined: Story = {
+    args: { loading: true, variant: 'outlined', children: 'Loading...' },
+}
+
+export const WithStartIcon: Story = {
+    args: {
+        startIcon: <PlusIcon />,
+        children: 'Add item',
+    },
+}
+
+export const WithEndIcon: Story = {
+    args: {
+        endIcon: <ArrowRightIcon />,
+        children: 'Continue',
+    },
+}
+
+export const WithBothIcons: Story = {
+    args: {
+        startIcon: <DownloadIcon />,
+        endIcon: <ArrowRightIcon />,
+        children: 'Download',
+    },
+}
+
+export const IconSizes: Story = {
+    render: () => (
+        <div className="flex items-center gap-4">
+            <Button size="sm" startIcon={<PlusIcon />}>
+                Small
+            </Button>
+            <Button size="md" startIcon={<PlusIcon />}>
+                Medium
+            </Button>
+            <Button size="lg" startIcon={<PlusIcon />}>
+                Large
+            </Button>
+        </div>
+    ),
+}
+
+export const LoadingSizes: Story = {
+    render: () => (
+        <div className="flex items-center gap-4">
+            <Button size="sm" loading>
+                Small
+            </Button>
+            <Button size="md" loading>
+                Medium
+            </Button>
+            <Button size="lg" loading>
+                Large
+            </Button>
+        </div>
+    ),
 }
 
 export const CombinedProps: Story = {

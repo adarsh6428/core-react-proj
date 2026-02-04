@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
 export const BUTTON_VARIANTS = [
     'contained',
@@ -15,6 +15,12 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     variant?: ButtonVariant
     size?: ButtonSize
     fullWidth?: boolean
+    /** Show loading spinner and disable interaction */
+    loading?: boolean
+    /** Icon element placed before children */
+    startIcon?: ReactNode
+    /** Icon element placed after children */
+    endIcon?: ReactNode
 }
 
 const variantClasses: Record<ButtonVariant, string> = {
@@ -32,16 +38,57 @@ const sizeClasses: Record<ButtonSize, string> = {
     lg: 'h-12 px-6 text-base gap-2.5',
 }
 
+const spinnerSizeClasses: Record<ButtonSize, string> = {
+    sm: 'h-3.5 w-3.5',
+    md: 'h-4 w-4',
+    lg: 'h-5 w-5',
+}
+
+const iconSizeClasses: Record<ButtonSize, string> = {
+    sm: '[&>svg]:h-3.5 [&>svg]:w-3.5',
+    md: '[&>svg]:h-4 [&>svg]:w-4',
+    lg: '[&>svg]:h-5 [&>svg]:w-5',
+}
+
+function Spinner({ className }: { className: string }) {
+    return (
+        <svg
+            className={`animate-spin ${className}`}
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+        >
+            <circle
+                className="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                strokeWidth="4"
+            />
+            <path
+                className="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+            />
+        </svg>
+    )
+}
+
 export function Button({
     variant = 'contained',
     size = 'md',
     fullWidth = false,
+    loading = false,
+    startIcon,
+    endIcon,
     className = '',
     disabled,
     children,
     ...rest
 }: ButtonProps) {
     const isLink = variant === 'link'
+    const isDisabled = disabled || loading
 
     const classes = [
         'inline-flex items-center justify-center rounded-md border font-medium',
@@ -50,15 +97,30 @@ export function Button({
         'disabled:pointer-events-none disabled:opacity-50',
         variantClasses[variant],
         isLink ? '' : sizeClasses[size],
+        iconSizeClasses[size],
         fullWidth ? 'w-full' : '',
+        loading ? 'pointer-events-none' : '',
         className,
     ]
         .filter(Boolean)
         .join(' ')
 
+    const leadingElement = loading ? (
+        <Spinner className={spinnerSizeClasses[size]} />
+    ) : (
+        startIcon
+    )
+
     return (
-        <button className={classes} disabled={disabled} {...rest}>
+        <button
+            className={classes}
+            disabled={isDisabled}
+            aria-busy={loading || undefined}
+            {...rest}
+        >
+            {leadingElement}
             {children}
+            {!loading && endIcon}
         </button>
     )
 }
