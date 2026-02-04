@@ -1223,8 +1223,13 @@ RHF wrappers live in the client layer (e.g., `src/lib/rhf.tsx` or equivalent). E
 ```tsx
 // Client layer — RHF wrapper example
 export function RHFTextField<T extends FieldValues>({
-    control, name, ...rest
-}: { control: Control<T>; name: Path<T> } & Omit<TextFieldProps, 'value' | 'onChange'>) {
+    control,
+    name,
+    ...rest
+}: { control: Control<T>; name: Path<T> } & Omit<
+    TextFieldProps,
+    'value' | 'onChange'
+>) {
     const { field, fieldState } = useController({ control, name })
     return <TextField {...rest} {...field} error={fieldState.error?.message} />
 }
@@ -1251,7 +1256,10 @@ Core components own their default styles. The client layer can customize them th
 1. **Default `className` in RHF wrappers** (primary approach) — Since every form component flows through an RHF wrapper, the wrapper is the natural place to inject client-specific class defaults. Per-usage `className` still wins because core components merge `className` last.
 
     ```tsx
-    export function RHFTextField<T extends FieldValues>({ className, ...rest }: RHFTextFieldProps<T>) {
+    export function RHFTextField<T extends FieldValues>({
+        className,
+        ...rest
+    }: RHFTextFieldProps<T>) {
         const { field, fieldState } = useController({ control, name })
         return (
             <TextField
@@ -1283,8 +1291,8 @@ Core components own their default styles. The client layer can customize them th
 | Multi-part components       | Flat API (items array) initially       | Compound pattern (Component.Sub) | Flat API ships faster; compound pattern will be defined later once usage patterns are clear |
 | Ref handling                | React 19 native ref prop               | `React.forwardRef`               | React 19 passes ref as a regular prop — `forwardRef` wrapper is no longer needed            |
 | Animation approach          | CSS transitions + `grid-template-rows` | Framer Motion / JS animation     | Zero-dependency, performant, `prefers-reduced-motion` trivial to support                    |
-| RHF integration             | Thin wrappers in client layer          | RHF props baked into core        | Core stays framework-agnostic; wrappers are trivial glue; no dead weight outside forms     |
-| Style overrides             | Default className in RHF wrappers      | Theme provider / config object   | No extra abstraction; wrappers are already the single point of contact between layers      |
+| RHF integration             | Thin wrappers in client layer          | RHF props baked into core        | Core stays framework-agnostic; wrappers are trivial glue; no dead weight outside forms      |
+| Style overrides             | Default className in RHF wrappers      | Theme provider / config object   | No extra abstraction; wrappers are already the single point of contact between layers       |
 
 ---
 
