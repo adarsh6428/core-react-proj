@@ -1,0 +1,31 @@
+{
+    "appTitle": "mock-proj",
+    "language": "Language",
+    "languages": {
+        "en": "English",
+        "hi": "हिन्दी"
+    },
+    "form": {
+        "title": "User Registration",
+        "description": "Example form with react-hook-form + zod + shadcn",
+        "username": "Username",
+        "usernamePlaceholder": "johndoe",
+        "usernameDescription": "Your public display name",
+        "email": "Email",
+        "emailPlaceholder": "john@example.com",
+        "role": "Role",
+        "rolePlaceholder": "Select a role",
+        "roleAdmin": "Admin",
+        "roleUser": "User",
+        "roleGuest": "Guest",
+        "agreeToTerms": "I agree to the terms and conditions",
+        "submit": "Submit"
+    },
+    "validation": {
+        "usernameMin": "Username must be at least 3 characters",
+        "usernameMax": "Username must not exceed 20 characters",
+        "emailInvalid": "Invalid email address",
+        "roleRequired": "Please select a role",
+        "agreeRequired": "You must agree to terms"
+    }
+}

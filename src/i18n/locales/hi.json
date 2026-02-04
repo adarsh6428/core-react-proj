@@ -1,0 +1,31 @@
+{
+    "appTitle": "mock-proj",
+    "language": "भाषा",
+    "languages": {
+        "en": "English",
+        "hi": "हिन्दी"
+    },
+    "form": {
+        "title": "उपयोगकर्ता पंजीकरण",
+        "description": "react-hook-form + zod + shadcn के साथ उदाहरण फ़ॉर्म",
+        "username": "उपयोगकर्ता नाम",
+        "usernamePlaceholder": "johndoe",
+        "usernameDescription": "आपका सार्वजनिक प्रदर्शन नाम",
+        "email": "ईमेल",
+        "emailPlaceholder": "john@example.com",
+        "role": "भूमिका",
+        "rolePlaceholder": "भूमिका चुनें",
+        "roleAdmin": "व्यवस्थापक",
+        "roleUser": "उपयोगकर्ता",
+        "roleGuest": "अतिथि",
+        "agreeToTerms": "मैं नियम और शर्तों से सहमत हूँ",
+        "submit": "जमा करें"
+    },
+    "validation": {
+        "usernameMin": "उपयोगकर्ता नाम कम से कम 3 अक्षर का होना चाहिए",
+        "usernameMax": "उपयोगकर्ता नाम 20 अक्षरों से अधिक नहीं होना चाहिए",
+        "emailInvalid": "अमान्य ईमेल पता",
+        "roleRequired": "कृपया एक भूमिका चुनें",
+        "agreeRequired": "आपको शर्तों से सहमत होना होगा"
+    }
+}
