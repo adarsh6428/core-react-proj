@@ -12,7 +12,7 @@ const meta = {
     },
     decorators: [
         (Story) => (
-            <div className="flex min-h-[300px] items-start justify-center pt-8">
+            <div className="flex min-h-75 items-start justify-center pt-8">
                 <Story />
             </div>
         ),
