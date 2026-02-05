@@ -10,7 +10,7 @@ export type { CheckboxProps, CheckboxSize } from './checkbox'
 export { Chip } from './chip'
 export type { ChipProps } from './chip'
 
-export { InfoBox } from './info-box'
+export { InfoBox, INFO_BOX_VARIANTS } from './info-box'
 export type { InfoBoxProps, InfoBoxVariant } from './info-box'
 
 export { Menu } from './menu'

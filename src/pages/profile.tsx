@@ -1,0 +1,254 @@
+import { useState } from 'react'
+
+import { Button } from '@/components/button'
+import { TextField } from '@/components/text-field'
+import { Textarea } from '@/components/textarea'
+import { Checkbox } from '@/components/checkbox'
+import { Radio } from '@/components/radio'
+import { Toggle } from '@/components/toggle'
+import { InfoBox } from '@/components/info-box'
+
+// Simple inline SVG icons
+function UserIcon() {
+    return (
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+        >
+            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+        </svg>
+    )
+}
+
+function CheckCircleIcon() {
+    return (
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+        >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9 12l2 2 4-4" />
+        </svg>
+    )
+}
+
+export default function ProfilePage() {
+    const [formData, setFormData] = useState({
+        firstName: '',
+        lastName: '',
+        email: '',
+        phone: '',
+        bio: '',
+        newsletter: false,
+        emailNotifications: true,
+    })
+
+    const [accountType, setAccountType] = useState('personal')
+
+    const accountTypeOptions = [
+        { value: 'personal', label: 'Personal Account' },
+        { value: 'business', label: 'Business Account' },
+        { value: 'enterprise', label: 'Enterprise Account' },
+    ]
+
+    const handleInputChange = (
+        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    ) => {
+        const { name, value } = e.target
+        setFormData((prev) => ({ ...prev, [name]: value }))
+    }
+
+    const handleCheckboxChange = (name: string, checked: boolean) => {
+        setFormData((prev) => ({ ...prev, [name]: checked }))
+    }
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault()
+        console.log('Form submitted:', { ...formData, accountType })
+        alert('Profile updated successfully!')
+    }
+
+    return (
+        <div className="space-y-8 max-w-3xl">
+            {/* Header */}
+            <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                    <div className="p-3 bg-primary/10 rounded-full text-primary">
+                        <UserIcon />
+                    </div>
+                    <div>
+                        <h2 className="text-3xl font-bold">Profile Settings</h2>
+                        <p className="text-muted-foreground">
+                            Manage your account information and preferences
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            {/* Info Box */}
+            <InfoBox variant="info" title="Form Components Demo">
+                This page demonstrates various form components from the library
+                including TextField, Textarea, Checkbox, Radio, and Toggle.
+            </InfoBox>
+
+            {/* Form */}
+            <form onSubmit={handleSubmit} className="space-y-8">
+                {/* Personal Information Section */}
+                <section className="border rounded-lg p-6 bg-white shadow-sm space-y-6">
+                    <div className="border-b pb-2">
+                        <h3 className="text-xl font-semibold">
+                            Personal Information
+                        </h3>
+                        <p className="text-sm text-muted-foreground">
+                            Update your personal details
+                        </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <TextField
+                            label="First Name"
+                            name="firstName"
+                            value={formData.firstName}
+                            onChange={handleInputChange}
+                            placeholder="Enter your first name"
+                        />
+
+                        <TextField
+                            label="Last Name"
+                            name="lastName"
+                            value={formData.lastName}
+                            onChange={handleInputChange}
+                            placeholder="Enter your last name"
+                        />
+                    </div>
+
+                    <TextField
+                        label="Email Address"
+                        name="email"
+                        fieldType="email"
+                        value={formData.email}
+                        onChange={handleInputChange}
+                        placeholder="your.email@example.com"
+                    />
+
+                    <TextField
+                        label="Phone Number"
+                        name="phone"
+                        fieldType="phone"
+                        value={formData.phone}
+                        onChange={handleInputChange}
+                        placeholder="+1 (555) 123-4567"
+                    />
+
+                    <Textarea
+                        label="Bio"
+                        name="bio"
+                        value={formData.bio}
+                        onChange={handleInputChange}
+                        placeholder="Tell us about yourself..."
+                        rows={4}
+                        helperText="Brief description for your profile"
+                    />
+                </section>
+
+                {/* Account Type Section */}
+                <section className="border rounded-lg p-6 bg-white shadow-sm space-y-6">
+                    <div className="border-b pb-2">
+                        <h3 className="text-xl font-semibold">Account Type</h3>
+                        <p className="text-sm text-muted-foreground">
+                            Select your account type
+                        </p>
+                    </div>
+
+                    <Radio
+                        options={accountTypeOptions}
+                        value={accountType}
+                        onChange={setAccountType}
+                        orientation="vertical"
+                    />
+                </section>
+
+                {/* Preferences Section */}
+                <section className="border rounded-lg p-6 bg-white shadow-sm space-y-6">
+                    <div className="border-b pb-2">
+                        <h3 className="text-xl font-semibold">Preferences</h3>
+                        <p className="text-sm text-muted-foreground">
+                            Manage your notification settings
+                        </p>
+                    </div>
+
+                    <div className="space-y-4">
+                        <div className="flex items-center justify-between p-4 border rounded-lg">
+                            <div className="flex-1">
+                                <label className="font-medium">
+                                    Email Notifications
+                                </label>
+                                <p className="text-sm text-muted-foreground">
+                                    Receive email updates about your account
+                                </p>
+                            </div>
+                            <Toggle
+                                checked={formData.emailNotifications}
+                                onChange={(checked) =>
+                                    handleCheckboxChange(
+                                        'emailNotifications',
+                                        checked
+                                    )
+                                }
+                            />
+                        </div>
+
+                        <Checkbox
+                            label="Subscribe to newsletter"
+                            checked={formData.newsletter}
+                            onChange={(e) =>
+                                handleCheckboxChange('newsletter', e.target.checked)
+                            }
+                            description="Get weekly updates about new features and improvements"
+                        />
+                    </div>
+                </section>
+
+                {/* Form Actions */}
+                <div className="flex items-center gap-3">
+                    <Button type="submit" variant="contained">
+                        Save Changes
+                    </Button>
+                    <Button
+                        type="button"
+                        variant="outlined"
+                        onClick={() => {
+                            setFormData({
+                                firstName: '',
+                                lastName: '',
+                                email: '',
+                                phone: '',
+                                bio: '',
+                                newsletter: false,
+                                emailNotifications: true,
+                            })
+                            setAccountType('personal')
+                        }}
+                    >
+                        Reset
+                    </Button>
+                </div>
+            </form>
+
+            {/* Success Message (could be shown conditionally) */}
+            <InfoBox
+                variant="success"
+                icon={<CheckCircleIcon />}
+                title="Auto-save Enabled"
+                className="hidden"
+            >
+                Your changes are automatically saved as you type.
+            </InfoBox>
+        </div>
+    )
+}

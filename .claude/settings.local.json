@@ -14,7 +14,8 @@
       "Bash(taskkill:*)",
       "Bash(npx serve:*)",
       "Bash(npx storybook@latest upgrade:*)",
-      "Bash(tree:*)"
+      "Bash(tree:*)",
+      "Bash(npm run build:*)"
     ]
   }
 }

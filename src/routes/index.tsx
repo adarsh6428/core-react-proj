@@ -17,6 +17,34 @@ export const router = createBrowserRouter([
                     })),
             },
             {
+                path: PATHS.DASHBOARD,
+                lazy: () =>
+                    import('@/pages/dashboard').then((m) => ({
+                        Component: m.default,
+                    })),
+            },
+            {
+                path: PATHS.COMPONENTS,
+                lazy: () =>
+                    import('@/pages/components').then((m) => ({
+                        Component: m.default,
+                    })),
+            },
+            {
+                path: PATHS.ABOUT,
+                lazy: () =>
+                    import('@/pages/about').then((m) => ({
+                        Component: m.default,
+                    })),
+            },
+            {
+                path: PATHS.PROFILE,
+                lazy: () =>
+                    import('@/pages/profile').then((m) => ({
+                        Component: m.default,
+                    })),
+            },
+            {
                 path: '*',
                 lazy: () =>
                     import('@/pages/not-found').then((m) => ({
