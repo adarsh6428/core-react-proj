@@ -55,10 +55,20 @@ function ModalDemo({
 }
 
 export const Default: Story = {
+    args: {
+        open: false,
+        onClose: () => {},
+        children: null,
+    },
     render: () => <ModalDemo title="Default Modal" />,
 }
 
 export const WithDescription: Story = {
+    args: {
+        open: false,
+        onClose: () => {},
+        children: null,
+    },
     render: () => (
         <ModalDemo
             title="Confirm Action"
@@ -72,6 +82,12 @@ export const WithDescription: Story = {
 }
 
 export const Small: Story = {
+    args: {
+        open: false,
+        onClose: () => {},
+        children: null,
+        size: 'sm',
+    },
     render: () => (
         <ModalDemo title="Small Modal" size="sm">
             <p className="text-foreground">A compact modal for simple confirmations.</p>
@@ -80,6 +96,12 @@ export const Small: Story = {
 }
 
 export const Large: Story = {
+    args: {
+        open: false,
+        onClose: () => {},
+        children: null,
+        size: 'lg',
+    },
     render: () => (
         <ModalDemo title="Large Modal" size="lg">
             <p className="text-foreground">
@@ -90,6 +112,12 @@ export const Large: Story = {
 }
 
 export const Fullscreen: Story = {
+    args: {
+        open: false,
+        onClose: () => {},
+        children: null,
+        size: 'fullscreen',
+    },
     render: () => (
         <ModalDemo title="Fullscreen Modal" size="fullscreen">
             <p className="text-foreground">
@@ -100,6 +128,11 @@ export const Fullscreen: Story = {
 }
 
 export const NoTitle: Story = {
+    args: {
+        open: false,
+        onClose: () => {},
+        children: null,
+    },
     render: () => (
         <ModalDemo description="A modal without a visible title">
             <div className="pt-4">
@@ -113,6 +146,12 @@ export const NoTitle: Story = {
 }
 
 export const NoBackdropClose: Story = {
+    args: {
+        open: false,
+        onClose: () => {},
+        children: null,
+        closeOnBackdropClick: false,
+    },
     render: () => (
         <ModalDemo
             title="Persistent Modal"
@@ -127,6 +166,11 @@ export const NoBackdropClose: Story = {
 }
 
 export const ScrollableContent: Story = {
+    args: {
+        open: false,
+        onClose: () => {},
+        children: null,
+    },
     render: () => (
         <ModalDemo title="Scrollable Content">
             <div className="space-y-4">
@@ -143,6 +187,11 @@ export const ScrollableContent: Story = {
 }
 
 export const WithFormContent: Story = {
+    args: {
+        open: false,
+        onClose: () => {},
+        children: null,
+    },
     render: () => (
         <ModalDemo title="Edit Profile">
             <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>

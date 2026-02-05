@@ -10,5 +10,11 @@ export type { MenuItemConfig, MenuProps } from './menu'
 export { Modal } from './modal'
 export type { ModalProps } from './modal'
 
+export { Stepper } from './stepper'
+export type { Step, StepperProps } from './stepper'
+
+export { Tabs } from './tabs'
+export type { TabItem, TabsProps } from './tabs'
+
 export { Tooltip } from './tooltip'
 export type { TooltipProps } from './tooltip'

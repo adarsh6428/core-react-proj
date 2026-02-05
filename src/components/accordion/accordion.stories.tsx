@@ -75,6 +75,9 @@ export const WithDisabledItem: Story = {
 }
 
 export const Controlled: Story = {
+    args: {
+        items: sampleItems,
+    },
     render: () => {
         const [value, setValue] = useState<string | string[]>('item-2')
         return (
@@ -94,6 +97,10 @@ export const Controlled: Story = {
 }
 
 export const ControlledMultiple: Story = {
+    args: {
+        items: sampleItems,
+        type: 'multiple',
+    },
     render: () => {
         const [value, setValue] = useState<string | string[]>([
             'item-1',
