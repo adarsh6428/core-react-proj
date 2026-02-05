@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, type HTMLAttributes, type ReactNode } from 'react'
+import { useState, useRef, useEffect, type HTMLAttributes } from 'react'
 
 export const TRUNCATE_POSITIONS = ['start', 'middle', 'end'] as const
 export type TruncatePosition = (typeof TRUNCATE_POSITIONS)[number]
@@ -29,7 +29,6 @@ export function Truncate({
     ...rest
 }: TruncateProps) {
     const [isTruncated, setIsTruncated] = useState(false)
-    const [showTooltipState, setShowTooltipState] = useState(false)
     const textRef = useRef<HTMLDivElement>(null)
 
     useEffect(() => {
@@ -87,8 +86,6 @@ export function Truncate({
                 className={lineClampClasses}
                 style={style}
                 title={showTooltip && isTruncated ? children : undefined}
-                onMouseEnter={() => showTooltip && setShowTooltipState(true)}
-                onMouseLeave={() => setShowTooltipState(false)}
                 {...rest}
             >
                 {children}
