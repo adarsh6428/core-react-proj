@@ -4,7 +4,17 @@
       "Bash(npm install:*)",
       "Bash(npm run dev:*)",
       "Bash(npm run lint:*)",
-      "Bash(npm run build-storybook:*)"
+      "Bash(npm run build-storybook:*)",
+      "Bash(git pull:*)",
+      "Bash(git stash:*)",
+      "Bash(npx storybook:*)",
+      "Bash(powershell -Command:*)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)",
+      "Bash(taskkill:*)",
+      "Bash(npx serve:*)",
+      "Bash(npx storybook@latest upgrade:*)",
+      "Bash(tree:*)"
     ]
   }
 }

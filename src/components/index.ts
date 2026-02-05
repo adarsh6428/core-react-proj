@@ -10,6 +10,9 @@ export type { CheckboxProps, CheckboxSize } from './checkbox'
 export { Chip } from './chip'
 export type { ChipProps } from './chip'
 
+export { InfoBox } from './info-box'
+export type { InfoBoxProps, InfoBoxVariant } from './info-box'
+
 export { Menu } from './menu'
 export type { MenuItemConfig, MenuProps } from './menu'
 
@@ -18,6 +21,9 @@ export type { ModalProps } from './modal'
 
 export { Radio } from './radio'
 export type { RadioProps, RadioOption, RadioSize, RadioOrientation } from './radio'
+
+export { ReadMore } from './read-more'
+export type { ReadMoreProps } from './read-more'
 
 export { Sidebar } from './sidebar'
 export type { SidebarItem, SidebarSection, SidebarProps } from './sidebar'
@@ -39,3 +45,6 @@ export type { ToggleProps } from './toggle'
 
 export { Tooltip } from './tooltip'
 export type { TooltipProps } from './tooltip'
+
+export { Truncate } from './truncate'
+export type { TruncateProps, TruncatePosition } from './truncate'
