@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+
 import { Button } from '@/components/button'
 import { InfoBox, INFO_BOX_VARIANTS } from '@/components/info-box'
 import { ReadMore } from '@/components/read-more'
@@ -64,23 +66,25 @@ const longText =
     'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.'
 
 export default function ComponentsPage() {
+    const { t } = useTranslation()
+
     return (
         <div className="space-y-12">
             <div>
                 <h2 className="text-3xl font-bold mb-2">
-                    Phase 6: Content Components
+                    {t('componentsPage.title')}
                 </h2>
                 <p className="text-muted-foreground mb-8">
-                    Showcase of InfoBox, ReadMore, and Truncate components
+                    {t('componentsPage.subtitle')}
                 </p>
             </div>
 
             {/* InfoBox Section */}
             <section className="space-y-4">
                 <div className="border-b pb-2">
-                    <h3 className="text-2xl font-semibold">InfoBox</h3>
+                    <h3 className="text-2xl font-semibold">{t('componentsPage.infoBox.title')}</h3>
                     <p className="text-sm text-muted-foreground">
-                        Display contextual information with different variants
+                        {t('componentsPage.infoBox.description')}
                     </p>
                 </div>
 
@@ -100,28 +104,23 @@ export default function ComponentsPage() {
                                     <InfoIcon />
                                 )
                             }
-                            title={
-                                variant.charAt(0).toUpperCase() +
-                                variant.slice(1)
-                            }
+                            title={t(`componentsPage.infoBox.${variant}`)}
                         >
-                            This is a {variant} message variant demonstrating
-                            the InfoBox component.
+                            {t(`componentsPage.infoBox.${variant}Message`)}
                         </InfoBox>
                     ))}
 
                     <InfoBox
                         variant="warning"
                         icon={<AlertTriangleIcon />}
-                        title="With Action Button"
+                        title={t('componentsPage.infoBox.withActionTitle')}
                         action={
                             <Button size="sm" variant="outlined">
-                                Action
+                                {t('componentsPage.infoBox.action')}
                             </Button>
                         }
                     >
-                        InfoBox can include action buttons for user
-                        interactions.
+                        {t('componentsPage.infoBox.withActionMessage')}
                     </InfoBox>
                 </div>
             </section>
@@ -129,42 +128,42 @@ export default function ComponentsPage() {
             {/* ReadMore Section */}
             <section className="space-y-4">
                 <div className="border-b pb-2">
-                    <h3 className="text-2xl font-semibold">ReadMore</h3>
+                    <h3 className="text-2xl font-semibold">{t('componentsPage.readMore.title')}</h3>
                     <p className="text-sm text-muted-foreground">
-                        Expandable text content with "Read more" functionality
+                        {t('componentsPage.readMore.description')}
                     </p>
                 </div>
 
                 <div className="space-y-6">
                     <div className="p-4 border rounded-lg">
-                        <h4 className="font-semibold mb-2">Default (150 chars)</h4>
+                        <h4 className="font-semibold mb-2">{t('componentsPage.readMore.default')}</h4>
                         <ReadMore>{longText}</ReadMore>
                     </div>
 
                     <div className="p-4 border rounded-lg">
                         <h4 className="font-semibold mb-2">
-                            Custom limit (100 chars)
+                            {t('componentsPage.readMore.customLimit')}
                         </h4>
                         <ReadMore maxChars={100}>{longText}</ReadMore>
                     </div>
 
                     <div className="p-4 border rounded-lg">
                         <h4 className="font-semibold mb-2">
-                            Custom button text
+                            {t('componentsPage.readMore.customText')}
                         </h4>
                         <ReadMore
                             maxChars={120}
-                            readMoreText="Show more"
-                            readLessText="Show less"
+                            readMoreText={t('componentsPage.readMore.showMore')}
+                            readLessText={t('componentsPage.readMore.showLess')}
                         >
                             {longText}
                         </ReadMore>
                     </div>
 
                     <div className="p-4 border rounded-lg bg-gray-50">
-                        <h4 className="font-semibold mb-2">In a card</h4>
+                        <h4 className="font-semibold mb-2">{t('componentsPage.readMore.inCard')}</h4>
                         <p className="text-sm text-gray-600 mb-2">
-                            Article Title
+                            {t('componentsPage.readMore.articleTitle')}
                         </p>
                         <ReadMore maxChars={100} className="text-sm">
                             {longText}
@@ -176,27 +175,27 @@ export default function ComponentsPage() {
             {/* Truncate Section */}
             <section className="space-y-4">
                 <div className="border-b pb-2">
-                    <h3 className="text-2xl font-semibold">Truncate</h3>
+                    <h3 className="text-2xl font-semibold">{t('componentsPage.truncate.title')}</h3>
                     <p className="text-sm text-muted-foreground">
-                        Truncate text by lines or characters with ellipsis
+                        {t('componentsPage.truncate.description')}
                     </p>
                 </div>
 
                 <div className="space-y-6">
                     <div className="p-4 border rounded-lg">
                         <h4 className="font-semibold mb-2">
-                            Line-based truncation
+                            {t('componentsPage.truncate.lineBased')}
                         </h4>
                         <div className="space-y-4">
                             <div>
                                 <p className="text-sm text-muted-foreground mb-1">
-                                    1 line:
+                                    {t('componentsPage.truncate.oneLine')}
                                 </p>
                                 <Truncate lines={1}>{longText}</Truncate>
                             </div>
                             <div>
                                 <p className="text-sm text-muted-foreground mb-1">
-                                    2 lines:
+                                    {t('componentsPage.truncate.twoLines')}
                                 </p>
                                 <Truncate lines={2}>{longText}</Truncate>
                             </div>
@@ -205,12 +204,12 @@ export default function ComponentsPage() {
 
                     <div className="p-4 border rounded-lg">
                         <h4 className="font-semibold mb-2">
-                            Character-based truncation positions
+                            {t('componentsPage.truncate.charBased')}
                         </h4>
                         <div className="space-y-4">
                             <div>
                                 <p className="text-sm text-muted-foreground mb-1">
-                                    End (default):
+                                    {t('componentsPage.truncate.end')}
                                 </p>
                                 <Truncate maxChars={50} position="end">
                                     {longText}
@@ -218,7 +217,7 @@ export default function ComponentsPage() {
                             </div>
                             <div>
                                 <p className="text-sm text-muted-foreground mb-1">
-                                    Middle:
+                                    {t('componentsPage.truncate.middle')}
                                 </p>
                                 <Truncate maxChars={50} position="middle">
                                     /user/documents/projects/insurance/core-react-proj/src/components/info-box/info-box.tsx
@@ -226,7 +225,7 @@ export default function ComponentsPage() {
                             </div>
                             <div>
                                 <p className="text-sm text-muted-foreground mb-1">
-                                    Start:
+                                    {t('componentsPage.truncate.start')}
                                 </p>
                                 <Truncate maxChars={50} position="start">
                                     /user/documents/projects/insurance/core-react-proj/src/components/info-box/info-box.tsx
@@ -236,19 +235,19 @@ export default function ComponentsPage() {
                     </div>
 
                     <div className="p-4 border rounded-lg">
-                        <h4 className="font-semibold mb-2">In a table</h4>
+                        <h4 className="font-semibold mb-2">{t('componentsPage.truncate.inTable')}</h4>
                         <div className="overflow-x-auto">
                             <table className="min-w-full border">
                                 <thead>
                                     <tr className="bg-gray-50">
                                         <th className="px-4 py-2 text-left border">
-                                            Name
+                                            {t('componentsPage.truncate.name')}
                                         </th>
                                         <th className="px-4 py-2 text-left border w-64">
-                                            Description
+                                            {t('componentsPage.truncate.description')}
                                         </th>
                                         <th className="px-4 py-2 text-left border w-48">
-                                            Path
+                                            {t('componentsPage.truncate.path')}
                                         </th>
                                     </tr>
                                 </thead>

@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/button'
 import { InfoBox } from '@/components/info-box'
@@ -36,6 +37,8 @@ function InfoIcon() {
 }
 
 export default function AboutPage() {
+    const { t } = useTranslation()
+
     const technologies = [
         'React 19',
         'TypeScript',
@@ -47,22 +50,21 @@ export default function AboutPage() {
     ]
 
     const features = [
-        'Component Library',
-        'Dark/Light Theme',
-        'Internationalization',
-        'Type-Safe Routing',
-        'Lazy Loading',
-        'Responsive Design',
+        t('aboutPage.features.componentLibrary'),
+        t('aboutPage.features.darkLightTheme'),
+        t('aboutPage.features.internationalization'),
+        t('aboutPage.features.typeSafeRouting'),
+        t('aboutPage.features.lazyLoading'),
+        t('aboutPage.features.responsiveDesign'),
     ]
 
     return (
         <div className="space-y-8 max-w-4xl">
             {/* Header */}
             <div className="space-y-4">
-                <h2 className="text-4xl font-bold">About This Project</h2>
+                <h2 className="text-4xl font-bold">{t('aboutPage.title')}</h2>
                 <p className="text-lg text-muted-foreground">
-                    A modern React component library and application built with
-                    cutting-edge web technologies
+                    {t('aboutPage.subtitle')}
                 </p>
             </div>
 
@@ -71,24 +73,13 @@ export default function AboutPage() {
                 <div className="border-b pb-2">
                     <h3 className="text-2xl font-semibold flex items-center gap-2">
                         <CodeIcon />
-                        Project Overview
+                        {t('aboutPage.projectOverview.title')}
                     </h3>
                 </div>
 
                 <div className="prose max-w-none">
                     <ReadMore maxChars={300}>
-                        This project is a comprehensive React component library
-                        designed for building modern insurance applications. It
-                        features a complete set of reusable UI components built
-                        with TypeScript and Tailwind CSS, following best
-                        practices for accessibility, performance, and developer
-                        experience. The library includes form components,
-                        navigation elements, content components, and interactive
-                        widgets. Each component is fully documented in
-                        Storybook and comes with extensive examples and usage
-                        guidelines. The project also demonstrates advanced
-                        patterns like lazy loading, code splitting, and
-                        internationalization support.
+                        {t('aboutPage.projectOverview.content')}
                     </ReadMore>
                 </div>
             </section>
@@ -96,7 +87,7 @@ export default function AboutPage() {
             {/* Tech Stack */}
             <section className="space-y-4">
                 <div className="border-b pb-2">
-                    <h3 className="text-2xl font-semibold">Technology Stack</h3>
+                    <h3 className="text-2xl font-semibold">{t('aboutPage.techStack.title')}</h3>
                 </div>
 
                 <div className="flex flex-wrap gap-2">
@@ -107,17 +98,15 @@ export default function AboutPage() {
                     ))}
                 </div>
 
-                <InfoBox variant="info" icon={<InfoIcon />} title="Modern Stack">
-                    Built with the latest stable versions of React, TypeScript,
-                    and other cutting-edge technologies to ensure optimal
-                    performance and developer experience.
+                <InfoBox variant="info" icon={<InfoIcon />} title={t('aboutPage.techStack.modernStack')}>
+                    {t('aboutPage.techStack.modernStackDesc')}
                 </InfoBox>
             </section>
 
             {/* Features */}
             <section className="space-y-4">
                 <div className="border-b pb-2">
-                    <h3 className="text-2xl font-semibold">Key Features</h3>
+                    <h3 className="text-2xl font-semibold">{t('aboutPage.features.title')}</h3>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -137,44 +126,44 @@ export default function AboutPage() {
             <section className="space-y-4">
                 <div className="border-b pb-2">
                     <h3 className="text-2xl font-semibold">
-                        Component Library
+                        {t('aboutPage.componentLib.title')}
                     </h3>
                 </div>
 
                 <div className="space-y-3">
                     <p className="text-muted-foreground">
-                        The library includes components organized by phase:
+                        {t('aboutPage.componentLib.description')}
                     </p>
 
                     <div className="space-y-2 ml-4">
                         <div>
-                            <h4 className="font-semibold">Phase 1-2: Forms</h4>
+                            <h4 className="font-semibold">{t('aboutPage.componentLib.phase1')}</h4>
                             <p className="text-sm text-muted-foreground">
-                                TextField, Textarea, Checkbox, Radio
+                                {t('aboutPage.componentLib.phase1Desc')}
                             </p>
                         </div>
                         <div>
                             <h4 className="font-semibold">
-                                Phase 3-4: Navigation & Feedback
+                                {t('aboutPage.componentLib.phase3')}
                             </h4>
                             <p className="text-sm text-muted-foreground">
-                                Button, Menu, Modal, Tooltip
+                                {t('aboutPage.componentLib.phase3Desc')}
                             </p>
                         </div>
                         <div>
                             <h4 className="font-semibold">
-                                Phase 5: Advanced UI
+                                {t('aboutPage.componentLib.phase5')}
                             </h4>
                             <p className="text-sm text-muted-foreground">
-                                Tabs, Stepper, Accordion, Sidebar, Toggle, Chip
+                                {t('aboutPage.componentLib.phase5Desc')}
                             </p>
                         </div>
                         <div>
                             <h4 className="font-semibold">
-                                Phase 6: Content Components
+                                {t('aboutPage.componentLib.phase6')}
                             </h4>
                             <p className="text-sm text-muted-foreground">
-                                InfoBox, ReadMore, Truncate
+                                {t('aboutPage.componentLib.phase6Desc')}
                             </p>
                         </div>
                     </div>
@@ -182,24 +171,23 @@ export default function AboutPage() {
 
                 <InfoBox
                     variant="success"
-                    title="Explore Components"
+                    title={t('aboutPage.componentLib.exploreTitle')}
                     action={
                         <Link to={PATHS.COMPONENTS}>
                             <Button size="sm" variant="outlined">
-                                View All
+                                {t('aboutPage.componentLib.viewAll')}
                             </Button>
                         </Link>
                     }
                 >
-                    Visit the Components page to see interactive demos and
-                    examples of all available components.
+                    {t('aboutPage.componentLib.exploreMessage')}
                 </InfoBox>
             </section>
 
             {/* Architecture */}
             <section className="space-y-4">
                 <div className="border-b pb-2">
-                    <h3 className="text-2xl font-semibold">Architecture</h3>
+                    <h3 className="text-2xl font-semibold">{t('aboutPage.architecture.title')}</h3>
                 </div>
 
                 <div className="bg-gray-50 p-6 rounded-lg border">
@@ -218,16 +206,16 @@ export default function AboutPage() {
 
             {/* Call to Action */}
             <section className="border rounded-lg p-8 bg-gradient-to-r from-blue-50 to-purple-50 text-center space-y-4">
-                <h3 className="text-2xl font-bold">Ready to Explore?</h3>
+                <h3 className="text-2xl font-bold">{t('aboutPage.cta.title')}</h3>
                 <p className="text-muted-foreground">
-                    Check out the dashboard and component showcase
+                    {t('aboutPage.cta.description')}
                 </p>
                 <div className="flex justify-center gap-3">
                     <Link to={PATHS.DASHBOARD}>
-                        <Button variant="contained">Go to Dashboard</Button>
+                        <Button variant="contained">{t('aboutPage.cta.goToDashboard')}</Button>
                     </Link>
                     <Link to={PATHS.COMPONENTS}>
-                        <Button variant="outlined">View Components</Button>
+                        <Button variant="outlined">{t('aboutPage.cta.viewComponents')}</Button>
                     </Link>
                 </div>
             </section>

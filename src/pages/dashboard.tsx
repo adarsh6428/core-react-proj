@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/button'
 import { InfoBox } from '@/components/info-box'
@@ -68,25 +69,27 @@ function CheckCircleIcon() {
 }
 
 export default function DashboardPage() {
+    const { t } = useTranslation()
+
     const tabItems = [
         {
             value: 'overview',
-            label: 'Overview',
+            label: t('dashboardPage.quickNav.overview'),
             content: (
                 <div className="space-y-4">
                     <p className="text-muted-foreground">
-                        Overview content showing key metrics and statistics.
+                        {t('dashboardPage.quickNav.overviewContent')}
                     </p>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="p-4 border rounded">
                             <p className="text-sm text-muted-foreground">
-                                Conversion Rate
+                                {t('dashboardPage.quickNav.conversionRate')}
                             </p>
                             <p className="text-2xl font-bold">3.2%</p>
                         </div>
                         <div className="p-4 border rounded">
                             <p className="text-sm text-muted-foreground">
-                                Avg. Session
+                                {t('dashboardPage.quickNav.avgSession')}
                             </p>
                             <p className="text-2xl font-bold">4:32</p>
                         </div>
@@ -96,15 +99,15 @@ export default function DashboardPage() {
         },
         {
             value: 'analytics',
-            label: 'Analytics',
+            label: t('dashboardPage.quickNav.analytics'),
             content: (
                 <div className="space-y-4">
                     <p className="text-muted-foreground">
-                        Analytics data and insights.
+                        {t('dashboardPage.quickNav.analyticsContent')}
                     </p>
                     <div className="p-4 border rounded bg-gray-50">
                         <p className="text-sm">
-                            Analytics charts and graphs would go here
+                            {t('dashboardPage.quickNav.analyticsPlaceholder')}
                         </p>
                     </div>
                 </div>
@@ -112,13 +115,13 @@ export default function DashboardPage() {
         },
         {
             value: 'reports',
-            label: 'Reports',
+            label: t('dashboardPage.quickNav.reports'),
             content: (
                 <div className="space-y-4">
                     <p className="text-muted-foreground">
-                        Generate and view reports.
+                        {t('dashboardPage.quickNav.reportsContent')}
                     </p>
-                    <Button variant="contained">Generate New Report</Button>
+                    <Button variant="contained">{t('dashboardPage.quickNav.generateReport')}</Button>
                 </div>
             ),
         },
@@ -127,21 +130,18 @@ export default function DashboardPage() {
     const accordionItems = [
         {
             value: '1',
-            trigger: 'What is this dashboard?',
-            content:
-                'This is a demonstration dashboard showcasing the component library with interactive elements and sample data.',
+            trigger: t('dashboardPage.faq.q1'),
+            content: t('dashboardPage.faq.a1'),
         },
         {
             value: '2',
-            trigger: 'How do I navigate?',
-            content:
-                'Use the navigation links and tabs to explore different sections. All routes are set up with React Router.',
+            trigger: t('dashboardPage.faq.q2'),
+            content: t('dashboardPage.faq.a2'),
         },
         {
             value: '3',
-            trigger: 'What components are available?',
-            content:
-                'Visit the Components page to see all available Phase 6 components including InfoBox, ReadMore, and Truncate.',
+            trigger: t('dashboardPage.faq.q3'),
+            content: t('dashboardPage.faq.a3'),
         },
     ]
 
@@ -149,9 +149,9 @@ export default function DashboardPage() {
         <div className="space-y-8">
             {/* Header */}
             <div>
-                <h2 className="text-3xl font-bold mb-2">Dashboard</h2>
+                <h2 className="text-3xl font-bold mb-2">{t('dashboardPage.title')}</h2>
                 <p className="text-muted-foreground">
-                    Welcome to your application dashboard
+                    {t('dashboardPage.subtitle')}
                 </p>
             </div>
 
@@ -165,9 +165,9 @@ export default function DashboardPage() {
                         <span className="text-2xl font-bold">1,234</span>
                     </div>
                     <h3 className="text-sm font-medium text-muted-foreground">
-                        Total Views
+                        {t('dashboardPage.stats.totalViews')}
                     </h3>
-                    <p className="text-xs text-green-600 mt-1">+12.5% from last month</p>
+                    <p className="text-xs text-green-600 mt-1">{t('dashboardPage.stats.totalViewsChange')}</p>
                 </div>
 
                 <div className="p-6 border rounded-lg bg-white shadow-sm">
@@ -178,9 +178,9 @@ export default function DashboardPage() {
                         <span className="text-2xl font-bold">567</span>
                     </div>
                     <h3 className="text-sm font-medium text-muted-foreground">
-                        Active Users
+                        {t('dashboardPage.stats.activeUsers')}
                     </h3>
-                    <p className="text-xs text-green-600 mt-1">+5.2% from last month</p>
+                    <p className="text-xs text-green-600 mt-1">{t('dashboardPage.stats.activeUsersChange')}</p>
                 </div>
 
                 <div className="p-6 border rounded-lg bg-white shadow-sm">
@@ -191,9 +191,9 @@ export default function DashboardPage() {
                         <span className="text-2xl font-bold">89</span>
                     </div>
                     <h3 className="text-sm font-medium text-muted-foreground">
-                        Reports Generated
+                        {t('dashboardPage.stats.reportsGenerated')}
                     </h3>
-                    <p className="text-xs text-green-600 mt-1">+8.1% from last month</p>
+                    <p className="text-xs text-green-600 mt-1">{t('dashboardPage.stats.reportsGeneratedChange')}</p>
                 </div>
             </div>
 
@@ -202,53 +202,52 @@ export default function DashboardPage() {
                 <InfoBox
                     variant="success"
                     icon={<CheckCircleIcon />}
-                    title="System Status"
+                    title={t('dashboardPage.systemStatus.title')}
                 >
-                    All systems are operational. Last checked 2 minutes ago.
+                    {t('dashboardPage.systemStatus.message')}
                 </InfoBox>
 
                 <InfoBox
                     variant="info"
-                    title="New Features Available"
+                    title={t('dashboardPage.newFeatures.title')}
                     action={
                         <Link to={PATHS.COMPONENTS}>
                             <Button size="sm" variant="outlined">
-                                View Components
+                                {t('dashboardPage.newFeatures.viewComponents')}
                             </Button>
                         </Link>
                     }
                 >
-                    Check out the new Phase 6 content components: InfoBox,
-                    ReadMore, and Truncate.
+                    {t('dashboardPage.newFeatures.message')}
                 </InfoBox>
             </div>
 
             {/* Tabs Section */}
             <div className="border rounded-lg p-6 bg-white shadow-sm">
-                <h3 className="text-xl font-semibold mb-4">Quick Navigation</h3>
+                <h3 className="text-xl font-semibold mb-4">{t('dashboardPage.quickNav.title')}</h3>
                 <Tabs items={tabItems} />
             </div>
 
             {/* FAQ Accordion */}
             <div className="border rounded-lg p-6 bg-white shadow-sm">
                 <h3 className="text-xl font-semibold mb-4">
-                    Frequently Asked Questions
+                    {t('dashboardPage.faq.title')}
                 </h3>
                 <Accordion items={accordionItems} />
             </div>
 
             {/* Quick Actions */}
             <div className="border rounded-lg p-6 bg-white shadow-sm">
-                <h3 className="text-xl font-semibold mb-4">Quick Actions</h3>
+                <h3 className="text-xl font-semibold mb-4">{t('dashboardPage.quickActions.title')}</h3>
                 <div className="flex flex-wrap gap-3">
                     <Link to={PATHS.PROFILE}>
-                        <Button variant="contained">View Profile</Button>
+                        <Button variant="contained">{t('dashboardPage.quickActions.viewProfile')}</Button>
                     </Link>
                     <Link to={PATHS.COMPONENTS}>
-                        <Button variant="outlined">Browse Components</Button>
+                        <Button variant="outlined">{t('dashboardPage.quickActions.browseComponents')}</Button>
                     </Link>
                     <Link to={PATHS.ABOUT}>
-                        <Button variant="ghost">About</Button>
+                        <Button variant="ghost">{t('dashboardPage.quickActions.about')}</Button>
                     </Link>
                 </div>
             </div>

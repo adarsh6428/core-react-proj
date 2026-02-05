@@ -35,98 +35,93 @@ export default function HomePage() {
                 </div>
                 <h1 className="text-5xl font-bold">{t('appTitle')}</h1>
                 <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-                    A modern React component library built with TypeScript,
-                    Tailwind CSS, and best practices
+                    {t('home.subtitle')}
                 </p>
                 <div className="flex justify-center gap-4 pt-4">
                     <Link to={PATHS.COMPONENTS}>
                         <Button variant="contained" size="lg">
-                            Explore Components
+                            {t('home.exploreComponents')}
                         </Button>
                     </Link>
                     <Link to={PATHS.DASHBOARD}>
                         <Button variant="outlined" size="lg">
-                            View Dashboard
+                            {t('home.viewDashboard')}
                         </Button>
                     </Link>
                 </div>
             </div>
 
             {/* Info Box */}
-            <InfoBox variant="info" title="Welcome!">
-                This is a component library showcase. Navigate to different
-                pages using the buttons above or create your own navigation
-                menu.
+            <InfoBox variant="info" title={t('home.welcomeTitle')}>
+                {t('home.welcomeMessage')}
             </InfoBox>
 
             {/* Features Grid */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="p-6 border rounded-lg bg-white shadow-sm">
                     <h3 className="text-xl font-semibold mb-2">
-                        Rich Component Library
+                        {t('home.richComponentLibrary')}
                     </h3>
                     <p className="text-muted-foreground text-sm">
-                        Complete set of UI components including forms,
-                        navigation, and content elements
+                        {t('home.richComponentLibraryDesc')}
                     </p>
                 </div>
                 <div className="p-6 border rounded-lg bg-white shadow-sm">
                     <h3 className="text-xl font-semibold mb-2">
-                        Type-Safe Routing
+                        {t('home.typeSafeRouting')}
                     </h3>
                     <p className="text-muted-foreground text-sm">
-                        React Router v7 with TypeScript for type-safe
-                        navigation
+                        {t('home.typeSafeRoutingDesc')}
                     </p>
                 </div>
                 <div className="p-6 border rounded-lg bg-white shadow-sm">
                     <h3 className="text-xl font-semibold mb-2">
-                        Theme & i18n Support
+                        {t('home.themeI18nSupport')}
                     </h3>
                     <p className="text-muted-foreground text-sm">
-                        Built-in dark mode and internationalization ready
+                        {t('home.themeI18nSupportDesc')}
                     </p>
                 </div>
             </div>
 
             {/* Quick Links */}
             <div className="border-t pt-8">
-                <h2 className="text-2xl font-semibold mb-6">Quick Links</h2>
+                <h2 className="text-2xl font-semibold mb-6">{t('home.quickLinks')}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Link
                         to={PATHS.DASHBOARD}
                         className="p-4 border rounded-lg hover:bg-gray-50 transition-colors"
                     >
-                        <h3 className="font-semibold mb-1">Dashboard</h3>
+                        <h3 className="font-semibold mb-1">{t('home.dashboard')}</h3>
                         <p className="text-sm text-muted-foreground">
-                            View stats, analytics, and quick actions
+                            {t('home.dashboardDesc')}
                         </p>
                     </Link>
                     <Link
                         to={PATHS.COMPONENTS}
                         className="p-4 border rounded-lg hover:bg-gray-50 transition-colors"
                     >
-                        <h3 className="font-semibold mb-1">Components</h3>
+                        <h3 className="font-semibold mb-1">{t('home.components')}</h3>
                         <p className="text-sm text-muted-foreground">
-                            Interactive demos of all Phase 6 components
+                            {t('home.componentsDesc')}
                         </p>
                     </Link>
                     <Link
                         to={PATHS.PROFILE}
                         className="p-4 border rounded-lg hover:bg-gray-50 transition-colors"
                     >
-                        <h3 className="font-semibold mb-1">Profile</h3>
+                        <h3 className="font-semibold mb-1">{t('home.profile')}</h3>
                         <p className="text-sm text-muted-foreground">
-                            Form examples and user settings
+                            {t('home.profileDesc')}
                         </p>
                     </Link>
                     <Link
                         to={PATHS.ABOUT}
                         className="p-4 border rounded-lg hover:bg-gray-50 transition-colors"
                     >
-                        <h3 className="font-semibold mb-1">About</h3>
+                        <h3 className="font-semibold mb-1">{t('home.about')}</h3>
                         <p className="text-sm text-muted-foreground">
-                            Learn about the project and tech stack
+                            {t('home.aboutDesc')}
                         </p>
                     </Link>
                 </div>
