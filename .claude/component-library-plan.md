@@ -1183,10 +1183,12 @@ The order is based on dependency graph and building-block priority:
 
 > **Completed** — commit `e06ea43`
 
-### Phase 5 — Navigation & Layout
+### Phase 5 — Navigation & Layout ✅
 
-16. Tabs
-17. Stepper
+16. ~~Tabs~~
+17. ~~Stepper~~
+
+> **Completed**
 
 ### Phase 6 — Content Components
 

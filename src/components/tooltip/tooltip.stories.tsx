@@ -77,6 +77,10 @@ export const LongContent: Story = {
 }
 
 export const AllPlacements: Story = {
+    args: {
+        content: 'Tooltip',
+        children: <Button variant="outlined">Hover me</Button>,
+    },
     render: () => (
         <div className="flex items-center gap-4">
             {(['top', 'bottom', 'left', 'right'] as const).map((placement) => (

@@ -182,11 +182,23 @@ export function useFloating(
     const updateRef = useRef(update)
     updateRef.current = update
 
+    // Track content element existence to trigger updates when it mounts
+    const [contentMounted, setContentMounted] = useState(false)
+
+    useEffect(() => {
+        // Check if content element exists and update tracking state
+        const hasContent = contentRef.current !== null
+        if (hasContent !== contentMounted) {
+            setContentMounted(hasContent)
+        }
+    })
+
     useEffect(() => {
         function handleUpdate() {
             updateRef.current()
         }
 
+        // Run initial positioning
         handleUpdate()
 
         window.addEventListener('scroll', handleUpdate, true)
@@ -195,7 +207,7 @@ export function useFloating(
             window.removeEventListener('scroll', handleUpdate, true)
             window.removeEventListener('resize', handleUpdate)
         }
-    }, [])
+    }, [contentMounted]) // Re-run when content element mounts/unmounts
 
     return {
         x: position.x,
