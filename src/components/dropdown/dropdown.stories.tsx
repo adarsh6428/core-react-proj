@@ -118,6 +118,9 @@ function ControlledDropdownStory() {
 }
 
 export const Controlled: Story = {
+    args: {
+        options: countries,
+    },
     render: ControlledDropdownStory,
 }
 

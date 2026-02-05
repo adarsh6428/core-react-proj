@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
 import type { DropdownOption } from '../dropdown'
+
 import { Autocomplete } from './autocomplete'
 
 const meta = {
@@ -119,6 +120,9 @@ function ControlledAutocompleteStory() {
 }
 
 export const Controlled: Story = {
+    args: {
+        options: countries,
+    },
     render: ControlledAutocompleteStory,
 }
 
@@ -132,6 +136,9 @@ function valueOrLabelFilter(option: DropdownOption, search: string): boolean {
 }
 
 export const CustomFilter: Story = {
+    args: {
+        options: countries,
+    },
     render: () => (
         <Autocomplete
             label="Country"

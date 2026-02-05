@@ -11,7 +11,8 @@
         "format:check": "prettier --check .",
         "preview": "vite preview",
         "storybook": "storybook dev -p 6006",
-        "build-storybook": "storybook build"
+        "build-storybook": "storybook build",
+        "prepare": "husky"
     },
     "dependencies": {
         "@tailwindcss/vite": "^4.1.18",
@@ -41,10 +42,21 @@
         "eslint-plugin-react-refresh": "^0.4.24",
         "eslint-plugin-storybook": "^10.2.5",
         "globals": "^16.5.0",
+        "husky": "^9.1.7",
+        "lint-staged": "^16.2.7",
         "prettier": "^3.8.1",
         "storybook": "^10.2.5",
         "typescript": "~5.9.3",
         "typescript-eslint": "^8.46.4",
         "vite": "^7.2.4"
+    },
+    "lint-staged": {
+        "*.{ts,tsx}": [
+            "eslint --fix",
+            "prettier --write"
+        ],
+        "*.{js,jsx,json,md,css,html}": [
+            "prettier --write"
+        ]
     }
 }
