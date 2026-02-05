@@ -253,7 +253,7 @@ const colorMap = {
 
 ## 6. Component Catalog
 
-### Final Component List (22 components)
+### Final Component List (25 components)
 
 Organized by category:
 
@@ -278,33 +278,40 @@ Organized by category:
 | 10  | **Menu**    | Dropdown menu triggered by a button                           |
 | 11  | **Tabs**    | Horizontal tab bar with panels                                |
 | 12  | **Stepper** | Multi-step progress indicator                                 |
+| 13  | **Sidebar** | Collapsible navigation sidebar with sections                  |
 
 #### Disclosure & Overlay
 
 | #   | Component     | Notes                                |
 | --- | ------------- | ------------------------------------ |
-| 13  | **Accordion** | Single / multiple expand modes       |
-| 14  | **Modal**     | Dialog with backdrop, focus trap     |
-| 15  | **Tooltip**   | Hover/focus tooltip with positioning |
+| 14  | **Accordion** | Single / multiple expand modes       |
+| 15  | **Modal**     | Dialog with backdrop, focus trap     |
+| 16  | **Tooltip**   | Hover/focus tooltip with positioning |
 
 #### Content & Layout
 
 | #   | Component    | Notes                                                 |
 | --- | ------------ | ----------------------------------------------------- |
-| 16  | **InfoBox**  | Alert/info/warning/error status box                   |
-| 17  | **ReadMore** | Expandable text with "Read more" / "Read less" toggle |
-| 18  | **Truncate** | Text truncation with tooltip on hover                 |
+| 17  | **InfoBox**  | Alert/info/warning/error status box                   |
+| 18  | **ReadMore** | Expandable text with "Read more" / "Read less" toggle |
+| 19  | **Truncate** | Text truncation with tooltip on hover                 |
+
+#### Additional Components
+
+| #   | Component  | Notes                                         |
+| --- | ---------- | --------------------------------------------- |
+| 20  | **Toggle** | Switch component for boolean settings         |
+| 21  | **Chip**   | Tag/badge with variants, dismissible, selectable |
 
 ### Trimmed Components (with rationale)
 
 These are not included in the initial build:
 
-| Component         | Reason                                       |
-| ----------------- | -------------------------------------------- |
-| ~~Toggle/Switch~~ | Not in the user's list — add later if needed |
-| ~~Breadcrumb~~    | Not listed                                   |
-| ~~Avatar~~        | Not listed                                   |
-| ~~Badge~~         | Not listed                                   |
+| Component      | Reason     |
+| -------------- | ---------- |
+| ~~Breadcrumb~~ | Not listed |
+| ~~Avatar~~     | Not listed |
+| ~~Badge~~      | Not listed |
 
 ---
 
@@ -1187,14 +1194,17 @@ The order is based on dependency graph and building-block priority:
 
 16. ~~Tabs~~
 17. ~~Stepper~~
+18. ~~Sidebar~~
+19. ~~Toggle~~
+20. ~~Chip~~
 
 > **Completed**
 
 ### Phase 6 — Content Components
 
-18. InfoBox
-19. ReadMore
-20. Truncate
+21. InfoBox
+22. ReadMore
+23. Truncate
 
 ---
 

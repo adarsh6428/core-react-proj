@@ -7,6 +7,9 @@ export type { ButtonProps, ButtonSize, ButtonVariant } from './button'
 export { Checkbox } from './checkbox'
 export type { CheckboxProps, CheckboxSize } from './checkbox'
 
+export { Chip } from './chip'
+export type { ChipProps } from './chip'
+
 export { Menu } from './menu'
 export type { MenuItemConfig, MenuProps } from './menu'
 
@@ -16,11 +19,23 @@ export type { ModalProps } from './modal'
 export { Radio } from './radio'
 export type { RadioProps, RadioOption, RadioSize, RadioOrientation } from './radio'
 
+export { Sidebar } from './sidebar'
+export type { SidebarItem, SidebarSection, SidebarProps } from './sidebar'
+
+export { Stepper } from './stepper'
+export type { Step, StepperProps } from './stepper'
+
+export { Tabs } from './tabs'
+export type { TabItem, TabsProps } from './tabs'
+
 export { Textarea } from './textarea'
 export type { TextareaProps, TextareaSize } from './textarea'
 
 export { TextField } from './text-field'
 export type { TextFieldProps, TextFieldSize, TextFieldType } from './text-field'
+
+export { Toggle } from './toggle'
+export type { ToggleProps } from './toggle'
 
 export { Tooltip } from './tooltip'
 export type { TooltipProps } from './tooltip'
