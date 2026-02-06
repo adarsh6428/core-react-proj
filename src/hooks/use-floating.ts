@@ -52,7 +52,7 @@ function compute(
     triggerRect: DOMRect,
     contentRect: DOMRect,
     placement: Placement,
-    offset: number,
+    offset: number
 ): { x: number; y: number } {
     const [side, align] = placement.split('-') as [string, string | undefined]
     let x = 0
@@ -84,7 +84,9 @@ function compute(
                 x = triggerRect.right - contentRect.width
                 break
             default:
-                x = triggerRect.left + (triggerRect.width - contentRect.width) / 2
+                x =
+                    triggerRect.left +
+                    (triggerRect.width - contentRect.width) / 2
         }
     } else {
         switch (align) {
@@ -106,7 +108,7 @@ function compute(
 
 function fitsInViewport(
     pos: { x: number; y: number },
-    contentRect: DOMRect,
+    contentRect: DOMRect
 ): boolean {
     return (
         pos.x >= VIEWPORT_PADDING &&
@@ -125,7 +127,7 @@ function fitsInViewport(
 export function useFloating(
     triggerRef: React.RefObject<HTMLElement | null>,
     contentRef: React.RefObject<HTMLElement | null>,
-    options: FloatingOptions = {},
+    options: FloatingOptions = {}
 ) {
     const { placement = 'bottom', offset = 4, flip = true } = options
 
@@ -152,7 +154,7 @@ export function useFloating(
                 triggerRect,
                 contentRect,
                 flipped,
-                offset,
+                offset
             )
             if (fitsInViewport(flippedPos, contentRect)) {
                 pos = flippedPos
@@ -165,22 +167,24 @@ export function useFloating(
             VIEWPORT_PADDING,
             Math.min(
                 pos.x,
-                window.innerWidth - contentRect.width - VIEWPORT_PADDING,
-            ),
+                window.innerWidth - contentRect.width - VIEWPORT_PADDING
+            )
         )
         pos.y = Math.max(
             VIEWPORT_PADDING,
             Math.min(
                 pos.y,
-                window.innerHeight - contentRect.height - VIEWPORT_PADDING,
-            ),
+                window.innerHeight - contentRect.height - VIEWPORT_PADDING
+            )
         )
 
         setPosition({ x: pos.x, y: pos.y, placement: finalPlacement })
     }, [triggerRef, contentRef, placement, offset, flip])
 
     const updateRef = useRef(update)
-    updateRef.current = update
+    useEffect(() => {
+        updateRef.current = update
+    })
 
     // Track content element existence to trigger updates when it mounts
     const [contentMounted, setContentMounted] = useState(false)
@@ -191,7 +195,7 @@ export function useFloating(
         if (hasContent !== contentMounted) {
             setContentMounted(hasContent)
         }
-    })
+    }, [contentRef, contentMounted])
 
     useEffect(() => {
         function handleUpdate() {

@@ -1,10 +1,10 @@
-import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
+import { Accordion } from '@/components/accordion'
 import { Button } from '@/components/button'
 import { InfoBox } from '@/components/info-box'
 import { Tabs } from '@/components/tabs'
-import { Accordion } from '@/components/accordion'
 import { PATHS } from '@/routes/paths'
 
 // Simple inline SVG icons
@@ -121,7 +121,9 @@ export default function DashboardPage() {
                     <p className="text-muted-foreground">
                         {t('dashboardPage.quickNav.reportsContent')}
                     </p>
-                    <Button variant="contained">{t('dashboardPage.quickNav.generateReport')}</Button>
+                    <Button variant="contained">
+                        {t('dashboardPage.quickNav.generateReport')}
+                    </Button>
                 </div>
             ),
         },
@@ -149,7 +151,9 @@ export default function DashboardPage() {
         <div className="space-y-8">
             {/* Header */}
             <div>
-                <h2 className="text-3xl font-bold mb-2">{t('dashboardPage.title')}</h2>
+                <h2 className="text-3xl font-bold mb-2">
+                    {t('dashboardPage.title')}
+                </h2>
                 <p className="text-muted-foreground">
                     {t('dashboardPage.subtitle')}
                 </p>
@@ -167,7 +171,9 @@ export default function DashboardPage() {
                     <h3 className="text-sm font-medium text-muted-foreground">
                         {t('dashboardPage.stats.totalViews')}
                     </h3>
-                    <p className="text-xs text-green-600 mt-1">{t('dashboardPage.stats.totalViewsChange')}</p>
+                    <p className="text-xs text-green-600 mt-1">
+                        {t('dashboardPage.stats.totalViewsChange')}
+                    </p>
                 </div>
 
                 <div className="p-6 border rounded-lg bg-white shadow-sm">
@@ -180,7 +186,9 @@ export default function DashboardPage() {
                     <h3 className="text-sm font-medium text-muted-foreground">
                         {t('dashboardPage.stats.activeUsers')}
                     </h3>
-                    <p className="text-xs text-green-600 mt-1">{t('dashboardPage.stats.activeUsersChange')}</p>
+                    <p className="text-xs text-green-600 mt-1">
+                        {t('dashboardPage.stats.activeUsersChange')}
+                    </p>
                 </div>
 
                 <div className="p-6 border rounded-lg bg-white shadow-sm">
@@ -193,7 +201,9 @@ export default function DashboardPage() {
                     <h3 className="text-sm font-medium text-muted-foreground">
                         {t('dashboardPage.stats.reportsGenerated')}
                     </h3>
-                    <p className="text-xs text-green-600 mt-1">{t('dashboardPage.stats.reportsGeneratedChange')}</p>
+                    <p className="text-xs text-green-600 mt-1">
+                        {t('dashboardPage.stats.reportsGeneratedChange')}
+                    </p>
                 </div>
             </div>
 
@@ -224,7 +234,9 @@ export default function DashboardPage() {
 
             {/* Tabs Section */}
             <div className="border rounded-lg p-6 bg-white shadow-sm">
-                <h3 className="text-xl font-semibold mb-4">{t('dashboardPage.quickNav.title')}</h3>
+                <h3 className="text-xl font-semibold mb-4">
+                    {t('dashboardPage.quickNav.title')}
+                </h3>
                 <Tabs items={tabItems} />
             </div>
 
@@ -238,16 +250,24 @@ export default function DashboardPage() {
 
             {/* Quick Actions */}
             <div className="border rounded-lg p-6 bg-white shadow-sm">
-                <h3 className="text-xl font-semibold mb-4">{t('dashboardPage.quickActions.title')}</h3>
+                <h3 className="text-xl font-semibold mb-4">
+                    {t('dashboardPage.quickActions.title')}
+                </h3>
                 <div className="flex flex-wrap gap-3">
                     <Link to={PATHS.PROFILE}>
-                        <Button variant="contained">{t('dashboardPage.quickActions.viewProfile')}</Button>
+                        <Button variant="contained">
+                            {t('dashboardPage.quickActions.viewProfile')}
+                        </Button>
                     </Link>
                     <Link to={PATHS.COMPONENTS}>
-                        <Button variant="outlined">{t('dashboardPage.quickActions.browseComponents')}</Button>
+                        <Button variant="outlined">
+                            {t('dashboardPage.quickActions.browseComponents')}
+                        </Button>
                     </Link>
                     <Link to={PATHS.ABOUT}>
-                        <Button variant="ghost">{t('dashboardPage.quickActions.about')}</Button>
+                        <Button variant="ghost">
+                            {t('dashboardPage.quickActions.about')}
+                        </Button>
                     </Link>
                 </div>
             </div>

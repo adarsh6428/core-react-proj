@@ -4,8 +4,10 @@ import type { InputHTMLAttributes } from 'react'
 import { useControllable } from '@/hooks/use-controllable'
 import { useId } from '@/hooks/use-id'
 
-export interface ToggleProps
-    extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size' | 'onChange'> {
+export interface ToggleProps extends Omit<
+    InputHTMLAttributes<HTMLInputElement>,
+    'type' | 'size' | 'onChange'
+> {
     /** Controlled checked state */
     checked?: boolean
     /** Default checked state for uncontrolled usage */
@@ -66,7 +68,7 @@ export function Toggle({
     const [isChecked, setIsChecked] = useControllable(
         checked,
         defaultChecked,
-        onChange,
+        onChange
     )
 
     const handleChange = useCallback(() => {
@@ -81,7 +83,7 @@ export function Toggle({
                 handleChange()
             }
         },
-        [handleChange],
+        [handleChange]
     )
 
     const sizes = sizeClasses[size]
@@ -147,7 +149,9 @@ export function Toggle({
                             className={[
                                 'font-medium text-foreground',
                                 sizes.label,
-                                disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                                disabled
+                                    ? 'cursor-not-allowed opacity-50'
+                                    : 'cursor-pointer',
                             ].join(' ')}
                         >
                             {label}
@@ -156,7 +160,10 @@ export function Toggle({
                     {description && (
                         <span
                             id={descriptionId}
-                            className={[sizes.description, 'text-muted-foreground'].join(' ')}
+                            className={[
+                                sizes.description,
+                                'text-muted-foreground',
+                            ].join(' ')}
                         >
                             {description}
                         </span>

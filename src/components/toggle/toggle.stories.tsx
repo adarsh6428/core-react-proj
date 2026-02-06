@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
 
 import { Toggle } from './toggle'
 
@@ -136,9 +136,10 @@ export const SettingsExample: Story = {
             analytics: false,
         })
 
-        const updateSetting = (key: keyof typeof settings) => (value: boolean) => {
-            setSettings((prev) => ({ ...prev, [key]: value }))
-        }
+        const updateSetting =
+            (key: keyof typeof settings) => (value: boolean) => {
+                setSettings((prev) => ({ ...prev, [key]: value }))
+            }
 
         return (
             <div className="w-80 rounded-lg border border-border p-4">

@@ -62,14 +62,15 @@ const sizeClasses = {
 
 // Utility functions for date manipulation
 function isSameDay(a: Date, b: Date): boolean {
-    return a.getFullYear() === b.getFullYear() &&
-           a.getMonth() === b.getMonth() &&
-           a.getDate() === b.getDate()
+    return (
+        a.getFullYear() === b.getFullYear() &&
+        a.getMonth() === b.getMonth() &&
+        a.getDate() === b.getDate()
+    )
 }
 
 function isSameMonth(a: Date, b: Date): boolean {
-    return a.getFullYear() === b.getFullYear() &&
-           a.getMonth() === b.getMonth()
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()
 }
 
 function addMonths(date: Date, months: number): Date {
@@ -85,10 +86,13 @@ function startOfMonth(date: Date): Date {
 function startOfWeek(date: Date, locale: string): Date {
     const result = new Date(date)
     const day = result.getDay()
-    const firstDayOfWeek = new Intl.DateTimeFormat(locale, { weekday: 'long' })
-        .format(new Date(2021, 0, 3)) // Jan 3, 2021 was a Sunday
-        .toLowerCase() === 'sunday' ? 0 : 1 // Simplified, should use locale-aware approach
-    
+    const firstDayOfWeek =
+        new Intl.DateTimeFormat(locale, { weekday: 'long' })
+            .format(new Date(2021, 0, 3)) // Jan 3, 2021 was a Sunday
+            .toLowerCase() === 'sunday'
+            ? 0
+            : 1 // Simplified, should use locale-aware approach
+
     const diff = (day - firstDayOfWeek + 7) % 7
     result.setDate(result.getDate() - diff)
     return result
@@ -131,7 +135,8 @@ function calculateAge(birthDate: Date): string {
     const parts = []
     if (years > 0) parts.push(`${years} year${years !== 1 ? 's' : ''}`)
     if (months > 0) parts.push(`${months} month${months !== 1 ? 's' : ''}`)
-    if (days > 0 || parts.length === 0) parts.push(`${days} day${days !== 1 ? 's' : ''}`)
+    if (days > 0 || parts.length === 0)
+        parts.push(`${days} day${days !== 1 ? 's' : ''}`)
 
     return parts.join(', ')
 }
@@ -172,26 +177,40 @@ function CalendarGrid({
         return days
     }, [locale])
 
-    const isDateDisabled = useCallback((date: Date) => {
-        if (minDate && date < minDate) return true
-        if (maxDate && date > maxDate) return true
-        if (disabledDates && disabledDates(date)) return true
-        return false
-    }, [minDate, maxDate, disabledDates])
+    const isDateDisabled = useCallback(
+        (date: Date) => {
+            if (minDate && date < minDate) return true
+            if (maxDate && date > maxDate) return true
+            if (disabledDates && disabledDates(date)) return true
+            return false
+        },
+        [minDate, maxDate, disabledDates]
+    )
 
-    const isDateSelected = useCallback((date: Date) => {
-        if (selectedDate && isSameDay(date, selectedDate)) return true
-        if (selectedRange) {
-            if (isSameDay(date, selectedRange.start) || isSameDay(date, selectedRange.end)) return true
-            if (date > selectedRange.start && date < selectedRange.end) return true
-        }
-        return false
-    }, [selectedDate, selectedRange])
+    const isDateSelected = useCallback(
+        (date: Date) => {
+            if (selectedDate && isSameDay(date, selectedDate)) return true
+            if (selectedRange) {
+                if (
+                    isSameDay(date, selectedRange.start) ||
+                    isSameDay(date, selectedRange.end)
+                )
+                    return true
+                if (date > selectedRange.start && date < selectedRange.end)
+                    return true
+            }
+            return false
+        },
+        [selectedDate, selectedRange]
+    )
 
-    const isDateInRange = useCallback((date: Date) => {
-        if (!selectedRange) return false
-        return date > selectedRange.start && date < selectedRange.end
-    }, [selectedRange])
+    const isDateInRange = useCallback(
+        (date: Date) => {
+            if (!selectedRange) return false
+            return date > selectedRange.start && date < selectedRange.end
+        },
+        [selectedRange]
+    )
 
     const classes = sizeClasses[size]
 
@@ -214,7 +233,7 @@ function CalendarGrid({
                 {Array.from({ length: 42 }, (_, i) => {
                     const date = new Date(calendarStart)
                     date.setDate(calendarStart.getDate() + i)
-                    
+
                     const isCurrentMonth = isSameMonth(date, currentMonth)
                     const isSelected = isDateSelected(date)
                     const isInRange = isDateInRange(date)
@@ -230,12 +249,24 @@ function CalendarGrid({
                                 classes.dayButton,
                                 'rounded-md border transition-all duration-fast',
                                 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
-                                isCurrentMonth ? 'text-foreground' : 'text-muted-foreground/50',
-                                isSelected ? 'bg-primary text-primary-foreground border-primary' : 'border-transparent',
-                                isInRange && !isSelected ? 'bg-primary/20 border-primary/40' : '',
-                                isToday && !isSelected ? 'border-input-border bg-surface' : '',
-                                isDisabled ? 'cursor-not-allowed opacity-50' : 'hover:bg-surface-elevated cursor-pointer',
-                            ].filter(Boolean).join(' ')}
+                                isCurrentMonth
+                                    ? 'text-foreground'
+                                    : 'text-muted-foreground/50',
+                                isSelected
+                                    ? 'bg-primary text-primary-foreground border-primary'
+                                    : 'border-transparent',
+                                isInRange && !isSelected
+                                    ? 'bg-primary/20 border-primary/40'
+                                    : '',
+                                isToday && !isSelected
+                                    ? 'border-input-border bg-surface'
+                                    : '',
+                                isDisabled
+                                    ? 'cursor-not-allowed opacity-50'
+                                    : 'hover:bg-surface-elevated cursor-pointer',
+                            ]
+                                .filter(Boolean)
+                                .join(' ')}
                             onClick={() => !isDisabled && onDateSelect(date)}
                             aria-label={new Intl.DateTimeFormat(locale, {
                                 weekday: 'long',
@@ -243,7 +274,7 @@ function CalendarGrid({
                                 month: 'long',
                                 day: 'numeric',
                             }).format(date)}
-                            aria-selected={isSelected}
+                            aria-pressed={isSelected}
                             aria-disabled={isDisabled}
                         >
                             {date.getDate()}
@@ -279,8 +310,16 @@ export function DatePicker({
     const [rangeStart, setRangeStart] = useState<Date | null>(null)
 
     // Handle controlled/uncontrolled state
-    const [selectedDate, setSelectedDate] = useControllable(value, null, onChange)
-    const [selectedRange, setSelectedRange] = useControllable(rangeValue, null, onRangeChange)
+    const [selectedDate, setSelectedDate] = useControllable(
+        value,
+        null,
+        onChange
+    )
+    const [selectedRange, setSelectedRange] = useControllable(
+        rangeValue,
+        null,
+        onRangeChange
+    )
 
     const inputId = useId(undefined, 'date-picker-input')
     const calendarId = useId(undefined, 'date-picker-calendar')
@@ -288,7 +327,7 @@ export function DatePicker({
 
     const inputRef = useRef<HTMLInputElement>(null)
     const calendarRef = useRef<HTMLDivElement>(null)
-    
+
     const { x, y, update } = useFloating(inputRef, calendarRef, {
         placement: 'bottom-start',
     })
@@ -333,29 +372,32 @@ export function DatePicker({
     }, [mode, selectedDate, selectedRange, locale])
 
     // Handle date selection
-    const handleDateSelect = useCallback((date: Date) => {
-        if (mode === 'single' || mode === 'age') {
-            setSelectedDate(date)
-            setIsOpen(false)
-        } else if (mode === 'range') {
-            if (!rangeStart || (rangeStart && date < rangeStart)) {
-                setRangeStart(date)
-            } else {
-                const newRange = { start: rangeStart, end: date }
-                setSelectedRange(newRange)
-                setRangeStart(null)
+    const handleDateSelect = useCallback(
+        (date: Date) => {
+            if (mode === 'single' || mode === 'age') {
+                setSelectedDate(date)
                 setIsOpen(false)
+            } else if (mode === 'range') {
+                if (!rangeStart || (rangeStart && date < rangeStart)) {
+                    setRangeStart(date)
+                } else {
+                    const newRange = { start: rangeStart, end: date }
+                    setSelectedRange(newRange)
+                    setRangeStart(null)
+                    setIsOpen(false)
+                }
             }
-        }
-    }, [mode, rangeStart, setSelectedDate, setSelectedRange])
+        },
+        [mode, rangeStart, setSelectedDate, setSelectedRange]
+    )
 
     // Handle month navigation
     const handlePreviousMonth = useCallback(() => {
-        setCurrentMonth(prev => addMonths(prev, -1))
+        setCurrentMonth((prev) => addMonths(prev, -1))
     }, [])
 
     const handleNextMonth = useCallback(() => {
-        setCurrentMonth(prev => addMonths(prev, 1))
+        setCurrentMonth((prev) => addMonths(prev, 1))
     }, [])
 
     // Reset to current month when opening
@@ -400,12 +442,19 @@ export function DatePicker({
                         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                         'transition-colors duration-fast',
                         error ? 'border-error' : 'border-input-border',
-                        disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                        disabled
+                            ? 'cursor-not-allowed opacity-50'
+                            : 'cursor-pointer',
                         classes.input,
-                    ].filter(Boolean).join(' ')}
-                    aria-expanded={isOpen}
+                    ]
+                        .filter(Boolean)
+                        .join(' ')}
                     aria-haspopup="dialog"
-                    aria-describedby={helperText || error ? `${inputId}-description` : undefined}
+                    aria-describedby={
+                        helperText || error
+                            ? `${inputId}-description`
+                            : undefined
+                    }
                     aria-invalid={error ? 'true' : undefined}
                 />
 
@@ -469,8 +518,18 @@ export function DatePicker({
                                 className="p-1 rounded-md hover:bg-surface-elevated transition-colors"
                                 aria-label="Previous month"
                             >
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                                <svg
+                                    className="w-4 h-4"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M15 19l-7-7 7-7"
+                                    />
                                 </svg>
                             </button>
 
@@ -487,8 +546,18 @@ export function DatePicker({
                                 className="p-1 rounded-md hover:bg-surface-elevated transition-colors"
                                 aria-label="Next month"
                             >
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                                <svg
+                                    className="w-4 h-4"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        strokeWidth={2}
+                                        d="M9 5l7 7-7 7"
+                                    />
                                 </svg>
                             </button>
                         </div>
@@ -496,8 +565,14 @@ export function DatePicker({
                         {/* Calendar grid */}
                         <CalendarGrid
                             currentMonth={currentMonth}
-                            selectedDate={mode === 'single' || mode === 'age' ? selectedDate : undefined}
-                            selectedRange={mode === 'range' ? selectedRange : undefined}
+                            selectedDate={
+                                mode === 'single' || mode === 'age'
+                                    ? selectedDate
+                                    : undefined
+                            }
+                            selectedRange={
+                                mode === 'range' ? selectedRange : undefined
+                            }
                             minDate={minDate}
                             maxDate={maxDate}
                             disabledDates={disabledDates}

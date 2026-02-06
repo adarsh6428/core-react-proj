@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
 
 import { Button } from '../button'
 
@@ -29,7 +29,9 @@ function ModalDemo({
     closeOnBackdropClick,
     closeOnEscape,
     children,
-}: Partial<React.ComponentProps<typeof Modal>> & { children?: React.ReactNode }) {
+}: Partial<React.ComponentProps<typeof Modal>> & {
+    children?: React.ReactNode
+}) {
     const [open, setOpen] = useState(false)
     return (
         <>
@@ -90,7 +92,9 @@ export const Small: Story = {
     },
     render: () => (
         <ModalDemo title="Small Modal" size="sm">
-            <p className="text-foreground">A compact modal for simple confirmations.</p>
+            <p className="text-foreground">
+                A compact modal for simple confirmations.
+            </p>
         </ModalDemo>
     ),
 }
@@ -153,10 +157,7 @@ export const NoBackdropClose: Story = {
         closeOnBackdropClick: false,
     },
     render: () => (
-        <ModalDemo
-            title="Persistent Modal"
-            closeOnBackdropClick={false}
-        >
+        <ModalDemo title="Persistent Modal" closeOnBackdropClick={false}>
             <p className="text-foreground">
                 Clicking the backdrop will NOT close this modal. Use the close
                 button or Escape key.

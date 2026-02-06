@@ -1,5 +1,5 @@
-import React from 'react'
-import type { Meta, StoryObj } from '@storybook/react'
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
 
 import { DatePicker } from './date-picker'
 
@@ -188,15 +188,11 @@ export const FullWidth: Story = {
 // Interactive example with state
 export const Interactive: Story = {
     render: (args) => {
-        const [date, setDate] = React.useState<Date | null>(null)
-        
+        const [date, setDate] = useState<Date | null>(null)
+
         return (
             <div className="space-y-4">
-                <DatePicker
-                    {...args}
-                    value={date}
-                    onChange={setDate}
-                />
+                <DatePicker {...args} value={date} onChange={setDate} />
                 {date && (
                     <div className="p-4 bg-surface-elevated rounded-md">
                         <p className="text-sm font-medium">Selected date:</p>
@@ -219,8 +215,11 @@ export const Interactive: Story = {
 // Range interactive example
 export const InteractiveRange: Story = {
     render: (args) => {
-        const [range, setRange] = React.useState<{ start: Date; end: Date } | null>(null)
-        
+        const [range, setRange] = useState<{
+            start: Date
+            end: Date
+        } | null>(null)
+
         return (
             <div className="space-y-4">
                 <DatePicker
@@ -232,10 +231,16 @@ export const InteractiveRange: Story = {
                     <div className="p-4 bg-surface-elevated rounded-md">
                         <p className="text-sm font-medium">Selected range:</p>
                         <p className="text-lg">
-                            {range.start.toLocaleDateString()} - {range.end.toLocaleDateString()}
+                            {range.start.toLocaleDateString()} -{' '}
+                            {range.end.toLocaleDateString()}
                         </p>
                         <p className="text-sm text-muted-foreground">
-                            Duration: {Math.ceil((range.end.getTime() - range.start.getTime()) / (1000 * 60 * 60 * 24))} days
+                            Duration:{' '}
+                            {Math.ceil(
+                                (range.end.getTime() - range.start.getTime()) /
+                                    (1000 * 60 * 60 * 24)
+                            )}{' '}
+                            days
                         </p>
                     </div>
                 )}

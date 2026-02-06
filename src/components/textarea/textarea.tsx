@@ -5,14 +5,16 @@ import {
     useRef,
 } from 'react'
 
-import { useId } from '@/hooks/use-id'
 import { useControllable } from '@/hooks/use-controllable'
+import { useId } from '@/hooks/use-id'
 
 export const TEXTAREA_SIZES = ['sm', 'md', 'lg'] as const
 export type TextareaSize = (typeof TEXTAREA_SIZES)[number]
 
-export interface TextareaProps
-    extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'size'> {
+export interface TextareaProps extends Omit<
+    TextareaHTMLAttributes<HTMLTextAreaElement>,
+    'size'
+> {
     /** Size of the textarea */
     size?: TextareaSize
     /** Label text (rendered as <label>) */
@@ -84,7 +86,7 @@ export function Textarea({
     const [internalValue, setInternalValue] = useControllable(
         value as string | undefined,
         (defaultValue as string) ?? '',
-        undefined,
+        undefined
     )
 
     const hasError = Boolean(error)
@@ -122,7 +124,7 @@ export function Textarea({
             // Schedule height adjustment after state update
             requestAnimationFrame(adjustHeight)
         },
-        [onChange, setInternalValue, adjustHeight],
+        [onChange, setInternalValue, adjustHeight]
     )
 
     const textareaClasses = [
@@ -200,7 +202,9 @@ export function Textarea({
                 {showCount && (
                     <p
                         className={`text-xs text-muted-foreground ml-auto ${
-                            maxLength && charCount > maxLength ? 'text-error' : ''
+                            maxLength && charCount > maxLength
+                                ? 'text-error'
+                                : ''
                         }`}
                     >
                         {charCount}

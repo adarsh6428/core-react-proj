@@ -20,7 +20,12 @@ export { Modal } from './modal'
 export type { ModalProps } from './modal'
 
 export { Radio } from './radio'
-export type { RadioProps, RadioOption, RadioSize, RadioOrientation } from './radio'
+export type {
+    RadioProps,
+    RadioOption,
+    RadioSize,
+    RadioOrientation,
+} from './radio'
 
 export { ReadMore } from './read-more'
 export type { ReadMoreProps } from './read-more'

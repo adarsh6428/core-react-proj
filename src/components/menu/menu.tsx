@@ -11,9 +11,8 @@ import { createPortal } from 'react-dom'
 
 import { useClickOutside } from '@/hooks/use-click-outside'
 import { useFloating } from '@/hooks/use-floating'
-import { useId } from '@/hooks/use-id'
-
 import type { Placement } from '@/hooks/use-floating'
+import { useId } from '@/hooks/use-id'
 
 export interface MenuItemConfig {
     type?: 'item' | 'separator'
@@ -138,7 +137,9 @@ export function Menu({
             case 'End':
                 event.preventDefault()
                 if (actionableIndices.length > 0) {
-                    setActiveIndex(actionableIndices[actionableIndices.length - 1])
+                    setActiveIndex(
+                        actionableIndices[actionableIndices.length - 1]
+                    )
                 }
                 break
             case 'Enter':
@@ -168,13 +169,18 @@ export function Menu({
 
     if (!isValidElement(trigger)) return null
 
-    const triggerElement = cloneElement(trigger as ReactElement<Record<string, unknown>>, {
-        ref: triggerRef,
-        onClick: toggle,
-        'aria-haspopup': 'menu',
-        'aria-expanded': open,
-        'aria-controls': open ? menuId : undefined,
-    })
+    /* eslint-disable react-hooks/refs -- cloneElement attaches ref, doesn't read .current during render */
+    const triggerElement = cloneElement(
+        trigger as ReactElement<Record<string, unknown>>,
+        {
+            ref: triggerRef,
+            onClick: toggle,
+            'aria-haspopup': 'menu',
+            'aria-expanded': open,
+            'aria-controls': open ? menuId : undefined,
+        }
+    )
+    /* eslint-enable react-hooks/refs */
 
     return (
         <>
@@ -232,8 +238,18 @@ export function Menu({
                                         .filter(Boolean)
                                         .join(' ')}
                                     onClick={() => handleItemClick(item)}
+                                    onKeyDown={(e) => {
+                                        if (
+                                            e.key === 'Enter' ||
+                                            e.key === ' '
+                                        ) {
+                                            e.preventDefault()
+                                            handleItemClick(item)
+                                        }
+                                    }}
                                     onMouseEnter={() => {
-                                        if (!item.disabled) setActiveIndex(index)
+                                        if (!item.disabled)
+                                            setActiveIndex(index)
                                     }}
                                 >
                                     {item.label}
@@ -241,7 +257,7 @@ export function Menu({
                             )
                         })}
                     </div>,
-                    document.body,
+                    document.body
                 )}
         </>
     )

@@ -1,10 +1,10 @@
-import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { Button } from '@/components/button'
+import { Chip } from '@/components/chip'
 import { InfoBox } from '@/components/info-box'
 import { ReadMore } from '@/components/read-more'
-import { Chip } from '@/components/chip'
 import { PATHS } from '@/routes/paths'
 
 // Simple inline SVG icons
@@ -87,7 +87,9 @@ export default function AboutPage() {
             {/* Tech Stack */}
             <section className="space-y-4">
                 <div className="border-b pb-2">
-                    <h3 className="text-2xl font-semibold">{t('aboutPage.techStack.title')}</h3>
+                    <h3 className="text-2xl font-semibold">
+                        {t('aboutPage.techStack.title')}
+                    </h3>
                 </div>
 
                 <div className="flex flex-wrap gap-2">
@@ -98,7 +100,11 @@ export default function AboutPage() {
                     ))}
                 </div>
 
-                <InfoBox variant="info" icon={<InfoIcon />} title={t('aboutPage.techStack.modernStack')}>
+                <InfoBox
+                    variant="info"
+                    icon={<InfoIcon />}
+                    title={t('aboutPage.techStack.modernStack')}
+                >
                     {t('aboutPage.techStack.modernStackDesc')}
                 </InfoBox>
             </section>
@@ -106,7 +112,9 @@ export default function AboutPage() {
             {/* Features */}
             <section className="space-y-4">
                 <div className="border-b pb-2">
-                    <h3 className="text-2xl font-semibold">{t('aboutPage.features.title')}</h3>
+                    <h3 className="text-2xl font-semibold">
+                        {t('aboutPage.features.title')}
+                    </h3>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -137,7 +145,9 @@ export default function AboutPage() {
 
                     <div className="space-y-2 ml-4">
                         <div>
-                            <h4 className="font-semibold">{t('aboutPage.componentLib.phase1')}</h4>
+                            <h4 className="font-semibold">
+                                {t('aboutPage.componentLib.phase1')}
+                            </h4>
                             <p className="text-sm text-muted-foreground">
                                 {t('aboutPage.componentLib.phase1Desc')}
                             </p>
@@ -187,7 +197,9 @@ export default function AboutPage() {
             {/* Architecture */}
             <section className="space-y-4">
                 <div className="border-b pb-2">
-                    <h3 className="text-2xl font-semibold">{t('aboutPage.architecture.title')}</h3>
+                    <h3 className="text-2xl font-semibold">
+                        {t('aboutPage.architecture.title')}
+                    </h3>
                 </div>
 
                 <div className="bg-gray-50 p-6 rounded-lg border">
@@ -206,16 +218,22 @@ export default function AboutPage() {
 
             {/* Call to Action */}
             <section className="border rounded-lg p-8 bg-gradient-to-r from-blue-50 to-purple-50 text-center space-y-4">
-                <h3 className="text-2xl font-bold">{t('aboutPage.cta.title')}</h3>
+                <h3 className="text-2xl font-bold">
+                    {t('aboutPage.cta.title')}
+                </h3>
                 <p className="text-muted-foreground">
                     {t('aboutPage.cta.description')}
                 </p>
                 <div className="flex justify-center gap-3">
                     <Link to={PATHS.DASHBOARD}>
-                        <Button variant="contained">{t('aboutPage.cta.goToDashboard')}</Button>
+                        <Button variant="contained">
+                            {t('aboutPage.cta.goToDashboard')}
+                        </Button>
                     </Link>
                     <Link to={PATHS.COMPONENTS}>
-                        <Button variant="outlined">{t('aboutPage.cta.viewComponents')}</Button>
+                        <Button variant="outlined">
+                            {t('aboutPage.cta.viewComponents')}
+                        </Button>
                     </Link>
                 </div>
             </section>

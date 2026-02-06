@@ -1,5 +1,5 @@
-import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { Button } from '@/components/button'
 import { InfoBox } from '@/components/info-box'
@@ -40,7 +40,7 @@ export default function HomePage() {
                 <div className="flex justify-center gap-4 pt-4">
                     <Link to={PATHS.COMPONENTS}>
                         <Button variant="contained" size="lg">
-                            {t('home.exploreComponents')}
+                            {t('Explore Components')}
                         </Button>
                     </Link>
                     <Link to={PATHS.DASHBOARD}>
@@ -86,13 +86,17 @@ export default function HomePage() {
 
             {/* Quick Links */}
             <div className="border-t pt-8">
-                <h2 className="text-2xl font-semibold mb-6">{t('home.quickLinks')}</h2>
+                <h2 className="text-2xl font-semibold mb-6">
+                    {t('home.quickLinks')}
+                </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Link
                         to={PATHS.DASHBOARD}
                         className="p-4 border rounded-lg hover:bg-gray-50 transition-colors"
                     >
-                        <h3 className="font-semibold mb-1">{t('home.dashboard')}</h3>
+                        <h3 className="font-semibold mb-1">
+                            {t('home.dashboard')}
+                        </h3>
                         <p className="text-sm text-muted-foreground">
                             {t('home.dashboardDesc')}
                         </p>
@@ -101,7 +105,9 @@ export default function HomePage() {
                         to={PATHS.COMPONENTS}
                         className="p-4 border rounded-lg hover:bg-gray-50 transition-colors"
                     >
-                        <h3 className="font-semibold mb-1">{t('home.components')}</h3>
+                        <h3 className="font-semibold mb-1">
+                            {t('home.components')}
+                        </h3>
                         <p className="text-sm text-muted-foreground">
                             {t('home.componentsDesc')}
                         </p>
@@ -110,7 +116,9 @@ export default function HomePage() {
                         to={PATHS.PROFILE}
                         className="p-4 border rounded-lg hover:bg-gray-50 transition-colors"
                     >
-                        <h3 className="font-semibold mb-1">{t('home.profile')}</h3>
+                        <h3 className="font-semibold mb-1">
+                            {t('home.profile')}
+                        </h3>
                         <p className="text-sm text-muted-foreground">
                             {t('home.profileDesc')}
                         </p>
@@ -119,7 +127,9 @@ export default function HomePage() {
                         to={PATHS.ABOUT}
                         className="p-4 border rounded-lg hover:bg-gray-50 transition-colors"
                     >
-                        <h3 className="font-semibold mb-1">{t('home.about')}</h3>
+                        <h3 className="font-semibold mb-1">
+                            {t('home.about')}
+                        </h3>
                         <p className="text-sm text-muted-foreground">
                             {t('home.aboutDesc')}
                         </p>

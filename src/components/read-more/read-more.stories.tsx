@@ -94,22 +94,26 @@ export const MultipleInstances: Story = {
             <div className="border-b pb-4">
                 <h4 className="font-semibold mb-2">Product Description</h4>
                 <ReadMore maxChars={100}>
-                    This premium product offers exceptional quality and durability.
-                    Manufactured with state-of-the-art technology and premium materials,
-                    it ensures long-lasting performance and reliability for all your needs.
+                    This premium product offers exceptional quality and
+                    durability. Manufactured with state-of-the-art technology
+                    and premium materials, it ensures long-lasting performance
+                    and reliability for all your needs.
                 </ReadMore>
             </div>
             <div className="border-b pb-4">
                 <h4 className="font-semibold mb-2">Customer Review</h4>
                 <ReadMore maxChars={80}>
-                    I absolutely love this product! It exceeded my expectations in every way.
-                    The quality is outstanding and the customer service was excellent.
-                    Highly recommend to anyone looking for a reliable solution.
+                    I absolutely love this product! It exceeded my expectations
+                    in every way. The quality is outstanding and the customer
+                    service was excellent. Highly recommend to anyone looking
+                    for a reliable solution.
                 </ReadMore>
             </div>
             <div className="border-b pb-4">
                 <h4 className="font-semibold mb-2">Short Notice</h4>
-                <ReadMore maxChars={150}>This is a short notice that won't be truncated.</ReadMore>
+                <ReadMore maxChars={150}>
+                    This is a short notice that won't be truncated.
+                </ReadMore>
             </div>
         </div>
     ),
@@ -118,7 +122,8 @@ export const MultipleInstances: Story = {
 export const WithCustomStyling: Story = {
     args: {
         children: mediumText,
-        className: 'text-base leading-relaxed text-gray-700 p-4 bg-gray-50 rounded',
+        className:
+            'text-base leading-relaxed text-gray-700 p-4 bg-gray-50 rounded',
         buttonClassName: 'font-bold uppercase text-xs',
     },
 }

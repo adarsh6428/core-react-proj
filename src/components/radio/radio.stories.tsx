@@ -12,7 +12,11 @@ const defaultOptions = [
 const paymentOptions = [
     { value: 'card', label: 'Credit Card' },
     { value: 'bank', label: 'Bank Transfer' },
-    { value: 'wallet', label: 'Digital Wallet', description: 'Pay with UPI or wallet' },
+    {
+        value: 'wallet',
+        label: 'Digital Wallet',
+        description: 'Pay with UPI or wallet',
+    },
 ]
 
 const planOptions = [
@@ -215,9 +219,21 @@ export const FormExample: Story = {
             <Radio
                 label="Preferred contact method"
                 options={[
-                    { value: 'email', label: 'Email', description: 'We will send updates to your email' },
-                    { value: 'phone', label: 'Phone', description: 'We will call you during business hours' },
-                    { value: 'sms', label: 'SMS', description: 'Receive text message notifications' },
+                    {
+                        value: 'email',
+                        label: 'Email',
+                        description: 'We will send updates to your email',
+                    },
+                    {
+                        value: 'phone',
+                        label: 'Phone',
+                        description: 'We will call you during business hours',
+                    },
+                    {
+                        value: 'sms',
+                        label: 'SMS',
+                        description: 'Receive text message notifications',
+                    },
                 ]}
                 orientation="vertical"
             />

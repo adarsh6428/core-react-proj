@@ -62,7 +62,8 @@ export const CharacterLimit: Story = {
 
 export const TruncateStart: Story = {
     args: {
-        children: 'user/documents/projects/my-project/src/components/button/button.tsx',
+        children:
+            'user/documents/projects/my-project/src/components/button/button.tsx',
         maxChars: 40,
         position: 'start',
     },
@@ -114,17 +115,19 @@ export const InTable: Story = {
                 <thead>
                     <tr className="bg-gray-50">
                         <th className="px-4 py-2 text-left border">Name</th>
-                        <th className="px-4 py-2 text-left border w-64">Description</th>
-                        <th className="px-4 py-2 text-left border w-48">Path</th>
+                        <th className="px-4 py-2 text-left border w-64">
+                            Description
+                        </th>
+                        <th className="px-4 py-2 text-left border w-48">
+                            Path
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
                         <td className="px-4 py-2 border">Component A</td>
                         <td className="px-4 py-2 border">
-                            <Truncate lines={2}>
-                                {longText}
-                            </Truncate>
+                            <Truncate lines={2}>{longText}</Truncate>
                         </td>
                         <td className="px-4 py-2 border">
                             <Truncate maxChars={30} position="middle">
@@ -136,7 +139,8 @@ export const InTable: Story = {
                         <td className="px-4 py-2 border">Component B</td>
                         <td className="px-4 py-2 border">
                             <Truncate lines={2}>
-                                This is a shorter description that may not need truncation.
+                                This is a shorter description that may not need
+                                truncation.
                             </Truncate>
                         </td>
                         <td className="px-4 py-2 border">
@@ -171,7 +175,9 @@ export const AllPositions: Story = {
         <div className="space-y-4">
             {TRUNCATE_POSITIONS.map((position) => (
                 <div key={position} className="border-b pb-4">
-                    <h4 className="font-semibold mb-2 capitalize">{position}</h4>
+                    <h4 className="font-semibold mb-2 capitalize">
+                        {position}
+                    </h4>
                     <Truncate
                         maxChars={50}
                         position={position}

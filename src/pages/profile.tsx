@@ -2,12 +2,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/button'
+import { Checkbox } from '@/components/checkbox'
+import { InfoBox } from '@/components/info-box'
+import { Radio } from '@/components/radio'
 import { TextField } from '@/components/text-field'
 import { Textarea } from '@/components/textarea'
-import { Checkbox } from '@/components/checkbox'
-import { Radio } from '@/components/radio'
 import { Toggle } from '@/components/toggle'
-import { InfoBox } from '@/components/info-box'
 
 // Simple inline SVG icons
 function UserIcon() {
@@ -85,7 +85,9 @@ export default function ProfilePage() {
                         <UserIcon />
                     </div>
                     <div>
-                        <h2 className="text-3xl font-bold">{t('profilePage.title')}</h2>
+                        <h2 className="text-3xl font-bold">
+                            {t('profilePage.title')}
+                        </h2>
                         <p className="text-muted-foreground">
                             {t('profilePage.subtitle')}
                         </p>
@@ -117,7 +119,9 @@ export default function ProfilePage() {
                             name="firstName"
                             value={formData.firstName}
                             onChange={handleInputChange}
-                            placeholder={t('profilePage.personalInfo.firstNamePlaceholder')}
+                            placeholder={t(
+                                'profilePage.personalInfo.firstNamePlaceholder'
+                            )}
                         />
 
                         <TextField
@@ -125,7 +129,9 @@ export default function ProfilePage() {
                             name="lastName"
                             value={formData.lastName}
                             onChange={handleInputChange}
-                            placeholder={t('profilePage.personalInfo.lastNamePlaceholder')}
+                            placeholder={t(
+                                'profilePage.personalInfo.lastNamePlaceholder'
+                            )}
                         />
                     </div>
 
@@ -135,7 +141,9 @@ export default function ProfilePage() {
                         fieldType="email"
                         value={formData.email}
                         onChange={handleInputChange}
-                        placeholder={t('profilePage.personalInfo.emailPlaceholder')}
+                        placeholder={t(
+                            'profilePage.personalInfo.emailPlaceholder'
+                        )}
                     />
 
                     <TextField
@@ -144,7 +152,9 @@ export default function ProfilePage() {
                         fieldType="phone"
                         value={formData.phone}
                         onChange={handleInputChange}
-                        placeholder={t('profilePage.personalInfo.phonePlaceholder')}
+                        placeholder={t(
+                            'profilePage.personalInfo.phonePlaceholder'
+                        )}
                     />
 
                     <Textarea
@@ -152,7 +162,9 @@ export default function ProfilePage() {
                         name="bio"
                         value={formData.bio}
                         onChange={handleInputChange}
-                        placeholder={t('profilePage.personalInfo.bioPlaceholder')}
+                        placeholder={t(
+                            'profilePage.personalInfo.bioPlaceholder'
+                        )}
                         rows={4}
                         helperText={t('profilePage.personalInfo.bioHelper')}
                     />
@@ -161,7 +173,9 @@ export default function ProfilePage() {
                 {/* Account Type Section */}
                 <section className="border rounded-lg p-6 bg-white shadow-sm space-y-6">
                     <div className="border-b pb-2">
-                        <h3 className="text-xl font-semibold">{t('profilePage.accountType.title')}</h3>
+                        <h3 className="text-xl font-semibold">
+                            {t('profilePage.accountType.title')}
+                        </h3>
                         <p className="text-sm text-muted-foreground">
                             {t('profilePage.accountType.description')}
                         </p>
@@ -178,7 +192,9 @@ export default function ProfilePage() {
                 {/* Preferences Section */}
                 <section className="border rounded-lg p-6 bg-white shadow-sm space-y-6">
                     <div className="border-b pb-2">
-                        <h3 className="text-xl font-semibold">{t('profilePage.preferences.title')}</h3>
+                        <h3 className="text-xl font-semibold">
+                            {t('profilePage.preferences.title')}
+                        </h3>
                         <p className="text-sm text-muted-foreground">
                             {t('profilePage.preferences.description')}
                         </p>
@@ -188,10 +204,14 @@ export default function ProfilePage() {
                         <div className="flex items-center justify-between p-4 border rounded-lg">
                             <div className="flex-1">
                                 <label className="font-medium">
-                                    {t('profilePage.preferences.emailNotifications')}
+                                    {t(
+                                        'profilePage.preferences.emailNotifications'
+                                    )}
                                 </label>
                                 <p className="text-sm text-muted-foreground">
-                                    {t('profilePage.preferences.emailNotificationsDesc')}
+                                    {t(
+                                        'profilePage.preferences.emailNotificationsDesc'
+                                    )}
                                 </p>
                             </div>
                             <Toggle
@@ -209,9 +229,14 @@ export default function ProfilePage() {
                             label={t('profilePage.preferences.newsletter')}
                             checked={formData.newsletter}
                             onChange={(e) =>
-                                handleCheckboxChange('newsletter', e.target.checked)
+                                handleCheckboxChange(
+                                    'newsletter',
+                                    e.target.checked
+                                )
                             }
-                            description={t('profilePage.preferences.newsletterDesc')}
+                            description={t(
+                                'profilePage.preferences.newsletterDesc'
+                            )}
                         />
                     </div>
                 </section>

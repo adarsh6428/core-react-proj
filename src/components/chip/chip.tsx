@@ -1,8 +1,10 @@
 import { useCallback } from 'react'
 import type { ReactNode, ButtonHTMLAttributes } from 'react'
 
-export interface ChipProps
-    extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'color'> {
+export interface ChipProps extends Omit<
+    ButtonHTMLAttributes<HTMLButtonElement>,
+    'color'
+> {
     /** Chip content */
     children: ReactNode
     /** Visual variant */
@@ -51,14 +53,10 @@ const variantColorClasses = {
         error: 'bg-error text-error-foreground hover:bg-error/90',
     },
     outlined: {
-        default:
-            'border border-border text-foreground hover:bg-foreground/5',
-        primary:
-            'border border-primary text-primary hover:bg-primary/10',
-        success:
-            'border border-success text-success hover:bg-success/10',
-        warning:
-            'border border-warning text-warning hover:bg-warning/10',
+        default: 'border border-border text-foreground hover:bg-foreground/5',
+        primary: 'border border-primary text-primary hover:bg-primary/10',
+        success: 'border border-success text-success hover:bg-success/10',
+        warning: 'border border-warning text-warning hover:bg-warning/10',
         error: 'border border-error text-error hover:bg-error/10',
     },
     soft: {
@@ -73,7 +71,8 @@ const variantColorClasses = {
 
 const selectedClasses = {
     filled: {
-        default: 'ring-2 ring-foreground/20 ring-offset-1 ring-offset-background',
+        default:
+            'ring-2 ring-foreground/20 ring-offset-1 ring-offset-background',
         primary: 'ring-2 ring-primary ring-offset-1 ring-offset-background',
         success: 'ring-2 ring-success ring-offset-1 ring-offset-background',
         warning: 'ring-2 ring-warning ring-offset-1 ring-offset-background',
@@ -136,7 +135,7 @@ export function Chip({
             event.stopPropagation()
             onDismiss?.()
         },
-        [onDismiss],
+        [onDismiss]
     )
 
     const chipClasses = [
@@ -200,7 +199,11 @@ export function Chip({
     }
 
     return (
-        <span className={chipClasses} role={selected !== undefined ? 'option' : undefined} aria-selected={selected}>
+        <span
+            className={chipClasses}
+            role={selected !== undefined ? 'option' : undefined}
+            aria-selected={selected}
+        >
             {content}
         </span>
     )

@@ -144,7 +144,7 @@ export const LargeRange: Story = {
 
 function ControlledSliderStory() {
     const [value, setValue] = useState(50)
-    
+
     return (
         <div className="space-y-4">
             <Slider
@@ -182,7 +182,7 @@ export const Controlled: Story = {
 
 function ControlledRangeStory() {
     const [value, setValue] = useState<[number, number]>([30, 70])
-    
+
     return (
         <div className="space-y-4">
             <Slider
@@ -207,7 +207,10 @@ function ControlledRangeStory() {
                     Set to 50-90
                 </button>
                 <span className="text-sm text-muted-foreground">
-                    Range: <strong>{value[0]} - {value[1]}</strong>
+                    Range:{' '}
+                    <strong>
+                        {value[0]} - {value[1]}
+                    </strong>
                 </span>
             </div>
         </div>

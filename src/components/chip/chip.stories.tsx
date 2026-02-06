@@ -1,12 +1,17 @@
-import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
 
 import { Chip } from './chip'
 
 // Sample icons
 function CheckIcon() {
     return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+        >
             <polyline points="20 6 9 17 4 12" />
         </svg>
     )
@@ -14,7 +19,12 @@ function CheckIcon() {
 
 function StarIcon() {
     return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+        >
             <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
         </svg>
     )
@@ -22,7 +32,12 @@ function StarIcon() {
 
 function UserIcon() {
     return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+        >
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
             <circle cx="12" cy="7" r="4" />
         </svg>
@@ -204,7 +219,7 @@ export const SelectableChips: Story = {
             setSelected((prev) =>
                 prev.includes(option)
                     ? prev.filter((o) => o !== option)
-                    : [...prev, option],
+                    : [...prev, option]
             )
         }
 
@@ -328,31 +343,61 @@ export const AllVariantsAndColors: Story = {
             <div>
                 <h4 className="mb-2 text-sm font-medium">Filled</h4>
                 <div className="flex flex-wrap gap-2">
-                    <Chip variant="filled" color="default">Default</Chip>
-                    <Chip variant="filled" color="primary">Primary</Chip>
-                    <Chip variant="filled" color="success">Success</Chip>
-                    <Chip variant="filled" color="warning">Warning</Chip>
-                    <Chip variant="filled" color="error">Error</Chip>
+                    <Chip variant="filled" color="default">
+                        Default
+                    </Chip>
+                    <Chip variant="filled" color="primary">
+                        Primary
+                    </Chip>
+                    <Chip variant="filled" color="success">
+                        Success
+                    </Chip>
+                    <Chip variant="filled" color="warning">
+                        Warning
+                    </Chip>
+                    <Chip variant="filled" color="error">
+                        Error
+                    </Chip>
                 </div>
             </div>
             <div>
                 <h4 className="mb-2 text-sm font-medium">Outlined</h4>
                 <div className="flex flex-wrap gap-2">
-                    <Chip variant="outlined" color="default">Default</Chip>
-                    <Chip variant="outlined" color="primary">Primary</Chip>
-                    <Chip variant="outlined" color="success">Success</Chip>
-                    <Chip variant="outlined" color="warning">Warning</Chip>
-                    <Chip variant="outlined" color="error">Error</Chip>
+                    <Chip variant="outlined" color="default">
+                        Default
+                    </Chip>
+                    <Chip variant="outlined" color="primary">
+                        Primary
+                    </Chip>
+                    <Chip variant="outlined" color="success">
+                        Success
+                    </Chip>
+                    <Chip variant="outlined" color="warning">
+                        Warning
+                    </Chip>
+                    <Chip variant="outlined" color="error">
+                        Error
+                    </Chip>
                 </div>
             </div>
             <div>
                 <h4 className="mb-2 text-sm font-medium">Soft</h4>
                 <div className="flex flex-wrap gap-2">
-                    <Chip variant="soft" color="default">Default</Chip>
-                    <Chip variant="soft" color="primary">Primary</Chip>
-                    <Chip variant="soft" color="success">Success</Chip>
-                    <Chip variant="soft" color="warning">Warning</Chip>
-                    <Chip variant="soft" color="error">Error</Chip>
+                    <Chip variant="soft" color="default">
+                        Default
+                    </Chip>
+                    <Chip variant="soft" color="primary">
+                        Primary
+                    </Chip>
+                    <Chip variant="soft" color="success">
+                        Success
+                    </Chip>
+                    <Chip variant="soft" color="warning">
+                        Warning
+                    </Chip>
+                    <Chip variant="soft" color="error">
+                        Error
+                    </Chip>
                 </div>
             </div>
         </div>

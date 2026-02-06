@@ -1,8 +1,8 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import tailwindcss from '@tailwindcss/vite'
 import type { StorybookConfig } from '@storybook/react-vite'
+import tailwindcss from '@tailwindcss/vite'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -11,7 +11,7 @@ const config: StorybookConfig = {
     addons: [
         '@storybook/addon-a11y',
         '@storybook/addon-docs',
-        '@storybook/addon-onboarding'
+        '@storybook/addon-onboarding',
     ],
     framework: '@storybook/react-vite',
     viteFinal(config) {

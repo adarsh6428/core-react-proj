@@ -27,13 +27,12 @@ export function Accordion({
     defaultValue,
     onChange,
 }: AccordionProps) {
-    const resolvedDefault =
-        defaultValue ?? (type === 'multiple' ? [] : '')
+    const resolvedDefault = defaultValue ?? (type === 'multiple' ? [] : '')
 
     const [current, setCurrent] = useControllable(
         value,
         resolvedDefault,
-        onChange,
+        onChange
     )
 
     const isOpen = useCallback(
@@ -43,7 +42,7 @@ export function Accordion({
             }
             return current === itemValue
         },
-        [current, type],
+        [current, type]
     )
 
     const toggle = useCallback(
@@ -59,20 +58,15 @@ export function Accordion({
                 setCurrent(current === itemValue ? '' : itemValue)
             }
         },
-        [current, setCurrent, type],
+        [current, setCurrent, type]
     )
 
-    function handleKeyDown(
-        event: React.KeyboardEvent,
-        index: number,
-    ) {
+    function handleKeyDown(event: React.KeyboardEvent, index: number) {
         const triggers = items
             .map((item, i) => ({ index: i, disabled: item.disabled }))
             .filter((t) => !t.disabled)
 
-        const currentTriggerPos = triggers.findIndex(
-            (t) => t.index === index,
-        )
+        const currentTriggerPos = triggers.findIndex((t) => t.index === index)
 
         let targetIndex: number | null = null
 
@@ -107,7 +101,7 @@ export function Accordion({
 
         if (targetIndex !== null) {
             const btn = document.getElementById(
-                `accordion-trigger-${targetIndex}`,
+                `accordion-trigger-${targetIndex}`
             )
             btn?.focus()
         }

@@ -10,10 +10,9 @@ import type { ReactElement, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 import { useFloating } from '@/hooks/use-floating'
+import type { Placement } from '@/hooks/use-floating'
 import { useId } from '@/hooks/use-id'
 import { useMediaQuery } from '@/hooks/use-media-query'
-
-import type { Placement } from '@/hooks/use-floating'
 
 export interface TooltipProps {
     content: ReactNode
@@ -39,13 +38,19 @@ export function Tooltip({
     const showTimeout = useRef<ReturnType<typeof setTimeout>>(null)
     const hideTimeout = useRef<ReturnType<typeof setTimeout>>(null)
     const tooltipId = useId(undefined, 'tooltip')
-    const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
-
-    const { x, y, placement: resolvedPlacement } = useFloating(
-        triggerRef,
-        contentRef,
-        { placement: placement as Placement, offset: 8, flip: true },
+    const prefersReducedMotion = useMediaQuery(
+        '(prefers-reduced-motion: reduce)'
     )
+
+    const {
+        x,
+        y,
+        placement: resolvedPlacement,
+    } = useFloating(triggerRef, contentRef, {
+        placement: placement as Placement,
+        offset: 8,
+        flip: true,
+    })
 
     const clearTimers = useCallback(() => {
         if (showTimeout.current) clearTimeout(showTimeout.current)
@@ -86,14 +91,19 @@ export function Tooltip({
 
     if (!isValidElement(children)) return children
 
-    const trigger = cloneElement(children as ReactElement<Record<string, unknown>>, {
-        ref: triggerRef,
-        onMouseEnter: show,
-        onMouseLeave: hide,
-        onFocus: showImmediate,
-        onBlur: hide,
-        'aria-describedby': open ? tooltipId : undefined,
-    })
+    /* eslint-disable react-hooks/refs -- cloneElement attaches ref, doesn't read .current during render */
+    const trigger = cloneElement(
+        children as ReactElement<Record<string, unknown>>,
+        {
+            ref: triggerRef,
+            onMouseEnter: show,
+            onMouseLeave: hide,
+            onFocus: showImmediate,
+            onBlur: hide,
+            'aria-describedby': open ? tooltipId : undefined,
+        }
+    )
+    /* eslint-enable react-hooks/refs */
 
     // Arrow direction is opposite to resolved placement
     const arrowMap: Record<string, string> = {
@@ -130,7 +140,7 @@ export function Tooltip({
                             aria-hidden="true"
                         />
                     </div>,
-                    document.body,
+                    document.body
                 )}
         </>
     )

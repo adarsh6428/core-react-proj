@@ -147,14 +147,17 @@ export const IndeterminateExample: Story = {
         const someChecked = checkedItems.some(Boolean) && !allChecked
 
         const handleParentChange = () => {
-            setCheckedItems(allChecked ? [false, false, false] : [true, true, true])
+            setCheckedItems(
+                allChecked ? [false, false, false] : [true, true, true]
+            )
         }
 
-        const handleChildChange = (index: number) => (e: React.ChangeEvent<HTMLInputElement>) => {
-            const newItems = [...checkedItems]
-            newItems[index] = e.target.checked
-            setCheckedItems(newItems)
-        }
+        const handleChildChange =
+            (index: number) => (e: React.ChangeEvent<HTMLInputElement>) => {
+                const newItems = [...checkedItems]
+                newItems[index] = e.target.checked
+                setCheckedItems(newItems)
+            }
 
         return (
             <div className="flex flex-col gap-2">

@@ -43,7 +43,7 @@ export function Modal({
     const titleId = useId(undefined, 'modal-title')
     const descId = useId(undefined, 'modal-desc')
     const prefersReducedMotion = useMediaQuery(
-        '(prefers-reduced-motion: reduce)',
+        '(prefers-reduced-motion: reduce)'
     )
 
     useFocusTrap(dialogRef, open)
@@ -87,6 +87,7 @@ export function Modal({
         : 'animate-in fade-in duration-normal'
 
     return createPortal(
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- backdrop click-to-close; Escape key handled globally
         <div
             className={[
                 'fixed inset-0 z-50 flex items-center justify-center bg-overlay',
@@ -143,7 +144,11 @@ export function Modal({
                 {description && (
                     <p
                         id={descId}
-                        className={title ? 'sr-only' : 'px-6 pt-4 text-sm text-muted-foreground'}
+                        className={
+                            title
+                                ? 'sr-only'
+                                : 'px-6 pt-4 text-sm text-muted-foreground'
+                        }
                     >
                         {description}
                     </p>
@@ -176,6 +181,6 @@ export function Modal({
                 )}
             </div>
         </div>,
-        document.body,
+        document.body
     )
 }

@@ -1,6 +1,9 @@
 import { useState, type HTMLAttributes, type ReactNode } from 'react'
 
-export interface ReadMoreProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+export interface ReadMoreProps extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    'children'
+> {
     /** The content to display (can be truncated) */
     children: ReactNode
     /** Maximum number of characters to show when collapsed */
@@ -30,9 +33,10 @@ export function ReadMore({
     const text = typeof children === 'string' ? children : String(children)
     const shouldTruncate = text.length > maxChars
 
-    const displayText = isExpanded || !shouldTruncate
-        ? text
-        : text.slice(0, maxChars).trim() + '...'
+    const displayText =
+        isExpanded || !shouldTruncate
+            ? text
+            : text.slice(0, maxChars).trim() + '...'
 
     const buttonClasses = [
         'text-sm font-medium text-primary hover:underline cursor-pointer focus:outline-2 focus:outline-offset-2 focus:outline-primary ml-1',

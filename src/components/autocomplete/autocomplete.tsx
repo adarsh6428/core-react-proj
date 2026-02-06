@@ -51,7 +51,9 @@ function highlightMatch(text: string, search: string): ReactNode {
     return (
         <>
             {text.slice(0, idx)}
-            <mark className="bg-warning/20">{text.slice(idx, idx + trimmed.length)}</mark>
+            <mark className="bg-warning/20">
+                {text.slice(idx, idx + trimmed.length)}
+            </mark>
             {text.slice(idx + trimmed.length)}
         </>
     )
@@ -115,7 +117,7 @@ export function Autocomplete({
                 if (!o.disabled) acc.push(i)
                 return acc
             }, []),
-        [filteredOptions],
+        [filteredOptions]
     )
 
     // Sync inputValue when `current` changes from an external source
@@ -126,11 +128,13 @@ export function Autocomplete({
             return
         }
         const opt = options.find((o) => o.value === current)
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- legitimate sync of controlled value to display text
         setInputValue(opt?.label ?? '')
     }, [current, options])
 
     // Reset highlight when filtered list changes
     useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- resetting derived state on input change
         setHighlightedIndex(-1)
     }, [inputValue])
 
@@ -197,7 +201,7 @@ export function Autocomplete({
                 setHighlightedIndex(
                     enabledFilteredIndices[
                         (pos + 1) % enabledFilteredIndices.length
-                    ],
+                    ]
                 )
                 break
             }
@@ -209,7 +213,7 @@ export function Autocomplete({
                     enabledFilteredIndices[
                         (pos - 1 + enabledFilteredIndices.length) %
                             enabledFilteredIndices.length
-                    ],
+                    ]
                 )
                 break
             }
@@ -224,7 +228,7 @@ export function Autocomplete({
                     setHighlightedIndex(
                         enabledFilteredIndices[
                             enabledFilteredIndices.length - 1
-                        ],
+                        ]
                     )
                 break
             case 'Enter': {
@@ -364,8 +368,11 @@ export function Autocomplete({
                                         key={option.value}
                                         id={`${listboxId}-option-${index}`}
                                         role="option"
+                                        tabIndex={-1}
                                         aria-selected={isSelected}
-                                        aria-disabled={option.disabled || undefined}
+                                        aria-disabled={
+                                            option.disabled || undefined
+                                        }
                                         className={[
                                             'flex cursor-default select-none items-center justify-between',
                                             optionSizeClasses[size],
@@ -382,13 +389,23 @@ export function Autocomplete({
                                             if (!option.disabled)
                                                 selectOption(option)
                                         }}
+                                        onKeyDown={(e) => {
+                                            if (
+                                                e.key === 'Enter' &&
+                                                !option.disabled
+                                            )
+                                                selectOption(option)
+                                        }}
                                         onMouseEnter={() => {
                                             if (!option.disabled)
                                                 setHighlightedIndex(index)
                                         }}
                                     >
                                         <span>
-                                            {highlightMatch(option.label, inputValue)}
+                                            {highlightMatch(
+                                                option.label,
+                                                inputValue
+                                            )}
                                         </span>
                                         {isSelected && (
                                             <svg
@@ -416,7 +433,7 @@ export function Autocomplete({
                             </div>
                         )}
                     </div>,
-                    document.body,
+                    document.body
                 )}
         </div>
     )
