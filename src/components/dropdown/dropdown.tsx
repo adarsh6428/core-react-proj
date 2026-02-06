@@ -7,22 +7,35 @@ import { useId } from '@/hooks/use-id'
 
 export interface DropdownOption {
     value: string
+
     label: string
+
     disabled?: boolean
 }
 
 export interface DropdownProps {
     options: DropdownOption[]
+
     value?: string
+
     defaultValue?: string
+
     onChange?: (value: string) => void
+
     placeholder?: string
+
     label?: string
+
     helperText?: string
+
     error?: string
+
     size?: 'sm' | 'md' | 'lg'
+
     disabled?: boolean
+
     fullWidth?: boolean
+
     className?: string
 }
 

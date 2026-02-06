@@ -12,11 +12,11 @@ export default function RootLayout() {
     return (
         <div className="container mx-auto p-8">
             <header className="mb-8 flex items-center justify-between">
-                <h1 className="text-4xl font-bold">{t('appTitle')}</h1>
+                <h1 className="text-4xl font-bold">{t('mock-proj')}</h1>
                 <div className="flex items-center gap-4">
                     <div className="flex items-center gap-2">
                         <span className="text-sm text-muted-foreground">
-                            {t('language')}
+                            {t('Language')}
                         </span>
                         <select
                             value={language}
@@ -29,7 +29,7 @@ export default function RootLayout() {
                         >
                             {supportedLanguages.map((lang) => (
                                 <option key={lang} value={lang}>
-                                    {t(`languages.${lang}`)}
+                                    {t(lang === 'en' ? 'English' : 'हिन्दी')}
                                 </option>
                             ))}
                         </select>

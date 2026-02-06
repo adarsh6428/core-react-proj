@@ -6,65 +6,32 @@ import { Chip } from '@/components/chip'
 import { InfoBox } from '@/components/info-box'
 import { ReadMore } from '@/components/read-more'
 import { PATHS } from '@/routes/paths'
-
-// Simple inline SVG icons
-function CodeIcon() {
-    return (
-        <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-        >
-            <polyline points="16 18 22 12 16 6" />
-            <polyline points="8 6 2 12 8 18" />
-        </svg>
-    )
-}
-
-function InfoIcon() {
-    return (
-        <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-        >
-            <circle cx="12" cy="12" r="10" />
-            <path d="M12 16v-4M12 8h.01" />
-        </svg>
-    )
-}
+import { TECHNOLOGIES } from '@/utils/constants'
+import { CodeIcon, InfoIcon } from '@/utils/icons'
 
 export default function AboutPage() {
     const { t } = useTranslation()
 
-    const technologies = [
-        'React 19',
-        'TypeScript',
-        'React Router v7',
-        'Tailwind CSS v4',
-        'Vite',
-        'Storybook',
-        'i18next',
-    ]
-
     const features = [
-        t('aboutPage.features.componentLibrary'),
-        t('aboutPage.features.darkLightTheme'),
-        t('aboutPage.features.internationalization'),
-        t('aboutPage.features.typeSafeRouting'),
-        t('aboutPage.features.lazyLoading'),
-        t('aboutPage.features.responsiveDesign'),
+        t('Component Library'),
+        t('Dark/Light Theme'),
+        t('Internationalization'),
+        t('Type-Safe Routing'),
+        t('Lazy Loading'),
+        t('Responsive Design'),
     ]
 
     return (
         <div className="space-y-8 max-w-4xl">
             {/* Header */}
             <div className="space-y-4">
-                <h2 className="text-4xl font-bold">{t('aboutPage.title')}</h2>
+                <h2 className="text-4xl font-bold">
+                    {t('About This Project')}
+                </h2>
                 <p className="text-lg text-muted-foreground">
-                    {t('aboutPage.subtitle')}
+                    {t(
+                        'A modern React component library and application built with cutting-edge web technologies'
+                    )}
                 </p>
             </div>
 
@@ -73,13 +40,15 @@ export default function AboutPage() {
                 <div className="border-b pb-2">
                     <h3 className="text-2xl font-semibold flex items-center gap-2">
                         <CodeIcon />
-                        {t('aboutPage.projectOverview.title')}
+                        {t('Project Overview')}
                     </h3>
                 </div>
 
                 <div className="prose max-w-none">
                     <ReadMore maxChars={300}>
-                        {t('aboutPage.projectOverview.content')}
+                        {t(
+                            'This project is a comprehensive React component library designed for building modern insurance applications. It features a complete set of reusable UI components built with TypeScript and Tailwind CSS, following best practices for accessibility, performance, and developer experience. The library includes form components, navigation elements, content components, and interactive widgets. Each component is fully documented in Storybook and comes with extensive examples and usage guidelines. The project also demonstrates advanced patterns like lazy loading, code splitting, and internationalization support.'
+                        )}
                     </ReadMore>
                 </div>
             </section>
@@ -88,12 +57,12 @@ export default function AboutPage() {
             <section className="space-y-4">
                 <div className="border-b pb-2">
                     <h3 className="text-2xl font-semibold">
-                        {t('aboutPage.techStack.title')}
+                        {t('Technology Stack')}
                     </h3>
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                    {technologies.map((tech) => (
+                    {TECHNOLOGIES.map((tech) => (
                         <Chip key={tech} variant="outlined">
                             {tech}
                         </Chip>
@@ -103,9 +72,11 @@ export default function AboutPage() {
                 <InfoBox
                     variant="info"
                     icon={<InfoIcon />}
-                    title={t('aboutPage.techStack.modernStack')}
+                    title={t('Modern Stack')}
                 >
-                    {t('aboutPage.techStack.modernStackDesc')}
+                    {t(
+                        'Built with the latest stable versions of React, TypeScript, and other cutting-edge technologies to ensure optimal performance and developer experience.'
+                    )}
                 </InfoBox>
             </section>
 
@@ -113,7 +84,7 @@ export default function AboutPage() {
             <section className="space-y-4">
                 <div className="border-b pb-2">
                     <h3 className="text-2xl font-semibold">
-                        {t('aboutPage.features.title')}
+                        {t('Key Features')}
                     </h3>
                 </div>
 
@@ -134,46 +105,50 @@ export default function AboutPage() {
             <section className="space-y-4">
                 <div className="border-b pb-2">
                     <h3 className="text-2xl font-semibold">
-                        {t('aboutPage.componentLib.title')}
+                        {t('Component Library')}
                     </h3>
                 </div>
 
                 <div className="space-y-3">
                     <p className="text-muted-foreground">
-                        {t('aboutPage.componentLib.description')}
+                        {t(
+                            'The library includes components organized by phase:'
+                        )}
                     </p>
 
                     <div className="space-y-2 ml-4">
                         <div>
                             <h4 className="font-semibold">
-                                {t('aboutPage.componentLib.phase1')}
+                                {t('Phase 1-2: Forms')}
                             </h4>
                             <p className="text-sm text-muted-foreground">
-                                {t('aboutPage.componentLib.phase1Desc')}
+                                {t('TextField, Textarea, Checkbox, Radio')}
                             </p>
                         </div>
                         <div>
                             <h4 className="font-semibold">
-                                {t('aboutPage.componentLib.phase3')}
+                                {t('Phase 3-4: Navigation & Feedback')}
                             </h4>
                             <p className="text-sm text-muted-foreground">
-                                {t('aboutPage.componentLib.phase3Desc')}
+                                {t('Button, Menu, Modal, Tooltip')}
                             </p>
                         </div>
                         <div>
                             <h4 className="font-semibold">
-                                {t('aboutPage.componentLib.phase5')}
+                                {t('Phase 5: Advanced UI')}
                             </h4>
                             <p className="text-sm text-muted-foreground">
-                                {t('aboutPage.componentLib.phase5Desc')}
+                                {t(
+                                    'Tabs, Stepper, Accordion, Sidebar, Toggle, Chip'
+                                )}
                             </p>
                         </div>
                         <div>
                             <h4 className="font-semibold">
-                                {t('aboutPage.componentLib.phase6')}
+                                {t('Phase 6: Content Components')}
                             </h4>
                             <p className="text-sm text-muted-foreground">
-                                {t('aboutPage.componentLib.phase6Desc')}
+                                {t('InfoBox, ReadMore, Truncate')}
                             </p>
                         </div>
                     </div>
@@ -181,16 +156,18 @@ export default function AboutPage() {
 
                 <InfoBox
                     variant="success"
-                    title={t('aboutPage.componentLib.exploreTitle')}
+                    title={t('Explore Components')}
                     action={
                         <Link to={PATHS.COMPONENTS}>
                             <Button size="sm" variant="outlined">
-                                {t('aboutPage.componentLib.viewAll')}
+                                {t('View All')}
                             </Button>
                         </Link>
                     }
                 >
-                    {t('aboutPage.componentLib.exploreMessage')}
+                    {t(
+                        'Visit the Components page to see interactive demos and examples of all available components.'
+                    )}
                 </InfoBox>
             </section>
 
@@ -198,7 +175,7 @@ export default function AboutPage() {
             <section className="space-y-4">
                 <div className="border-b pb-2">
                     <h3 className="text-2xl font-semibold">
-                        {t('aboutPage.architecture.title')}
+                        {t('Architecture')}
                     </h3>
                 </div>
 
@@ -218,21 +195,19 @@ export default function AboutPage() {
 
             {/* Call to Action */}
             <section className="border rounded-lg p-8 bg-gradient-to-r from-blue-50 to-purple-50 text-center space-y-4">
-                <h3 className="text-2xl font-bold">
-                    {t('aboutPage.cta.title')}
-                </h3>
+                <h3 className="text-2xl font-bold">{t('Ready to Explore?')}</h3>
                 <p className="text-muted-foreground">
-                    {t('aboutPage.cta.description')}
+                    {t('Check out the dashboard and component showcase')}
                 </p>
                 <div className="flex justify-center gap-3">
                     <Link to={PATHS.DASHBOARD}>
                         <Button variant="contained">
-                            {t('aboutPage.cta.goToDashboard')}
+                            {t('Go to Dashboard')}
                         </Button>
                     </Link>
                     <Link to={PATHS.COMPONENTS}>
                         <Button variant="outlined">
-                            {t('aboutPage.cta.viewComponents')}
+                            {t('View Components')}
                         </Button>
                     </Link>
                 </div>

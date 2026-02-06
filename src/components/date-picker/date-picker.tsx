@@ -6,39 +6,38 @@ import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useId } from '@/hooks/use-id'
 
 export interface DatePickerProps {
-    /** Single date, date range, or age (DOB with computed age) */
     mode?: 'single' | 'range' | 'age'
-    /** Selected date for single/age mode */
+
     value?: Date | null
-    /** Selected date range for range mode */
+
     rangeValue?: { start: Date; end: Date } | null
-    /** Called when date changes (single/age mode) */
+
     onChange?: (date: Date | null) => void
-    /** Called when date range changes (range mode) */
+
     onRangeChange?: (range: { start: Date; end: Date } | null) => void
-    /** Label text */
+
     label?: string
-    /** Helper text below the input */
+
     helperText?: string
-    /** Error message */
+
     error?: string
-    /** Size of the input */
+
     size?: 'sm' | 'md' | 'lg'
-    /** Minimum selectable date */
+
     minDate?: Date
-    /** Maximum selectable date */
+
     maxDate?: Date
-    /** Function to disable specific dates */
+
     disabledDates?: (date: Date) => boolean
-    /** Locale for formatting (default: browser locale) */
+
     locale?: string
-    /** Placeholder text */
+
     placeholder?: string
-    /** Disable the entire component */
+
     disabled?: boolean
-    /** Full width of parent */
+
     fullWidth?: boolean
-    /** Additional CSS classes */
+
     className?: string
 }
 

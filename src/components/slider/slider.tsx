@@ -4,21 +4,30 @@ import { useControllable } from '@/hooks/use-controllable'
 import { useId } from '@/hooks/use-id'
 
 export interface SliderProps {
-    /** Single value or [min, max] for range */
     value?: number | [number, number]
+
     defaultValue?: number | [number, number]
+
     onChange?: (value: number | [number, number]) => void
+
     min?: number
+
     max?: number
+
     step?: number
+
     label?: string
-    /** Show current value label above thumb */
+
     showValue?: boolean
-    /** Format the displayed value */
+
     formatValue?: (value: number) => string
+
     size?: 'sm' | 'md' | 'lg'
+
     disabled?: boolean
+
     orientation?: 'horizontal' | 'vertical'
+
     className?: string
 }
 

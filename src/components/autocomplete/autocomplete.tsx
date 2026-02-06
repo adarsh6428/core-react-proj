@@ -10,20 +10,31 @@ import type { DropdownOption } from '../dropdown'
 
 export interface AutocompleteProps {
     options: DropdownOption[]
+
     value?: string
+
     defaultValue?: string
+
     onChange?: (value: string) => void
-    /** Custom filter function. Default: case-insensitive label match */
+
     filterFn?: (option: DropdownOption, inputValue: string) => boolean
+
     placeholder?: string
+
     label?: string
+
     helperText?: string
+
     error?: string
+
     size?: 'sm' | 'md' | 'lg'
+
     disabled?: boolean
+
     fullWidth?: boolean
-    /** Text shown when no options match */
+
     noResultsText?: string
+
     className?: string
 }
 

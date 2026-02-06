@@ -10,15 +10,14 @@ export interface CheckboxProps extends Omit<
     InputHTMLAttributes<HTMLInputElement>,
     'type' | 'size'
 > {
-    /** Size of the checkbox */
     size?: CheckboxSize
-    /** Label text */
+
     label?: string
-    /** Description text below the label */
+
     description?: string
-    /** Visual indeterminate state */
+
     indeterminate?: boolean
-    /** Error message */
+
     error?: string
 }
 

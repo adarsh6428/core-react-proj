@@ -15,21 +15,20 @@ export interface TextareaProps extends Omit<
     TextareaHTMLAttributes<HTMLTextAreaElement>,
     'size'
 > {
-    /** Size of the textarea */
     size?: TextareaSize
-    /** Label text (rendered as <label>) */
+
     label?: string
-    /** Helper text below the textarea */
+
     helperText?: string
-    /** Error message — when present, textarea enters error state */
+
     error?: string
-    /** Enable auto-resize based on content */
+
     autoResize?: boolean
-    /** Max rows before scrolling (only with autoResize) */
+
     maxRows?: number
-    /** Show character count */
+
     showCount?: boolean
-    /** Full width of parent */
+
     fullWidth?: boolean
 }
 

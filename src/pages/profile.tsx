@@ -8,55 +8,22 @@ import { Radio } from '@/components/radio'
 import { TextField } from '@/components/text-field'
 import { Textarea } from '@/components/textarea'
 import { Toggle } from '@/components/toggle'
-
-// Simple inline SVG icons
-function UserIcon() {
-    return (
-        <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-        >
-            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-        </svg>
-    )
-}
-
-function CheckCircleIcon() {
-    return (
-        <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-        >
-            <circle cx="12" cy="12" r="10" />
-            <path d="M9 12l2 2 4-4" />
-        </svg>
-    )
-}
+import { DEFAULT_PROFILE_FORM_DATA } from '@/utils/constants'
+import { validateRequiredFields, validateEmail } from '@/utils/form-helpers'
+import { UserIcon, CheckCircleIcon } from '@/utils/icons'
 
 export default function ProfilePage() {
     const { t } = useTranslation()
 
-    const [formData, setFormData] = useState({
-        firstName: '',
-        lastName: '',
-        email: '',
-        phone: '',
-        bio: '',
-        newsletter: false,
-        emailNotifications: true,
-    })
+    const [formData, setFormData] = useState(DEFAULT_PROFILE_FORM_DATA)
+    const [formErrors, setFormErrors] = useState<{ [key: string]: string }>({})
 
     const [accountType, setAccountType] = useState('personal')
 
     const accountTypeOptions = [
-        { value: 'personal', label: t('profilePage.accountType.personal') },
-        { value: 'business', label: t('profilePage.accountType.business') },
-        { value: 'enterprise', label: t('profilePage.accountType.enterprise') },
+        { value: 'personal', label: t('Personal Account') },
+        { value: 'business', label: t('Business Account') },
+        { value: 'enterprise', label: t('Enterprise Account') },
     ]
 
     const handleInputChange = (
@@ -64,6 +31,10 @@ export default function ProfilePage() {
     ) => {
         const { name, value } = e.target
         setFormData((prev) => ({ ...prev, [name]: value }))
+        // Clear error when user starts typing
+        if (formErrors[e.target.name]) {
+            setFormErrors((prev) => ({ ...prev, [e.target.name]: '' }))
+        }
     }
 
     const handleCheckboxChange = (name: string, checked: boolean) => {
@@ -72,8 +43,25 @@ export default function ProfilePage() {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
-        console.log('Form submitted:', { ...formData, accountType })
-        alert('Profile updated successfully!')
+
+        // Validate required fields
+        const requiredFields = ['firstName', 'lastName', 'email']
+        const validation = validateRequiredFields(formData, requiredFields)
+
+        // Additional email validation
+        if (formData.email && !validateEmail(formData.email)) {
+            validation.errors.email = 'Please enter a valid email address'
+            validation.isValid = false
+        }
+
+        setFormErrors(validation.errors)
+
+        if (validation.isValid) {
+            console.log('Form submitted:', { ...formData, accountType })
+            alert('Profile updated successfully!')
+        } else {
+            alert('Please fix the errors in the form')
+        }
     }
 
     return (
@@ -86,18 +74,22 @@ export default function ProfilePage() {
                     </div>
                     <div>
                         <h2 className="text-3xl font-bold">
-                            {t('profilePage.title')}
+                            {t('Profile Settings')}
                         </h2>
                         <p className="text-muted-foreground">
-                            {t('profilePage.subtitle')}
+                            {t(
+                                'Manage your account information and preferences'
+                            )}
                         </p>
                     </div>
                 </div>
             </div>
 
             {/* Info Box */}
-            <InfoBox variant="info" title={t('profilePage.demoInfo.title')}>
-                {t('profilePage.demoInfo.message')}
+            <InfoBox variant="info" title={t('Form Components Demo')}>
+                {t(
+                    'This page demonstrates various form components from the library including TextField, Textarea, Checkbox, Radio, and Toggle.'
+                )}
             </InfoBox>
 
             {/* Form */}
@@ -106,67 +98,57 @@ export default function ProfilePage() {
                 <section className="border rounded-lg p-6 bg-white shadow-sm space-y-6">
                     <div className="border-b pb-2">
                         <h3 className="text-xl font-semibold">
-                            {t('profilePage.personalInfo.title')}
+                            {t('Personal Information')}
                         </h3>
                         <p className="text-sm text-muted-foreground">
-                            {t('profilePage.personalInfo.description')}
+                            {t('Update your personal details')}
                         </p>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <TextField
-                            label={t('profilePage.personalInfo.firstName')}
+                            label={t('First Name')}
                             name="firstName"
                             value={formData.firstName}
                             onChange={handleInputChange}
-                            placeholder={t(
-                                'profilePage.personalInfo.firstNamePlaceholder'
-                            )}
+                            placeholder={t('Enter your first name')}
                         />
 
                         <TextField
-                            label={t('profilePage.personalInfo.lastName')}
+                            label={t('Last Name')}
                             name="lastName"
                             value={formData.lastName}
                             onChange={handleInputChange}
-                            placeholder={t(
-                                'profilePage.personalInfo.lastNamePlaceholder'
-                            )}
+                            placeholder={t('Enter your last name')}
                         />
                     </div>
 
                     <TextField
-                        label={t('profilePage.personalInfo.email')}
+                        label={t('Email Address')}
                         name="email"
                         fieldType="email"
                         value={formData.email}
                         onChange={handleInputChange}
-                        placeholder={t(
-                            'profilePage.personalInfo.emailPlaceholder'
-                        )}
+                        placeholder={t('your.email@example.com')}
                     />
 
                     <TextField
-                        label={t('profilePage.personalInfo.phone')}
+                        label={t('Phone Number')}
                         name="phone"
                         fieldType="phone"
                         value={formData.phone}
                         onChange={handleInputChange}
-                        placeholder={t(
-                            'profilePage.personalInfo.phonePlaceholder'
-                        )}
+                        placeholder={t('+1 (555) 123-4567')}
                     />
 
                     <Textarea
-                        label={t('profilePage.personalInfo.bio')}
+                        label={t('Bio')}
                         name="bio"
                         value={formData.bio}
                         onChange={handleInputChange}
-                        placeholder={t(
-                            'profilePage.personalInfo.bioPlaceholder'
-                        )}
+                        placeholder={t('Tell us about yourself...')}
                         rows={4}
-                        helperText={t('profilePage.personalInfo.bioHelper')}
+                        helperText={t('Brief description for your profile')}
                     />
                 </section>
 
@@ -174,10 +156,10 @@ export default function ProfilePage() {
                 <section className="border rounded-lg p-6 bg-white shadow-sm space-y-6">
                     <div className="border-b pb-2">
                         <h3 className="text-xl font-semibold">
-                            {t('profilePage.accountType.title')}
+                            {t('Account Type')}
                         </h3>
                         <p className="text-sm text-muted-foreground">
-                            {t('profilePage.accountType.description')}
+                            {t('Select your account type')}
                         </p>
                     </div>
 
@@ -193,10 +175,10 @@ export default function ProfilePage() {
                 <section className="border rounded-lg p-6 bg-white shadow-sm space-y-6">
                     <div className="border-b pb-2">
                         <h3 className="text-xl font-semibold">
-                            {t('profilePage.preferences.title')}
+                            {t('Preferences')}
                         </h3>
                         <p className="text-sm text-muted-foreground">
-                            {t('profilePage.preferences.description')}
+                            {t('Manage your notification settings')}
                         </p>
                     </div>
 
@@ -204,13 +186,11 @@ export default function ProfilePage() {
                         <div className="flex items-center justify-between p-4 border rounded-lg">
                             <div className="flex-1">
                                 <label className="font-medium">
-                                    {t(
-                                        'profilePage.preferences.emailNotifications'
-                                    )}
+                                    {t('Email Notifications')}
                                 </label>
                                 <p className="text-sm text-muted-foreground">
                                     {t(
-                                        'profilePage.preferences.emailNotificationsDesc'
+                                        'Receive email updates about your account'
                                     )}
                                 </p>
                             </div>
@@ -226,7 +206,7 @@ export default function ProfilePage() {
                         </div>
 
                         <Checkbox
-                            label={t('profilePage.preferences.newsletter')}
+                            label={t('Subscribe to newsletter')}
                             checked={formData.newsletter}
                             onChange={(e) =>
                                 handleCheckboxChange(
@@ -235,7 +215,7 @@ export default function ProfilePage() {
                                 )
                             }
                             description={t(
-                                'profilePage.preferences.newsletterDesc'
+                                'Get weekly updates about new features and improvements'
                             )}
                         />
                     </div>
@@ -244,7 +224,7 @@ export default function ProfilePage() {
                 {/* Form Actions */}
                 <div className="flex items-center gap-3">
                     <Button type="submit" variant="contained">
-                        {t('profilePage.actions.saveChanges')}
+                        {t('Save Changes')}
                     </Button>
                     <Button
                         type="button"
@@ -262,7 +242,7 @@ export default function ProfilePage() {
                             setAccountType('personal')
                         }}
                     >
-                        {t('profilePage.actions.reset')}
+                        {t('Reset')}
                     </Button>
                 </div>
             </form>
@@ -271,10 +251,10 @@ export default function ProfilePage() {
             <InfoBox
                 variant="success"
                 icon={<CheckCircleIcon />}
-                title={t('profilePage.autoSave.title')}
+                title={t('Auto-save Enabled')}
                 className="hidden"
             >
-                {t('profilePage.autoSave.message')}
+                {t('Your changes are automatically saved as you type.')}
             </InfoBox>
         </div>
     )

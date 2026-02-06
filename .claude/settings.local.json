@@ -4,7 +4,8 @@
       "Bash(npm run build-storybook:*)",
       "Bash(powershell:*)",
       "Bash(npx eslint:*)",
-      "Bash(findstr:*)"
+      "Bash(findstr:*)",
+      "Bash(npm install:*)"
     ]
   }
 }
