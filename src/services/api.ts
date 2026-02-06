@@ -1,4 +1,4 @@
-import axios from 'axios'
+import axios, { type AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
 
 // Create axios instance with base configuration
 export const api = axios.create({
@@ -11,7 +11,7 @@ export const api = axios.create({
 
 // Request interceptor
 api.interceptors.request.use(
-    (config) => {
+    (config: InternalAxiosRequestConfig) => {
         // You can add auth tokens here if needed
         // const token = localStorage.getItem('token')
         // if (token) {
@@ -19,15 +19,15 @@ api.interceptors.request.use(
         // }
         return config
     },
-    (error) => {
+    (error: AxiosError) => {
         return Promise.reject(error)
     }
 )
 
 // Response interceptor
 api.interceptors.response.use(
-    (response) => response,
-    (error) => {
+    (response: AxiosResponse) => response,
+    (error: AxiosError) => {
         // Handle common errors here
         if (error.response?.status === 401) {
             // Handle unauthorized

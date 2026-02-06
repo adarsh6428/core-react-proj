@@ -65,7 +65,7 @@ export default function ComponentTest() {
                 <Slider
                     label="Volume"
                     value={volume}
-                    onChange={setVolume}
+                    onChange={(v) => setVolume(typeof v === 'number' ? v : v[0])}
                     min={0}
                     max={100}
                     showValue
