@@ -5,45 +5,41 @@ import { useControllable } from '@/hooks/use-controllable'
 import { useFloating } from '@/hooks/use-floating'
 import { useId } from '@/hooks/use-id'
 
-/**
- * Individual dropdown option configuration
- */
+
 export interface DropdownOption {
-    /** Unique value for this option */
+    
     value: string
-    /** Display label for this option */
+    
     label: string
-    /** Whether this option is disabled */
+    
     disabled?: boolean
 }
 
-/**
- * Props for the Dropdown component
- */
+
 export interface DropdownProps {
-    /** Array of selectable options */
+    
     options: DropdownOption[]
-    /** Controlled selected value */
+    
     value?: string
-    /** Default value for uncontrolled mode @default '' */
+    
     defaultValue?: string
-    /** Change handler - receives selected value */
+    
     onChange?: (value: string) => void
-    /** Placeholder text @default 'Select...' */
+    
     placeholder?: string
-    /** Label text */
+    
     label?: string
-    /** Helper text below the dropdown */
+    
     helperText?: string
-    /** Error message */
+    
     error?: string
-    /** Size of the dropdown @default 'md' */
+    
     size?: 'sm' | 'md' | 'lg'
-    /** Disable the component @default false */
+    
     disabled?: boolean
-    /** Full width of parent @default false */
+    
     fullWidth?: boolean
-    /** Additional CSS classes */
+    
     className?: string
 }
 
@@ -59,62 +55,7 @@ const optionSizeClasses: Record<string, string> = {
     lg: 'px-4 py-2.5 text-base',
 }
 
-/**
- * Dropdown - Select component with floating options menu
- *
- * @description
- * A fully accessible dropdown/select component with:
- * - Keyboard navigation (Arrow keys, Enter, Space, Home, End, Escape)
- * - Type-ahead search (type characters to jump to matching options)
- * - Floating dropdown menu with automatic positioning
- * - Click outside to close
- * - ARIA combobox pattern
- * - Disabled options support
- *
- * @example
- * Basic dropdown:
- * ```tsx
- * <Dropdown
- *   label="Select country"
- *   options={[
- *     { value: 'us', label: 'United States' },
- *     { value: 'uk', label: 'United Kingdom' },
- *     { value: 'ca', label: 'Canada' }
- *   ]}
- *   onChange={(value) => console.log(value)}
- * />
- * ```
- *
- * @example
- * With disabled options:
- * ```tsx
- * <Dropdown
- *   options={[
- *     { value: 'free', label: 'Free Plan' },
- *     { value: 'pro', label: 'Pro Plan', disabled: true },
- *     { value: 'enterprise', label: 'Enterprise Plan' }
- *   ]}
- * />
- * ```
- *
- * @param {DropdownProps} props - Component props
- * @returns {JSX.Element} Rendered dropdown
- *
- * @accessibility
- * - ARIA combobox role with listbox pattern
- * - Arrow key navigation
- * - Type-ahead search (500ms timeout)
- * - aria-activedescendant for highlighted option
- * - Click outside closes dropdown
- *
- * @dependencies
- * - useControllable hook for state management
- * - useFloating hook for dropdown positioning
- * - useId hook for unique IDs
- * - React Portal for dropdown rendering
- *
- * @see Autocomplete - For searchable dropdown with filtering
- */
+
 export function Dropdown({
     options,
     value,
