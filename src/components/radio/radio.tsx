@@ -9,6 +9,9 @@ export type RadioSize = (typeof RADIO_SIZES)[number]
 export const RADIO_ORIENTATIONS = ['horizontal', 'vertical'] as const
 export type RadioOrientation = (typeof RADIO_ORIENTATIONS)[number]
 
+export const RADIO_VARIANTS = ['default', 'card'] as const
+export type RadioVariant = (typeof RADIO_VARIANTS)[number]
+
 export interface RadioOption {
     value: string
 
@@ -35,6 +38,8 @@ export interface RadioProps {
     orientation?: RadioOrientation
 
     size?: RadioSize
+
+    variant?: RadioVariant
 
     error?: string
 
@@ -75,6 +80,24 @@ const groupLabelSizeClasses: Record<RadioSize, string> = {
     lg: 'text-base',
 }
 
+const cardVariantClasses: Record<RadioSize, string> = {
+    sm: 'p-3 gap-3',
+    md: 'p-4 gap-4',
+    lg: 'p-5 gap-5',
+}
+
+const cardSelectedClasses = {
+    default: 'bg-primary/5 border-primary shadow-sm',
+    hover: 'hover:bg-primary/10 hover:border-primary/80 hover:shadow-md',
+    focus: 'focus-within:bg-primary/10 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20',
+}
+
+const cardUnselectedClasses = {
+    default: 'bg-surface border-border hover:bg-surface-elevated',
+    hover: 'hover:border-foreground/20',
+    focus: 'focus-within:border-foreground/30 focus-within:ring-2 focus-within:ring-ring/20',
+}
+
 export function Radio({
     options,
     value,
@@ -84,6 +107,7 @@ export function Radio({
     name,
     orientation = 'vertical',
     size = 'md',
+    variant = 'default',
     error,
     disabled = false,
     required = false,
@@ -202,6 +226,95 @@ export function Radio({
                     const descriptionId = `${optionId}-description`
                     const isSelected = selectedValue === option.value
                     const isDisabled = disabled || option.disabled
+
+                    if (variant === 'card') {
+                        const cardClasses = [
+                            'relative flex rounded-lg border-2 transition-all duration-normal cursor-pointer',
+                            cardVariantClasses[size],
+                            isSelected
+                                ? `${cardSelectedClasses.default} ${cardSelectedClasses.hover} ${cardSelectedClasses.focus}`
+                                : `${cardUnselectedClasses.default} ${cardUnselectedClasses.hover} ${cardUnselectedClasses.focus}`,
+                            isDisabled ? 'opacity-50 cursor-not-allowed' : '',
+                            orientation === 'vertical'
+                                ? 'flex-col'
+                                : 'flex-row items-center',
+                        ]
+                            .filter(Boolean)
+                            .join(' ')
+
+                        return (
+                            <label
+                                key={option.value}
+                                className={cardClasses}
+                                aria-label={option.label}
+                            >
+                                <input
+                                    ref={(el) => {
+                                        optionRefs.current[index] = el
+                                    }}
+                                    type="radio"
+                                    id={optionId}
+                                    name={generatedName}
+                                    value={option.value}
+                                    checked={isSelected}
+                                    disabled={isDisabled}
+                                    onChange={() => handleChange(option.value)}
+                                    onKeyDown={(e) => handleKeyDown(e, index)}
+                                    className="sr-only"
+                                    aria-describedby={
+                                        option.description
+                                            ? descriptionId
+                                            : undefined
+                                    }
+                                />
+                                <div className="flex items-start gap-3">
+                                    <div
+                                        className={`
+                                        relative flex items-center justify-center rounded-full border-2
+                                        transition-colors duration-fast
+                                        ${sizeClasses[size]}
+                                        ${
+                                            isSelected
+                                                ? 'bg-primary border-primary'
+                                                : 'bg-input-bg border-input-border'
+                                        }
+                                        ${hasError && !isSelected ? 'border-error' : ''}
+                                    `}
+                                    >
+                                        <span
+                                            className={`
+                                            rounded-full bg-background
+                                            transition-transform duration-fast
+                                            ${dotSizeClasses[size]}
+                                            ${isSelected ? 'scale-100' : 'scale-0'}
+                                        `}
+                                        />
+                                    </div>
+                                    <div className="flex flex-col gap-0.5 flex-1">
+                                        <span
+                                            className={`text-foreground font-medium ${labelSizeClasses[size]} ${
+                                                isDisabled ? 'opacity-50' : ''
+                                            }`}
+                                        >
+                                            {option.label}
+                                        </span>
+                                        {option.description && (
+                                            <span
+                                                id={descriptionId}
+                                                className={`text-muted-foreground ${descriptionSizeClasses[size]} ${
+                                                    isDisabled
+                                                        ? 'opacity-50'
+                                                        : ''
+                                                }`}
+                                            >
+                                                {option.description}
+                                            </span>
+                                        )}
+                                    </div>
+                                </div>
+                            </label>
+                        )
+                    }
 
                     const radioClasses = [
                         'relative flex items-center justify-center rounded-full border-2',

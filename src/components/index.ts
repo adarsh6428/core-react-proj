@@ -25,6 +25,7 @@ export type {
     RadioOption,
     RadioSize,
     RadioOrientation,
+    RadioVariant,
 } from './radio'
 
 export { ReadMore } from './read-more'
@@ -40,6 +41,7 @@ export { Tabs } from './tabs'
 export type { TabItem, TabsProps } from './tabs'
 
 export { Textarea } from './textarea'
+export type { TextareaProps, TextareaSize, TextareaVariant } from './textarea'
 
 export { toast, Toaster } from './toast'
 export type {
@@ -49,10 +51,20 @@ export type {
     ToasterProps,
     ToastPosition,
 } from './toast'
-export type { TextareaProps, TextareaSize } from './textarea'
+
+export { Autocomplete } from './autocomplete'
+export type { AutocompleteProps } from './autocomplete'
+
+export { Dropdown } from './dropdown'
+export type { DropdownOption, DropdownProps } from './dropdown'
 
 export { TextField } from './text-field'
-export type { TextFieldProps, TextFieldSize, TextFieldType } from './text-field'
+export type {
+    TextFieldProps,
+    TextFieldSize,
+    TextFieldType,
+    TextFieldVariant,
+} from './text-field'
 
 export { Toggle } from './toggle'
 export type { ToggleProps } from './toggle'

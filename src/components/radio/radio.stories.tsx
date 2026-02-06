@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
-import { Radio, RADIO_SIZES, RADIO_ORIENTATIONS } from './radio'
+import { Radio, RADIO_SIZES, RADIO_ORIENTATIONS, RADIO_VARIANTS } from './radio'
 
 const defaultOptions = [
     { value: 'option1', label: 'Option 1' },
@@ -47,6 +47,7 @@ const meta = {
     argTypes: {
         size: { control: 'select', options: [...RADIO_SIZES] },
         orientation: { control: 'select', options: [...RADIO_ORIENTATIONS] },
+        variant: { control: 'radio', options: [...RADIO_VARIANTS] },
         disabled: { control: 'boolean' },
         required: { control: 'boolean' },
         label: { control: 'text' },
@@ -114,6 +115,32 @@ export const Disabled: Story = {
         options: defaultOptions,
         disabled: true,
         defaultValue: 'option1',
+    },
+}
+
+export const DefaultVariant: Story = {
+    args: {
+        label: 'Select an option',
+        options: defaultOptions,
+        variant: 'default',
+    },
+}
+
+export const CardVariant: Story = {
+    args: {
+        label: 'Choose your plan',
+        options: planOptions,
+        variant: 'card',
+        size: 'md',
+    },
+}
+
+export const CardVariantHorizontal: Story = {
+    args: {
+        label: 'Payment method',
+        options: paymentOptions,
+        variant: 'card',
+        orientation: 'horizontal',
     },
 }
 

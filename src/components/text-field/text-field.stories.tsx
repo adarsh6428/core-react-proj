@@ -1,6 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { TextField, TEXT_FIELD_TYPES, TEXT_FIELD_SIZES } from './text-field'
+import {
+    TextField,
+    TEXT_FIELD_TYPES,
+    TEXT_FIELD_SIZES,
+    TEXT_FIELD_VARIANTS,
+} from './text-field'
 
 function SearchIcon() {
     return (
@@ -67,6 +72,7 @@ const meta = {
     argTypes: {
         fieldType: { control: 'select', options: [...TEXT_FIELD_TYPES] },
         size: { control: 'select', options: [...TEXT_FIELD_SIZES] },
+        variant: { control: 'radio', options: [...TEXT_FIELD_VARIANTS] },
         fullWidth: { control: 'boolean' },
         disabled: { control: 'boolean' },
         required: { control: 'boolean' },
@@ -134,6 +140,30 @@ export const Password: Story = {
         label: 'Password',
         fieldType: 'password',
         placeholder: 'Enter your password',
+    },
+}
+
+export const Outlined: Story = {
+    args: {
+        label: 'Outlined Field',
+        variant: 'outlined',
+        placeholder: 'Outlined variant',
+    },
+}
+
+export const Filled: Story = {
+    args: {
+        label: 'Filled Field',
+        variant: 'filled',
+        placeholder: 'Filled variant',
+    },
+}
+
+export const Contained: Story = {
+    args: {
+        label: 'Contained Field',
+        variant: 'contained',
+        placeholder: 'Contained variant',
     },
 }
 

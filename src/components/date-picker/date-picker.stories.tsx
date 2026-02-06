@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
-import { DatePicker } from './date-picker'
+import { DatePicker, DATE_PICKER_VIEWS, DATE_PICKER_SIZES } from './date-picker'
 
 const meta: Meta<typeof DatePicker> = {
     title: 'Components/DatePicker',
@@ -11,23 +11,46 @@ const meta: Meta<typeof DatePicker> = {
     },
     tags: ['autodocs'],
     argTypes: {
-        mode: {
+        views: {
+            control: 'check',
+            options: DATE_PICKER_VIEWS,
+            description: 'Available views for the date picker',
+        },
+        openTo: {
             control: 'select',
-            options: ['single', 'range', 'age'],
-            description: 'DatePicker mode',
+            options: DATE_PICKER_VIEWS,
+            description: 'View to open initially',
         },
         size: {
             control: 'select',
-            options: ['sm', 'md', 'lg'],
+            options: DATE_PICKER_SIZES,
             description: 'Size of the DatePicker',
         },
         disabled: {
             control: 'boolean',
             description: 'Disable the DatePicker',
         },
+        readOnly: {
+            control: 'boolean',
+            description: 'Make the DatePicker read-only',
+        },
+        clearable: {
+            control: 'boolean',
+            description: 'Show clear button',
+        },
         fullWidth: {
             control: 'boolean',
             description: 'Make the DatePicker full width',
+        },
+        yearsOrder: {
+            control: 'select',
+            options: ['asc', 'desc'],
+            description: 'Years display order',
+        },
+        orientation: {
+            control: 'select',
+            options: ['portrait', 'landscape'],
+            description: 'Calendar orientation',
         },
         error: {
             control: 'text',
@@ -51,205 +74,347 @@ const meta: Meta<typeof DatePicker> = {
 export default meta
 type Story = StoryObj<typeof meta>
 
-// Single date picker
-export const Single: Story = {
+// Basic usage
+export const Basic: Story = {
     args: {
-        mode: 'single',
-        label: 'Select Date',
-        placeholder: 'Choose a date',
+        label: 'Basic date picker',
+        placeholder: 'MM/DD/YYYY',
         helperText: 'Select your preferred date',
     },
 }
 
-// Range date picker
-export const Range: Story = {
+// Controlled picker
+export const Controlled: Story = {
+    render: (args) => {
+        const [value, setValue] = useState<Date | null>(new Date(2024, 0, 15))
+
+        return (
+            <div className="space-y-4">
+                <DatePicker {...args} value={value} onChange={setValue} />
+                <div className="p-4 bg-surface-elevated rounded-md">
+                    <p className="text-sm font-medium">Selected date:</p>
+                    <p className="text-lg">
+                        {value?.toLocaleDateString() || 'None'}
+                    </p>
+                </div>
+            </div>
+        )
+    },
     args: {
-        mode: 'range',
-        label: 'Select Date Range',
-        placeholder: 'Choose date range',
-        helperText: 'Select start and end dates',
+        label: 'Controlled picker',
+        placeholder: 'Select date',
     },
 }
 
-// Age picker (DOB)
-export const Age: Story = {
+// Uncontrolled picker
+export const Uncontrolled: Story = {
     args: {
-        mode: 'age',
-        label: 'Date of Birth',
-        placeholder: 'Select your birth date',
-        helperText: 'Your age will be calculated automatically',
+        label: 'Uncontrolled picker',
+        defaultValue: new Date(2024, 0, 15),
+        placeholder: 'Select date',
     },
 }
 
-// With predefined value
-export const WithValue: Story = {
+// Different views
+export const DayMonthYear: Story = {
     args: {
-        mode: 'single',
-        label: 'Appointment Date',
-        value: new Date(2024, 0, 15), // January 15, 2024
-        helperText: 'Your appointment is scheduled',
+        label: 'Day, Month, Year views',
+        views: ['day', 'month', 'year'],
+        placeholder: 'Select date',
     },
 }
 
-// With range value
-export const WithRangeValue: Story = {
+export const MonthYearOnly: Story = {
     args: {
-        mode: 'range',
-        label: 'Vacation Period',
-        rangeValue: {
-            start: new Date(2024, 5, 1), // June 1, 2024
-            end: new Date(2024, 5, 15), // June 15, 2024
-        },
-        helperText: 'Your vacation dates',
+        label: 'Month and Year only',
+        views: ['month', 'year'],
+        placeholder: 'Select month and year',
     },
 }
 
-// With min/max dates
-export const WithConstraints: Story = {
+export const YearOnly: Story = {
     args: {
-        mode: 'single',
-        label: 'Booking Date',
-        placeholder: 'Select booking date',
-        minDate: new Date(), // Today
-        maxDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
-        helperText: 'Book within the next 30 days',
+        label: 'Year only',
+        views: ['year'],
+        placeholder: 'Select year',
     },
 }
 
-// With disabled dates
-export const WithDisabledDates: Story = {
+// Open to specific view
+export const OpenToYear: Story = {
     args: {
-        mode: 'single',
-        label: 'Delivery Date',
-        placeholder: 'Select delivery date',
-        disabledDates: (date) => {
-            // Disable weekends
-            return date.getDay() === 0 || date.getDay() === 6
-        },
-        helperText: 'Weekends are not available for delivery',
+        label: 'Open to year view',
+        openTo: 'year',
+        views: ['year', 'month', 'day'],
+        placeholder: 'Select date',
     },
 }
 
-// Error state
-export const Error: Story = {
+export const OpenToMonth: Story = {
     args: {
-        mode: 'single',
-        label: 'Expiry Date',
-        placeholder: 'Select expiry date',
-        error: 'Date must be in the future',
-        value: new Date(2020, 0, 1), // Past date to show error
+        label: 'Open to month view',
+        openTo: 'month',
+        views: ['month', 'day'],
+        placeholder: 'Select date',
     },
 }
 
-// Disabled state
-export const Disabled: Story = {
+// Years order
+export const YearsDescending: Story = {
     args: {
-        mode: 'single',
-        label: 'Fixed Date',
-        value: new Date(),
-        disabled: true,
-        helperText: 'This date cannot be changed',
+        label: 'Years in descending order',
+        openTo: 'year',
+        views: ['year', 'month', 'day'],
+        yearsOrder: 'desc',
+        placeholder: 'Select date',
     },
 }
 
-// Different sizes
-export const Small: Story = {
+// Landscape orientation
+export const Landscape: Story = {
     args: {
-        mode: 'single',
-        label: 'Small DatePicker',
-        size: 'sm',
-        placeholder: 'Choose date',
-    },
-}
-
-export const Large: Story = {
-    args: {
-        mode: 'single',
-        label: 'Large DatePicker',
-        size: 'lg',
-        placeholder: 'Choose date',
-    },
-}
-
-// Full width
-export const FullWidth: Story = {
-    args: {
-        mode: 'single',
-        label: 'Full Width DatePicker',
-        fullWidth: true,
-        placeholder: 'Choose date',
-        helperText: 'This DatePicker takes full width of its container',
+        label: 'Landscape orientation',
+        orientation: 'landscape',
+        placeholder: 'Select date',
     },
     parameters: {
         layout: 'padded',
     },
 }
 
-// Interactive example with state
-export const Interactive: Story = {
-    render: (args) => {
-        const [date, setDate] = useState<Date | null>(null)
-
-        return (
-            <div className="space-y-4">
-                <DatePicker {...args} value={date} onChange={setDate} />
-                {date && (
-                    <div className="p-4 bg-surface-elevated rounded-md">
-                        <p className="text-sm font-medium">Selected date:</p>
-                        <p className="text-lg">{date.toLocaleDateString()}</p>
-                        <p className="text-sm text-muted-foreground">
-                            {date.toISOString()}
-                        </p>
-                    </div>
-                )}
-            </div>
-        )
-    },
+// With constraints
+export const WithMinDate: Story = {
     args: {
-        mode: 'single',
-        label: 'Interactive DatePicker',
-        placeholder: 'Select a date to see it displayed below',
+        label: 'Minimum date',
+        minDate: new Date(),
+        placeholder: 'Select date from today',
+        helperText: 'Cannot select past dates',
     },
 }
 
-// Range interactive example
-export const InteractiveRange: Story = {
+export const WithMaxDate: Story = {
+    args: {
+        label: 'Maximum date',
+        maxDate: new Date(2024, 11, 31),
+        placeholder: 'Select date before end of year',
+        helperText: 'Cannot select dates after Dec 31, 2024',
+    },
+}
+
+export const WithDateRange: Story = {
+    args: {
+        label: 'Date range',
+        minDate: new Date(2024, 0, 1),
+        maxDate: new Date(2024, 11, 31),
+        placeholder: 'Select date in 2024',
+        helperText: 'Select any date in 2024',
+    },
+}
+
+// Disabled dates
+export const DisabledWeekends: Story = {
+    args: {
+        label: 'Weekends disabled',
+        shouldDisableDate: (date) => date.getDay() === 0 || date.getDay() === 6,
+        placeholder: 'Select a weekday',
+        helperText: 'Weekends are not available',
+    },
+}
+
+export const DisabledPastDates: Story = {
+    args: {
+        label: 'Past dates disabled',
+        shouldDisableDate: (date) => date < new Date(),
+        placeholder: 'Select future date',
+        helperText: 'Cannot select past dates',
+    },
+}
+
+// Form states
+export const Disabled: Story = {
+    args: {
+        label: 'Disabled picker',
+        value: new Date(),
+        disabled: true,
+        helperText: 'This field is disabled',
+    },
+}
+
+export const ReadOnly: Story = {
+    args: {
+        label: 'Read-only picker',
+        value: new Date(),
+        readOnly: true,
+        helperText: 'This field is read-only',
+    },
+}
+
+export const Clearable: Story = {
     render: (args) => {
-        const [range, setRange] = useState<{
-            start: Date
-            end: Date
-        } | null>(null)
+        const [value, setValue] = useState<Date | null>(new Date())
 
         return (
             <div className="space-y-4">
+                <DatePicker {...args} value={value} onChange={setValue} />
+                <div className="p-4 bg-surface-elevated rounded-md">
+                    <p className="text-sm font-medium">Selected date:</p>
+                    <p className="text-lg">
+                        {value?.toLocaleDateString() || 'None'}
+                    </p>
+                </div>
+            </div>
+        )
+    },
+    args: {
+        label: 'Clearable picker',
+        clearable: true,
+        placeholder: 'Select date or clear',
+    },
+}
+
+export const Error: Story = {
+    args: {
+        label: 'Date of birth',
+        error: 'You must be at least 18 years old',
+        placeholder: 'MM/DD/YYYY',
+    },
+}
+
+// Different sizes
+export const Small: Story = {
+    args: {
+        label: 'Small picker',
+        size: 'sm',
+        placeholder: 'MM/DD/YYYY',
+    },
+}
+
+export const Large: Story = {
+    args: {
+        label: 'Large picker',
+        size: 'lg',
+        placeholder: 'MM/DD/YYYY',
+    },
+}
+
+// Full width
+export const FullWidth: Story = {
+    args: {
+        label: 'Full width picker',
+        fullWidth: true,
+        placeholder: 'MM/DD/YYYY',
+        helperText: 'This picker takes full width',
+    },
+    parameters: {
+        layout: 'padded',
+    },
+}
+
+// Localization
+export const FrenchLocale: Story = {
+    args: {
+        label: 'French locale',
+        locale: 'fr-FR',
+        placeholder: 'JJ/MM/AAAA',
+        helperText: 'Format français',
+    },
+}
+
+// Form integration example
+export const FormExample: Story = {
+    render: () => {
+        const [formData, setFormData] = useState({
+            startDate: null as Date | null,
+            endDate: null as Date | null,
+            birthDate: null as Date | null,
+        })
+
+        const [errors, setErrors] = useState<Record<string, string>>({})
+
+        const validateForm = () => {
+            const newErrors: Record<string, string> = {}
+
+            if (!formData.startDate) {
+                newErrors.startDate = 'Start date is required'
+            }
+
+            if (!formData.endDate) {
+                newErrors.endDate = 'End date is required'
+            } else if (
+                formData.startDate &&
+                formData.endDate <= formData.startDate
+            ) {
+                newErrors.endDate = 'End date must be after start date'
+            }
+
+            if (!formData.birthDate) {
+                newErrors.birthDate = 'Date of birth is required'
+            } else {
+                const age =
+                    new Date().getFullYear() - formData.birthDate.getFullYear()
+                if (age < 18) {
+                    newErrors.birthDate = 'You must be at least 18 years old'
+                }
+            }
+
+            setErrors(newErrors)
+            return Object.keys(newErrors).length === 0
+        }
+
+        return (
+            <div className="w-full max-w-md space-y-6 p-6 bg-surface rounded-lg border">
+                <h3 className="text-lg font-medium">Event Registration</h3>
+
                 <DatePicker
-                    {...args}
-                    rangeValue={range}
-                    onRangeChange={setRange}
+                    label="Start Date"
+                    value={formData.startDate}
+                    onChange={(date) =>
+                        setFormData((prev) => ({ ...prev, startDate: date }))
+                    }
+                    error={errors.startDate}
+                    helperText="When does your event start?"
                 />
-                {range && (
-                    <div className="p-4 bg-surface-elevated rounded-md">
-                        <p className="text-sm font-medium">Selected range:</p>
-                        <p className="text-lg">
-                            {range.start.toLocaleDateString()} -{' '}
-                            {range.end.toLocaleDateString()}
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                            Duration:{' '}
-                            {Math.ceil(
-                                (range.end.getTime() - range.start.getTime()) /
-                                    (1000 * 60 * 60 * 24)
-                            )}{' '}
-                            days
-                        </p>
+
+                <DatePicker
+                    label="End Date"
+                    value={formData.endDate}
+                    onChange={(date) =>
+                        setFormData((prev) => ({ ...prev, endDate: date }))
+                    }
+                    error={errors.endDate}
+                    helperText="When does your event end?"
+                    minDate={formData.startDate || undefined}
+                />
+
+                <DatePicker
+                    label="Date of Birth"
+                    value={formData.birthDate}
+                    onChange={(date) =>
+                        setFormData((prev) => ({ ...prev, birthDate: date }))
+                    }
+                    error={errors.birthDate}
+                    helperText="You must be at least 18 years old"
+                    maxDate={new Date()}
+                    openTo="year"
+                    views={['year', 'month', 'day']}
+                />
+
+                <button
+                    onClick={validateForm}
+                    className="w-full px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors"
+                >
+                    Submit Registration
+                </button>
+
+                {Object.keys(errors).length === 0 && (
+                    <div className="p-4 bg-success/10 border border-success/20 rounded-md">
+                        <p className="text-sm text-success">Form is valid!</p>
                     </div>
                 )}
             </div>
         )
     },
-    args: {
-        mode: 'range',
-        label: 'Interactive Range Picker',
-        placeholder: 'Select date range',
+    parameters: {
+        layout: 'padded',
     },
 }

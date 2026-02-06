@@ -1,10 +1,4 @@
-import {
-    useCallback,
-    useEffect,
-    useLayoutEffect,
-    useRef,
-    useState,
-} from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 export type Placement =
     | 'top'
@@ -201,10 +195,8 @@ export function useFloating(
         updateRef.current = update
     })
 
-    // Position before paint on every render to catch content mount/unmount
-    useLayoutEffect(() => {
-        update()
-    })
+    // Note: Positioning is handled by explicit update() calls from the component
+    // to prevent infinite loops during render
 
     // Reposition on scroll/resize
     useEffect(() => {
