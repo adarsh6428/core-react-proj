@@ -2,54 +2,21 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/button'
+import { Checkbox } from '@/components/checkbox'
+import { InfoBox } from '@/components/info-box'
+import { Radio } from '@/components/radio'
 import { TextField } from '@/components/text-field'
 import { Textarea } from '@/components/textarea'
-import { Checkbox } from '@/components/checkbox'
-import { Radio } from '@/components/radio'
 import { Toggle } from '@/components/toggle'
-import { InfoBox } from '@/components/info-box'
-
-// Simple inline SVG icons
-function UserIcon() {
-    return (
-        <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-        >
-            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-        </svg>
-    )
-}
-
-function CheckCircleIcon() {
-    return (
-        <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-        >
-            <circle cx="12" cy="12" r="10" />
-            <path d="M9 12l2 2 4-4" />
-        </svg>
-    )
-}
+import { DEFAULT_PROFILE_FORM_DATA } from '@/utils/constants'
+import { validateRequiredFields, validateEmail } from '@/utils/form-helpers'
+import { UserIcon, CheckCircleIcon } from '@/utils/icons'
 
 export default function ProfilePage() {
     const { t } = useTranslation()
 
-    const [formData, setFormData] = useState({
-        firstName: '',
-        lastName: '',
-        email: '',
-        phone: '',
-        bio: '',
-        newsletter: false,
-        emailNotifications: true,
-    })
+    const [formData, setFormData] = useState(DEFAULT_PROFILE_FORM_DATA)
+    const [formErrors, setFormErrors] = useState<{ [key: string]: string }>({})
 
     const [accountType, setAccountType] = useState('personal')
 
@@ -64,6 +31,10 @@ export default function ProfilePage() {
     ) => {
         const { name, value } = e.target
         setFormData((prev) => ({ ...prev, [name]: value }))
+        // Clear error when user starts typing
+        if (formErrors[e.target.name]) {
+            setFormErrors((prev) => ({ ...prev, [e.target.name]: '' }))
+        }
     }
 
     const handleCheckboxChange = (name: string, checked: boolean) => {
@@ -72,8 +43,25 @@ export default function ProfilePage() {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
-        console.log('Form submitted:', { ...formData, accountType })
-        alert('Profile updated successfully!')
+
+        // Validate required fields
+        const requiredFields = ['firstName', 'lastName', 'email']
+        const validation = validateRequiredFields(formData, requiredFields)
+
+        // Additional email validation
+        if (formData.email && !validateEmail(formData.email)) {
+            validation.errors.email = 'Please enter a valid email address'
+            validation.isValid = false
+        }
+
+        setFormErrors(validation.errors)
+
+        if (validation.isValid) {
+            console.log('Form submitted:', { ...formData, accountType })
+            alert('Profile updated successfully!')
+        } else {
+            alert('Please fix the errors in the form')
+        }
     }
 
     return (
@@ -209,7 +197,10 @@ export default function ProfilePage() {
                             label={t('Subscribe to newsletter')}
                             checked={formData.newsletter}
                             onChange={(e) =>
-                                handleCheckboxChange('newsletter', e.target.checked)
+                                handleCheckboxChange(
+                                    'newsletter',
+                                    e.target.checked
+                                )
                             }
                             description={t('Get weekly updates about new features and improvements')}
                         />

@@ -1,53 +1,16 @@
-import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 
 import { Button } from '@/components/button'
+import { Chip } from '@/components/chip'
 import { InfoBox } from '@/components/info-box'
 import { ReadMore } from '@/components/read-more'
-import { Chip } from '@/components/chip'
 import { PATHS } from '@/routes/paths'
-
-// Simple inline SVG icons
-function CodeIcon() {
-    return (
-        <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-        >
-            <polyline points="16 18 22 12 16 6" />
-            <polyline points="8 6 2 12 8 18" />
-        </svg>
-    )
-}
-
-function InfoIcon() {
-    return (
-        <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-        >
-            <circle cx="12" cy="12" r="10" />
-            <path d="M12 16v-4M12 8h.01" />
-        </svg>
-    )
-}
+import { TECHNOLOGIES } from '@/utils/constants'
+import { CodeIcon, InfoIcon } from '@/utils/icons'
 
 export default function AboutPage() {
     const { t } = useTranslation()
-
-    const technologies = [
-        'React 19',
-        'TypeScript',
-        'React Router v7',
-        'Tailwind CSS v4',
-        'Vite',
-        'Storybook',
-        'i18next',
-    ]
 
     const features = [
         t('Component Library'),
@@ -91,7 +54,7 @@ export default function AboutPage() {
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                    {technologies.map((tech) => (
+                    {TECHNOLOGIES.map((tech) => (
                         <Chip key={tech} variant="outlined">
                             {tech}
                         </Chip>
