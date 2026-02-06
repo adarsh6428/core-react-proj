@@ -10,7 +10,6 @@ import { Textarea } from '@/components/textarea'
 import { Toggle } from '@/components/toggle'
 import { DEFAULT_PROFILE_FORM_DATA } from '@/utils/constants'
 import { validateRequiredFields, validateEmail } from '@/utils/form-helpers'
-import { UserIcon, CheckCircleIcon } from '@/utils/icons'
 
 export default function ProfilePage() {
     const { t } = useTranslation()
@@ -70,7 +69,7 @@ export default function ProfilePage() {
             <div className="space-y-4">
                 <div className="flex items-center gap-3">
                     <div className="p-3 bg-primary/10 rounded-full text-primary">
-                        <UserIcon />
+                        👤
                     </div>
                     <div>
                         <h2 className="text-3xl font-bold">
@@ -250,7 +249,7 @@ export default function ProfilePage() {
             {/* Success Message (could be shown conditionally) */}
             <InfoBox
                 variant="success"
-                icon={<CheckCircleIcon />}
+                icon={<span>✅</span>}
                 title={t('Auto-save Enabled')}
                 className="hidden"
             >

@@ -6,12 +6,6 @@ import { Button } from '@/components/button'
 import { InfoBox } from '@/components/info-box'
 import { Tabs } from '@/components/tabs'
 import { PATHS } from '@/routes/paths'
-import {
-    TrendingUpIcon,
-    UsersIcon,
-    FileTextIcon,
-    CheckCircleIcon,
-} from '@/utils/icons'
 
 export default function DashboardPage() {
     const { t } = useTranslation()
@@ -115,7 +109,7 @@ export default function DashboardPage() {
                 <div className="p-6 border rounded-lg bg-white shadow-sm">
                     <div className="flex items-center justify-between mb-4">
                         <div className="p-3 bg-blue-100 rounded-lg text-blue-600">
-                            <TrendingUpIcon />
+                            📈
                         </div>
                         <span className="text-2xl font-bold">1,234</span>
                     </div>
@@ -130,7 +124,7 @@ export default function DashboardPage() {
                 <div className="p-6 border rounded-lg bg-white shadow-sm">
                     <div className="flex items-center justify-between mb-4">
                         <div className="p-3 bg-purple-100 rounded-lg text-purple-600">
-                            <UsersIcon />
+                            👥
                         </div>
                         <span className="text-2xl font-bold">567</span>
                     </div>
@@ -145,7 +139,7 @@ export default function DashboardPage() {
                 <div className="p-6 border rounded-lg bg-white shadow-sm">
                     <div className="flex items-center justify-between mb-4">
                         <div className="p-3 bg-green-100 rounded-lg text-green-600">
-                            <FileTextIcon />
+                            📄
                         </div>
                         <span className="text-2xl font-bold">89</span>
                     </div>
@@ -162,7 +156,7 @@ export default function DashboardPage() {
             <div className="space-y-4">
                 <InfoBox
                     variant="success"
-                    icon={<CheckCircleIcon />}
+                    icon={<span>✅</span>}
                     title={t('System Status')}
                 >
                     {t(
