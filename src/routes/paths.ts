@@ -4,4 +4,5 @@ export const PATHS = {
     DASHBOARD: '/dashboard',
     ABOUT: '/about',
     PROFILE: '/profile',
+    PRODUCT: '/product',
 } as const

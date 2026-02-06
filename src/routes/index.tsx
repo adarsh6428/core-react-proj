@@ -45,6 +45,13 @@ export const router = createBrowserRouter([
                     })),
             },
             {
+                path: PATHS.PRODUCT,
+                lazy: () =>
+                    import('@/components/ProductDetail').then((m) => ({
+                        Component: m.default,
+                    })),
+            },
+            {
                 path: '*',
                 lazy: () =>
                     import('@/pages/not-found').then((m) => ({
