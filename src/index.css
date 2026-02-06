@@ -1,6 +1,23 @@
 @import 'tailwindcss';
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant ocean (&:is(.ocean *));
+@custom-variant forest (&:is(.forest *));
+@custom-variant corporate (&:is(.corporate *));
+
+/* Theme transition animations */
+:root,
+:root * {
+    transition-property: background-color, border-color, color, fill, stroke;
+    transition-duration: 300ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Disable transitions on theme change for immediate visual feedback */
+:root.transitioning,
+:root.transitioning * {
+    transition: none !important;
+}
 
 @theme inline {
     /* --- Base --- */
