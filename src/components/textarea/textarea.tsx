@@ -127,9 +127,9 @@ export function Textarea({
     )
 
     const textareaClasses = [
-        'w-full bg-transparent outline-none placeholder:text-muted-foreground',
-        'disabled:cursor-not-allowed resize-none',
-        autoResize ? 'overflow-hidden' : 'resize-y',
+        'w-full flex-1 bg-transparent outline-none placeholder:text-muted-foreground',
+        'disabled:cursor-not-allowed',
+        autoResize ? 'overflow-hidden resize-none' : 'resize-y',
     ].join(' ')
 
     const containerClasses = [

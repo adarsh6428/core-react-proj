@@ -123,7 +123,7 @@ export function Stepper({
                     : ['flex flex-row items-start', sizes.gap].join(' ')
 
                 const textContainerClasses = isHorizontal
-                    ? 'text-center'
+                    ? 'flex flex-col text-center'
                     : 'flex flex-col'
 
                 return (

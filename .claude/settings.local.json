@@ -5,20 +5,17 @@
       "Bash(powershell:*)",
       "Bash(npx eslint:*)",
       "Bash(findstr:*)",
-      "Bash(taskkill:*)",
-      "Bash(npx serve:*)",
-      "Bash(npx storybook@latest upgrade:*)",
-      "Bash(tree:*)",
-      "Bash(npm run build:*)",
-      "Bash(npm run type-check:*)",
-      "Bash(git restore:*)",
-      "Bash(git status:*)",
+      "Bash(npm install:*)",
       "Bash(git add:*)",
-      "Bash(ls:*)",
-      "Bash(code:*)",
-      "Bash(git fetch:*)",
-      "Bash(git merge:*)",
-      "Bash(npm install:*)"
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(git pull:*)",
+      "Bash(git stash:*)",
+      "Bash(git stash pop:*)",
+      "Bash(npm run build:*)",
+      "Bash(gh api:*)",
+      "Bash(where:*)",
+      "Bash(curl:*)"
     ]
   }
 }

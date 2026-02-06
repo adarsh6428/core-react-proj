@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+    useCallback,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from 'react'
 
 export type Placement =
     | 'top'
@@ -178,7 +184,16 @@ export function useFloating(
             )
         )
 
-        setPosition({ x: pos.x, y: pos.y, placement: finalPlacement })
+        setPosition((prev) => {
+            if (
+                prev.x === pos.x &&
+                prev.y === pos.y &&
+                prev.placement === finalPlacement
+            ) {
+                return prev
+            }
+            return { x: pos.x, y: pos.y, placement: finalPlacement }
+        })
     }, [triggerRef, contentRef, placement, offset, flip])
 
     const updateRef = useRef(update)
@@ -186,24 +201,16 @@ export function useFloating(
         updateRef.current = update
     })
 
-    // Track content element existence to trigger updates when it mounts
-    const [contentMounted, setContentMounted] = useState(false)
+    // Position before paint on every render to catch content mount/unmount
+    useLayoutEffect(() => {
+        update()
+    })
 
-    useEffect(() => {
-        // Check if content element exists and update tracking state
-        const hasContent = contentRef.current !== null
-        if (hasContent !== contentMounted) {
-            setContentMounted(hasContent)
-        }
-    }, [contentRef, contentMounted])
-
+    // Reposition on scroll/resize
     useEffect(() => {
         function handleUpdate() {
             updateRef.current()
         }
-
-        // Run initial positioning
-        handleUpdate()
 
         window.addEventListener('scroll', handleUpdate, true)
         window.addEventListener('resize', handleUpdate)
@@ -211,7 +218,7 @@ export function useFloating(
             window.removeEventListener('scroll', handleUpdate, true)
             window.removeEventListener('resize', handleUpdate)
         }
-    }, [contentMounted]) // Re-run when content element mounts/unmounts
+    }, [])
 
     return {
         x: position.x,

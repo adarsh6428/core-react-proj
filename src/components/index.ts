@@ -40,6 +40,15 @@ export { Tabs } from './tabs'
 export type { TabItem, TabsProps } from './tabs'
 
 export { Textarea } from './textarea'
+
+export { toast, Toaster } from './toast'
+export type {
+    ToastData,
+    ToastOptions,
+    ToastVariant,
+    ToasterProps,
+    ToastPosition,
+} from './toast'
 export type { TextareaProps, TextareaSize } from './textarea'
 
 export { TextField } from './text-field'
