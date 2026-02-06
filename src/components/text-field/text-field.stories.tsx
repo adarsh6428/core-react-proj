@@ -213,7 +213,9 @@ export const AllFieldTypes: Story = {
                 <TextField
                     key={fieldType}
                     fieldType={fieldType}
-                    label={fieldType.charAt(0).toUpperCase() + fieldType.slice(1)}
+                    label={
+                        fieldType.charAt(0).toUpperCase() + fieldType.slice(1)
+                    }
                     placeholder={`Enter ${fieldType}...`}
                     fullWidth
                 />

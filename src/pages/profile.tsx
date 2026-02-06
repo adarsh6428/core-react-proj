@@ -73,9 +73,13 @@ export default function ProfilePage() {
                         <UserIcon />
                     </div>
                     <div>
-                        <h2 className="text-3xl font-bold">{t('Profile Settings')}</h2>
+                        <h2 className="text-3xl font-bold">
+                            {t('Profile Settings')}
+                        </h2>
                         <p className="text-muted-foreground">
-                            {t('Manage your account information and preferences')}
+                            {t(
+                                'Manage your account information and preferences'
+                            )}
                         </p>
                     </div>
                 </div>
@@ -83,7 +87,9 @@ export default function ProfilePage() {
 
             {/* Info Box */}
             <InfoBox variant="info" title={t('Form Components Demo')}>
-                {t('This page demonstrates various form components from the library including TextField, Textarea, Checkbox, Radio, and Toggle.')}
+                {t(
+                    'This page demonstrates various form components from the library including TextField, Textarea, Checkbox, Radio, and Toggle.'
+                )}
             </InfoBox>
 
             {/* Form */}
@@ -149,7 +155,9 @@ export default function ProfilePage() {
                 {/* Account Type Section */}
                 <section className="border rounded-lg p-6 bg-white shadow-sm space-y-6">
                     <div className="border-b pb-2">
-                        <h3 className="text-xl font-semibold">{t('Account Type')}</h3>
+                        <h3 className="text-xl font-semibold">
+                            {t('Account Type')}
+                        </h3>
                         <p className="text-sm text-muted-foreground">
                             {t('Select your account type')}
                         </p>
@@ -166,7 +174,9 @@ export default function ProfilePage() {
                 {/* Preferences Section */}
                 <section className="border rounded-lg p-6 bg-white shadow-sm space-y-6">
                     <div className="border-b pb-2">
-                        <h3 className="text-xl font-semibold">{t('Preferences')}</h3>
+                        <h3 className="text-xl font-semibold">
+                            {t('Preferences')}
+                        </h3>
                         <p className="text-sm text-muted-foreground">
                             {t('Manage your notification settings')}
                         </p>
@@ -179,7 +189,9 @@ export default function ProfilePage() {
                                     {t('Email Notifications')}
                                 </label>
                                 <p className="text-sm text-muted-foreground">
-                                    {t('Receive email updates about your account')}
+                                    {t(
+                                        'Receive email updates about your account'
+                                    )}
                                 </p>
                             </div>
                             <Toggle
@@ -202,7 +214,9 @@ export default function ProfilePage() {
                                     e.target.checked
                                 )
                             }
-                            description={t('Get weekly updates about new features and improvements')}
+                            description={t(
+                                'Get weekly updates about new features and improvements'
+                            )}
                         />
                     </div>
                 </section>

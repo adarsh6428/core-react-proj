@@ -23,7 +23,9 @@ export default function DashboardPage() {
             content: (
                 <div className="space-y-4">
                     <p className="text-muted-foreground">
-                        {t('Overview content showing key metrics and statistics.')}
+                        {t(
+                            'Overview content showing key metrics and statistics.'
+                        )}
                     </p>
                     <div className="grid grid-cols-2 gap-4">
                         <div className="p-4 border rounded">
@@ -66,7 +68,9 @@ export default function DashboardPage() {
                     <p className="text-muted-foreground">
                         {t('Generate and view reports.')}
                     </p>
-                    <Button variant="contained">{t('Generate New Report')}</Button>
+                    <Button variant="contained">
+                        {t('Generate New Report')}
+                    </Button>
                 </div>
             ),
         },
@@ -76,17 +80,23 @@ export default function DashboardPage() {
         {
             value: '1',
             trigger: t('What is this dashboard?'),
-            content: t('This is a demonstration dashboard showcasing the component library with interactive elements and sample data.'),
+            content: t(
+                'This is a demonstration dashboard showcasing the component library with interactive elements and sample data.'
+            ),
         },
         {
             value: '2',
             trigger: t('How do I navigate?'),
-            content: t('Use the navigation links and tabs to explore different sections. All routes are set up with React Router.'),
+            content: t(
+                'Use the navigation links and tabs to explore different sections. All routes are set up with React Router.'
+            ),
         },
         {
             value: '3',
             trigger: t('What components are available?'),
-            content: t('Visit the Components page to see all available Phase 6 components including InfoBox, ReadMore, and Truncate.'),
+            content: t(
+                'Visit the Components page to see all available Phase 6 components including InfoBox, ReadMore, and Truncate.'
+            ),
         },
     ]
 
@@ -112,7 +122,9 @@ export default function DashboardPage() {
                     <h3 className="text-sm font-medium text-muted-foreground">
                         {t('Total Views')}
                     </h3>
-                    <p className="text-xs text-green-600 mt-1">{t('+12.5% from last month')}</p>
+                    <p className="text-xs text-green-600 mt-1">
+                        {t('+12.5% from last month')}
+                    </p>
                 </div>
 
                 <div className="p-6 border rounded-lg bg-white shadow-sm">
@@ -125,7 +137,9 @@ export default function DashboardPage() {
                     <h3 className="text-sm font-medium text-muted-foreground">
                         {t('Active Users')}
                     </h3>
-                    <p className="text-xs text-green-600 mt-1">{t('+5.2% from last month')}</p>
+                    <p className="text-xs text-green-600 mt-1">
+                        {t('+5.2% from last month')}
+                    </p>
                 </div>
 
                 <div className="p-6 border rounded-lg bg-white shadow-sm">
@@ -138,7 +152,9 @@ export default function DashboardPage() {
                     <h3 className="text-sm font-medium text-muted-foreground">
                         {t('Reports Generated')}
                     </h3>
-                    <p className="text-xs text-green-600 mt-1">{t('+8.1% from last month')}</p>
+                    <p className="text-xs text-green-600 mt-1">
+                        {t('+8.1% from last month')}
+                    </p>
                 </div>
             </div>
 
@@ -149,7 +165,9 @@ export default function DashboardPage() {
                     icon={<CheckCircleIcon />}
                     title={t('System Status')}
                 >
-                    {t('All systems are operational. Last checked 2 minutes ago.')}
+                    {t(
+                        'All systems are operational. Last checked 2 minutes ago.'
+                    )}
                 </InfoBox>
 
                 <InfoBox
@@ -163,13 +181,17 @@ export default function DashboardPage() {
                         </Link>
                     }
                 >
-                    {t('Check out the new Phase 6 content components: InfoBox, ReadMore, and Truncate.')}
+                    {t(
+                        'Check out the new Phase 6 content components: InfoBox, ReadMore, and Truncate.'
+                    )}
                 </InfoBox>
             </div>
 
             {/* Tabs Section */}
             <div className="border rounded-lg p-6 bg-white shadow-sm">
-                <h3 className="text-xl font-semibold mb-4">{t('Quick Navigation')}</h3>
+                <h3 className="text-xl font-semibold mb-4">
+                    {t('Quick Navigation')}
+                </h3>
                 <Tabs items={tabItems} />
             </div>
 
@@ -183,13 +205,17 @@ export default function DashboardPage() {
 
             {/* Quick Actions */}
             <div className="border rounded-lg p-6 bg-white shadow-sm">
-                <h3 className="text-xl font-semibold mb-4">{t('Quick Actions')}</h3>
+                <h3 className="text-xl font-semibold mb-4">
+                    {t('Quick Actions')}
+                </h3>
                 <div className="flex flex-wrap gap-3">
                     <Link to={PATHS.PROFILE}>
                         <Button variant="contained">{t('View Profile')}</Button>
                     </Link>
                     <Link to={PATHS.COMPONENTS}>
-                        <Button variant="outlined">{t('Browse Components')}</Button>
+                        <Button variant="outlined">
+                            {t('Browse Components')}
+                        </Button>
                     </Link>
                     <Link to={PATHS.ABOUT}>
                         <Button variant="ghost">{t('About')}</Button>

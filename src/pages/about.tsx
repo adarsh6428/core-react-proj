@@ -25,9 +25,13 @@ export default function AboutPage() {
         <div className="space-y-8 max-w-4xl">
             {/* Header */}
             <div className="space-y-4">
-                <h2 className="text-4xl font-bold">{t('About This Project')}</h2>
+                <h2 className="text-4xl font-bold">
+                    {t('About This Project')}
+                </h2>
                 <p className="text-lg text-muted-foreground">
-                    {t('A modern React component library and application built with cutting-edge web technologies')}
+                    {t(
+                        'A modern React component library and application built with cutting-edge web technologies'
+                    )}
                 </p>
             </div>
 
@@ -42,7 +46,9 @@ export default function AboutPage() {
 
                 <div className="prose max-w-none">
                     <ReadMore maxChars={300}>
-                        {t('This project is a comprehensive React component library designed for building modern insurance applications. It features a complete set of reusable UI components built with TypeScript and Tailwind CSS, following best practices for accessibility, performance, and developer experience. The library includes form components, navigation elements, content components, and interactive widgets. Each component is fully documented in Storybook and comes with extensive examples and usage guidelines. The project also demonstrates advanced patterns like lazy loading, code splitting, and internationalization support.')}
+                        {t(
+                            'This project is a comprehensive React component library designed for building modern insurance applications. It features a complete set of reusable UI components built with TypeScript and Tailwind CSS, following best practices for accessibility, performance, and developer experience. The library includes form components, navigation elements, content components, and interactive widgets. Each component is fully documented in Storybook and comes with extensive examples and usage guidelines. The project also demonstrates advanced patterns like lazy loading, code splitting, and internationalization support.'
+                        )}
                     </ReadMore>
                 </div>
             </section>
@@ -50,7 +56,9 @@ export default function AboutPage() {
             {/* Tech Stack */}
             <section className="space-y-4">
                 <div className="border-b pb-2">
-                    <h3 className="text-2xl font-semibold">{t('Technology Stack')}</h3>
+                    <h3 className="text-2xl font-semibold">
+                        {t('Technology Stack')}
+                    </h3>
                 </div>
 
                 <div className="flex flex-wrap gap-2">
@@ -61,15 +69,23 @@ export default function AboutPage() {
                     ))}
                 </div>
 
-                <InfoBox variant="info" icon={<InfoIcon />} title={t('Modern Stack')}>
-                    {t('Built with the latest stable versions of React, TypeScript, and other cutting-edge technologies to ensure optimal performance and developer experience.')}
+                <InfoBox
+                    variant="info"
+                    icon={<InfoIcon />}
+                    title={t('Modern Stack')}
+                >
+                    {t(
+                        'Built with the latest stable versions of React, TypeScript, and other cutting-edge technologies to ensure optimal performance and developer experience.'
+                    )}
                 </InfoBox>
             </section>
 
             {/* Features */}
             <section className="space-y-4">
                 <div className="border-b pb-2">
-                    <h3 className="text-2xl font-semibold">{t('Key Features')}</h3>
+                    <h3 className="text-2xl font-semibold">
+                        {t('Key Features')}
+                    </h3>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -95,12 +111,16 @@ export default function AboutPage() {
 
                 <div className="space-y-3">
                     <p className="text-muted-foreground">
-                        {t('The library includes components organized by phase:')}
+                        {t(
+                            'The library includes components organized by phase:'
+                        )}
                     </p>
 
                     <div className="space-y-2 ml-4">
                         <div>
-                            <h4 className="font-semibold">{t('Phase 1-2: Forms')}</h4>
+                            <h4 className="font-semibold">
+                                {t('Phase 1-2: Forms')}
+                            </h4>
                             <p className="text-sm text-muted-foreground">
                                 {t('TextField, Textarea, Checkbox, Radio')}
                             </p>
@@ -118,7 +138,9 @@ export default function AboutPage() {
                                 {t('Phase 5: Advanced UI')}
                             </h4>
                             <p className="text-sm text-muted-foreground">
-                                {t('Tabs, Stepper, Accordion, Sidebar, Toggle, Chip')}
+                                {t(
+                                    'Tabs, Stepper, Accordion, Sidebar, Toggle, Chip'
+                                )}
                             </p>
                         </div>
                         <div>
@@ -143,14 +165,18 @@ export default function AboutPage() {
                         </Link>
                     }
                 >
-                    {t('Visit the Components page to see interactive demos and examples of all available components.')}
+                    {t(
+                        'Visit the Components page to see interactive demos and examples of all available components.'
+                    )}
                 </InfoBox>
             </section>
 
             {/* Architecture */}
             <section className="space-y-4">
                 <div className="border-b pb-2">
-                    <h3 className="text-2xl font-semibold">{t('Architecture')}</h3>
+                    <h3 className="text-2xl font-semibold">
+                        {t('Architecture')}
+                    </h3>
                 </div>
 
                 <div className="bg-gray-50 p-6 rounded-lg border">
@@ -175,10 +201,14 @@ export default function AboutPage() {
                 </p>
                 <div className="flex justify-center gap-3">
                     <Link to={PATHS.DASHBOARD}>
-                        <Button variant="contained">{t('Go to Dashboard')}</Button>
+                        <Button variant="contained">
+                            {t('Go to Dashboard')}
+                        </Button>
                     </Link>
                     <Link to={PATHS.COMPONENTS}>
-                        <Button variant="outlined">{t('View Components')}</Button>
+                        <Button variant="outlined">
+                            {t('View Components')}
+                        </Button>
                     </Link>
                 </div>
             </section>

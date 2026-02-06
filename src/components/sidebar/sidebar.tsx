@@ -103,7 +103,7 @@ export function Sidebar({
     const [isCollapsed, setIsCollapsed] = useControllable(
         collapsed,
         defaultCollapsed,
-        onCollapsedChange,
+        onCollapsedChange
     )
 
     const handleItemClick = useCallback(
@@ -112,7 +112,7 @@ export function Sidebar({
             item.onClick?.()
             onSelect?.(item.id)
         },
-        [onSelect],
+        [onSelect]
     )
 
     const toggleCollapse = useCallback(() => {
@@ -148,7 +148,10 @@ export function Sidebar({
             {/* Navigation */}
             <nav className="flex-1 overflow-y-auto py-2">
                 {sections.map((section, sectionIndex) => (
-                    <div key={section.id} className={sectionIndex > 0 ? 'mt-4' : ''}>
+                    <div
+                        key={section.id}
+                        className={sectionIndex > 0 ? 'mt-4' : ''}
+                    >
                         {/* Section title */}
                         {section.title && !isCollapsed && (
                             <div className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -178,11 +181,21 @@ export function Sidebar({
                                     <li key={item.id}>
                                         <Component
                                             href={item.href}
-                                            onClick={() => handleItemClick(item)}
+                                            onClick={() =>
+                                                handleItemClick(item)
+                                            }
                                             className={itemClasses}
-                                            aria-current={isActive ? 'page' : undefined}
-                                            aria-disabled={item.disabled || undefined}
-                                            title={isCollapsed ? item.label : undefined}
+                                            aria-current={
+                                                isActive ? 'page' : undefined
+                                            }
+                                            aria-disabled={
+                                                item.disabled || undefined
+                                            }
+                                            title={
+                                                isCollapsed
+                                                    ? item.label
+                                                    : undefined
+                                            }
                                         >
                                             {item.icon && (
                                                 <span className="flex h-5 w-5 shrink-0 items-center justify-center [&>svg]:h-5 [&>svg]:w-5">
@@ -233,7 +246,9 @@ export function Sidebar({
                             'hover:bg-foreground/5 hover:text-foreground',
                             'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring',
                         ].join(' ')}
-                        aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+                        aria-label={
+                            isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'
+                        }
                         aria-expanded={!isCollapsed}
                     >
                         {isCollapsed ? (

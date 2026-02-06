@@ -5,41 +5,37 @@ import { useControllable } from '@/hooks/use-controllable'
 import { useFloating } from '@/hooks/use-floating'
 import { useId } from '@/hooks/use-id'
 
-
 export interface DropdownOption {
-    
     value: string
-    
+
     label: string
-    
+
     disabled?: boolean
 }
 
-
 export interface DropdownProps {
-    
     options: DropdownOption[]
-    
+
     value?: string
-    
+
     defaultValue?: string
-    
+
     onChange?: (value: string) => void
-    
+
     placeholder?: string
-    
+
     label?: string
-    
+
     helperText?: string
-    
+
     error?: string
-    
+
     size?: 'sm' | 'md' | 'lg'
-    
+
     disabled?: boolean
-    
+
     fullWidth?: boolean
-    
+
     className?: string
 }
 
@@ -54,7 +50,6 @@ const optionSizeClasses: Record<string, string> = {
     md: 'px-3 py-2 text-sm',
     lg: 'px-4 py-2.5 text-base',
 }
-
 
 export function Dropdown({
     options,
@@ -90,7 +85,7 @@ export function Dropdown({
 
     const selectedOption = useMemo(
         () => options.find((o) => o.value === current),
-        [options, current],
+        [options, current]
     )
 
     const enabledIndices = useMemo(
@@ -99,7 +94,7 @@ export function Dropdown({
                 if (!o.disabled) acc.push(i)
                 return acc
             }, []),
-        [options],
+        [options]
     )
 
     // Close on click outside — ignores clicks on trigger and listbox
@@ -169,7 +164,7 @@ export function Dropdown({
                 event.preventDefault()
                 const pos = enabledIndices.indexOf(highlightedIndex)
                 setHighlightedIndex(
-                    enabledIndices[(pos + 1) % enabledIndices.length],
+                    enabledIndices[(pos + 1) % enabledIndices.length]
                 )
                 break
             }
@@ -180,7 +175,7 @@ export function Dropdown({
                     enabledIndices[
                         (pos - 1 + enabledIndices.length) %
                             enabledIndices.length
-                    ],
+                    ]
                 )
                 break
             }
@@ -193,7 +188,7 @@ export function Dropdown({
                 event.preventDefault()
                 if (enabledIndices.length > 0)
                     setHighlightedIndex(
-                        enabledIndices[enabledIndices.length - 1],
+                        enabledIndices[enabledIndices.length - 1]
                     )
                 break
             case 'Enter':
@@ -225,7 +220,7 @@ export function Dropdown({
                             enabledIndices.includes(i) &&
                             o.label
                                 .toLowerCase()
-                                .startsWith(typeAheadRef.current),
+                                .startsWith(typeAheadRef.current)
                     )
                     if (matchIdx !== -1) setHighlightedIndex(matchIdx)
                 }
@@ -268,7 +263,9 @@ export function Dropdown({
                     error
                         ? 'border-error'
                         : 'border-input-border hover:border-foreground/30',
-                    disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                    disabled
+                        ? 'cursor-not-allowed opacity-50'
+                        : 'cursor-pointer',
                     triggerSizeClasses[size],
                 ]
                     .filter(Boolean)
@@ -278,7 +275,9 @@ export function Dropdown({
             >
                 <span
                     className={
-                        selectedOption ? 'text-foreground' : 'text-muted-foreground'
+                        selectedOption
+                            ? 'text-foreground'
+                            : 'text-muted-foreground'
                     }
                 >
                     {selectedOption?.label ?? placeholder}
@@ -329,6 +328,7 @@ export function Dropdown({
                                     key={option.value}
                                     id={`${listboxId}-option-${index}`}
                                     role="option"
+                                    tabIndex={-1}
                                     aria-selected={isSelected}
                                     aria-disabled={option.disabled || undefined}
                                     className={[
@@ -347,6 +347,16 @@ export function Dropdown({
                                         setCurrent(option.value)
                                         setOpen(false)
                                         triggerRef.current?.focus()
+                                    }}
+                                    onKeyDown={(e) => {
+                                        if (
+                                            e.key === 'Enter' &&
+                                            !option.disabled
+                                        ) {
+                                            setCurrent(option.value)
+                                            setOpen(false)
+                                            triggerRef.current?.focus()
+                                        }
                                     }}
                                     onMouseEnter={() => {
                                         if (!option.disabled)
@@ -370,7 +380,7 @@ export function Dropdown({
                             )
                         })}
                     </div>,
-                    document.body,
+                    document.body
                 )}
         </div>
     )

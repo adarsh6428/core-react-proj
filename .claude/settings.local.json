@@ -1,15 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npm install:*)",
-      "Bash(npm run dev:*)",
-      "Bash(npm run lint:*)",
       "Bash(npm run build-storybook:*)",
-      "Bash(git pull:*)",
-      "Bash(git stash:*)",
-      "Bash(npx storybook:*)",
-      "Bash(powershell -Command:*)",
-      "Bash(netstat:*)",
+      "Bash(powershell:*)",
+      "Bash(npx eslint:*)",
       "Bash(findstr:*)",
       "Bash(taskkill:*)",
       "Bash(npx serve:*)",
@@ -23,7 +17,8 @@
       "Bash(ls:*)",
       "Bash(code:*)",
       "Bash(git fetch:*)",
-      "Bash(git merge:*)"
+      "Bash(git merge:*)",
+      "Bash(npm install:*)"
     ]
   }
 }

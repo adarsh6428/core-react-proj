@@ -48,16 +48,28 @@ export const WithDisabledItems: Story = {
         trigger: <Button variant="outlined">Actions</Button>,
         items: [
             { label: 'Copy', onSelect: () => console.log('Copy') },
-            { label: 'Paste', onSelect: () => console.log('Paste'), disabled: true },
+            {
+                label: 'Paste',
+                onSelect: () => console.log('Paste'),
+                disabled: true,
+            },
             { type: 'separator' },
-            { label: 'Delete', onSelect: () => console.log('Delete'), variant: 'danger' },
+            {
+                label: 'Delete',
+                onSelect: () => console.log('Delete'),
+                variant: 'danger',
+            },
         ],
     },
 }
 
 export const Small: Story = {
     args: {
-        trigger: <Button variant="outlined" size="sm">Menu</Button>,
+        trigger: (
+            <Button variant="outlined" size="sm">
+                Menu
+            </Button>
+        ),
         size: 'sm',
         items: [
             { label: 'Item 1', onSelect: () => {} },
@@ -69,7 +81,11 @@ export const Small: Story = {
 
 export const Large: Story = {
     args: {
-        trigger: <Button variant="outlined" size="lg">Menu</Button>,
+        trigger: (
+            <Button variant="outlined" size="lg">
+                Menu
+            </Button>
+        ),
         size: 'lg',
         items: [
             { label: 'Profile', onSelect: () => {} },

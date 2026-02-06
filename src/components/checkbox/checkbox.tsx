@@ -1,9 +1,4 @@
-import {
-    type InputHTMLAttributes,
-    useCallback,
-    useEffect,
-    useRef,
-} from 'react'
+import { type InputHTMLAttributes, useCallback, useEffect, useRef } from 'react'
 
 import { useControllable } from '@/hooks/use-controllable'
 import { useId } from '@/hooks/use-id'
@@ -11,18 +6,18 @@ import { useId } from '@/hooks/use-id'
 export const CHECKBOX_SIZES = ['sm', 'md', 'lg'] as const
 export type CheckboxSize = (typeof CHECKBOX_SIZES)[number]
 
-
-export interface CheckboxProps
-    extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> {
-    
+export interface CheckboxProps extends Omit<
+    InputHTMLAttributes<HTMLInputElement>,
+    'type' | 'size'
+> {
     size?: CheckboxSize
-    
+
     label?: string
-    
+
     description?: string
-    
+
     indeterminate?: boolean
-    
+
     error?: string
 }
 
@@ -82,7 +77,6 @@ function MinusIcon({ className }: { className?: string }) {
     )
 }
 
-
 export function Checkbox({
     size = 'md',
     label,
@@ -106,7 +100,7 @@ export function Checkbox({
     const [isChecked, setIsChecked] = useControllable(
         checked,
         defaultChecked ?? false,
-        undefined,
+        undefined
     )
 
     const hasError = Boolean(error)
@@ -123,7 +117,7 @@ export function Checkbox({
             setIsChecked(e.target.checked)
             onChange?.(e)
         },
-        [onChange, setIsChecked],
+        [onChange, setIsChecked]
     )
 
     const checkboxClasses = [

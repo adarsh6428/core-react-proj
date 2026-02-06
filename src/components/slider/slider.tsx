@@ -3,33 +3,31 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useControllable } from '@/hooks/use-controllable'
 import { useId } from '@/hooks/use-id'
 
-
 export interface SliderProps {
-    
     value?: number | [number, number]
-    
+
     defaultValue?: number | [number, number]
-    
+
     onChange?: (value: number | [number, number]) => void
-    
+
     min?: number
-    
+
     max?: number
-    
+
     step?: number
-    
+
     label?: string
-    
+
     showValue?: boolean
-    
+
     formatValue?: (value: number) => string
-    
+
     size?: 'sm' | 'md' | 'lg'
-    
+
     disabled?: boolean
-    
+
     orientation?: 'horizontal' | 'vertical'
-    
+
     className?: string
 }
 
@@ -70,7 +68,12 @@ const sizeClasses = {
     },
 }
 
-function snapToStep(value: number, min: number, max: number, step: number): number {
+function snapToStep(
+    value: number,
+    min: number,
+    max: number,
+    step: number
+): number {
     const steps = Math.round((value - min) / step)
     const snapped = steps * step + min
     return Math.min(max, Math.max(min, snapped))
@@ -81,7 +84,7 @@ function getValueFromPosition(
     trackSize: number,
     min: number,
     max: number,
-    step: number,
+    step: number
 ): number {
     const percentage = Math.max(0, Math.min(1, position / trackSize))
     const rawValue = min + percentage * (max - min)
@@ -91,7 +94,6 @@ function getValueFromPosition(
 function getThumbPosition(value: number, min: number, max: number): number {
     return ((value - min) / (max - min)) * 100
 }
-
 
 export function Slider({
     value,
@@ -109,27 +111,30 @@ export function Slider({
     className = '',
 }: SliderProps) {
     const [current, setCurrent] = useControllable(value, defaultValue, onChange)
-    
+
     const isRange = Array.isArray(current)
     const [activeThumb, setActiveThumb] = useState<0 | 1 | null>(null)
     const isDragging = activeThumb !== null
-    
+
     const trackRef = useRef<HTMLDivElement>(null)
     const thumbRefs = useRef<(HTMLDivElement | null)[]>([])
-    
+
     const labelId = useId(undefined, 'slider-label')
-    const valueIds = [useId(undefined, 'slider-value-0'), useId(undefined, 'slider-value-1')]
-    
+    const valueIds = [
+        useId(undefined, 'slider-value-0'),
+        useId(undefined, 'slider-value-1'),
+    ]
+
     const classes = sizeClasses[orientation][size]
-    
+
     // Handle keyboard navigation
     const handleKeyDown = useCallback(
         (thumbIndex: 0 | 1) => (event: React.KeyboardEvent) => {
             if (disabled) return
-            
+
             const currentValue = isRange ? current[thumbIndex] : current
             let newValue: number | [number, number]
-            
+
             switch (event.key) {
                 case 'ArrowDown':
                 case 'ArrowLeft':
@@ -151,74 +156,99 @@ export function Slider({
                     break
                 case 'PageDown':
                     event.preventDefault()
-                    newValue = snapToStep(currentValue - step * 10, min, max, step)
+                    newValue = snapToStep(
+                        currentValue - step * 10,
+                        min,
+                        max,
+                        step
+                    )
                     break
                 case 'PageUp':
                     event.preventDefault()
-                    newValue = snapToStep(currentValue + step * 10, min, max, step)
+                    newValue = snapToStep(
+                        currentValue + step * 10,
+                        min,
+                        max,
+                        step
+                    )
                     break
                 default:
                     return
             }
-            
+
             if (isRange) {
                 const newRange = [...current] as [number, number]
                 newRange[thumbIndex] = newValue as number
-                
+
                 // Ensure thumbs don't cross
                 if (thumbIndex === 0) {
                     newRange[0] = Math.min(newRange[0], newRange[1])
                 } else {
                     newRange[1] = Math.max(newRange[0], newRange[1])
                 }
-                
+
                 setCurrent(newRange)
             } else {
                 setCurrent(newValue)
             }
         },
-        [current, disabled, isRange, min, max, step, setCurrent],
+        [current, disabled, isRange, min, max, step, setCurrent]
     )
-    
+
     // Handle pointer/touch interaction
     const handlePointerDown = useCallback(
         (thumbIndex: 0 | 1 | null) => (event: React.PointerEvent) => {
             if (disabled) return
-            
+
             event.preventDefault()
             setActiveThumb(thumbIndex)
-            
-            const thumb = thumbIndex !== null ? thumbRefs.current[thumbIndex] : event.currentTarget
+
+            const thumb =
+                thumbIndex !== null
+                    ? thumbRefs.current[thumbIndex]
+                    : event.currentTarget
             thumb?.setPointerCapture(event.pointerId)
         },
-        [disabled],
+        [disabled]
     )
-    
+
     // Handle dragging
     useEffect(() => {
         if (!isDragging || !trackRef.current) return
-        
+
         function handlePointerMove(event: PointerEvent) {
             if (!trackRef.current) return
-            
+
             const rect = trackRef.current.getBoundingClientRect()
             let position: number
-            
+
             if (orientation === 'horizontal') {
                 position = event.clientX - rect.left
             } else {
                 position = rect.bottom - event.clientY
             }
-            
-            const newValue = getValueFromPosition(position, rect.width || rect.height, min, max, step)
-            
+
+            const newValue = getValueFromPosition(
+                position,
+                rect.width || rect.height,
+                min,
+                max,
+                step
+            )
+
             if (isRange) {
                 if (activeThumb === 0) {
-                    const newRange = [newValue, (current as [number, number])[1]] as [number, number]
+                    const newRange = [
+                        newValue,
+                        (current as [number, number])[1],
+                    ] as [number, number]
                     newRange[0] = Math.min(newRange[0], newRange[1])
                     setCurrent(newRange)
                 } else {
-                    const newRange = [(current as [number, number])[0], newValue] as [number, number]
+                    const newRange = [
+                        (current as [number, number])[0],
+                        newValue,
+                    ] as [number, number]
                     newRange[1] = Math.max(newRange[0], newRange[1])
                     setCurrent(newRange)
                 }
@@ -226,51 +256,67 @@ export function Slider({
                 setCurrent(newValue)
             }
         }
-        
+
         function handlePointerUp() {
             setActiveThumb(null)
         }
-        
+
         document.addEventListener('pointermove', handlePointerMove)
         document.addEventListener('pointerup', handlePointerUp)
-        
+
         return () => {
             document.removeEventListener('pointermove', handlePointerMove)
             document.removeEventListener('pointerup', handlePointerUp)
         }
-    }, [isDragging, activeThumb, orientation, isRange, current, min, max, step, setCurrent])
-    
+    }, [
+        isDragging,
+        activeThumb,
+        orientation,
+        isRange,
+        current,
+        min,
+        max,
+        step,
+        setCurrent,
+    ])
+
     // Handle track click (move nearest thumb)
     const handleTrackClick = useCallback(
         (event: React.MouseEvent) => {
             if (disabled || !trackRef.current) return
-            
+
             const rect = trackRef.current.getBoundingClientRect()
             let position: number
-            
+
             if (orientation === 'horizontal') {
                 position = event.clientX - rect.left
             } else {
                 position = rect.bottom - event.clientY
             }
-            
-            const clickedValue = getValueFromPosition(position, rect.width || rect.height, min, max, step)
-            
+
+            const clickedValue = getValueFromPosition(
+                position,
+                rect.width || rect.height,
+                min,
+                max,
+                step
+            )
+
             if (isRange) {
                 const [minVal, maxVal] = current as [number, number]
                 const distanceToMin = Math.abs(clickedValue - minVal)
                 const distanceToMax = Math.abs(clickedValue - maxVal)
-                
+
                 const thumbIndex = distanceToMin <= distanceToMax ? 0 : 1
                 const newRange = [...current] as [number, number]
                 newRange[thumbIndex] = clickedValue
-                
+
                 if (thumbIndex === 0) {
                     newRange[0] = Math.min(newRange[0], newRange[1])
                 } else {
                     newRange[1] = Math.max(newRange[0], newRange[1])
                 }
-                
+
                 setCurrent(newRange)
                 setActiveThumb(thumbIndex)
             } else {
@@ -278,9 +324,9 @@ export function Slider({
                 setActiveThumb(0)
             }
         },
-        [current, disabled, isRange, min, max, step, orientation, setCurrent],
+        [current, disabled, isRange, min, max, step, orientation, setCurrent]
     )
-    
+
     // Calculate positions
     const getFillStyle = (): React.CSSProperties => {
         if (orientation === 'horizontal') {
@@ -305,13 +351,18 @@ export function Slider({
             }
         }
     }
-    
-    const renderThumb = (thumbIndex: 0 | 1, value: number, position: number) => {
+
+    const renderThumb = (
+        thumbIndex: 0 | 1,
+        value: number,
+        position: number
+    ) => {
         const isActive = activeThumb === thumbIndex
-        const positionStyle = orientation === 'horizontal' 
-            ? { left: `${position}%` }
-            : { bottom: `${position}%` }
-        
+        const positionStyle =
+            orientation === 'horizontal'
+                ? { left: `${position}%` }
+                : { bottom: `${position}%` }
+
         return (
             <div
                 key={thumbIndex}
@@ -326,14 +377,22 @@ export function Slider({
                 aria-valuetext={formatValue(value)}
                 aria-orientation={orientation}
                 aria-disabled={disabled || undefined}
-                aria-label={isRange ? (thumbIndex === 0 ? 'Minimum value' : 'Maximum value') : label}
+                aria-label={
+                    isRange
+                        ? thumbIndex === 0
+                            ? 'Minimum value'
+                            : 'Maximum value'
+                        : label
+                }
                 tabIndex={disabled ? -1 : 0}
                 className={[
                     'absolute rounded-full border-2 border-primary bg-background shadow-sm',
                     'transition-all duration-fast',
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                     'hover:scale-110',
-                    disabled ? 'cursor-not-allowed opacity-50' : 'cursor-grab active:cursor-grabbing',
+                    disabled
+                        ? 'cursor-not-allowed opacity-50'
+                        : 'cursor-grab active:cursor-grabbing',
                     isActive ? 'scale-125 ring-2 ring-primary/20' : '',
                     classes.thumb,
                 ].join(' ')}
@@ -346,7 +405,9 @@ export function Slider({
                         className={[
                             'absolute whitespace-nowrap text-foreground font-medium',
                             classes.valueLabel,
-                            orientation === 'horizontal' ? 'left-1/2 -translate-x-1/2' : 'top-1/2 -translate-y-1/2',
+                            orientation === 'horizontal'
+                                ? 'left-1/2 -translate-x-1/2'
+                                : 'top-1/2 -translate-y-1/2',
                         ].join(' ')}
                     >
                         {formatValue(value)}
@@ -355,14 +416,16 @@ export function Slider({
             </div>
         )
     }
-    
+
     return (
         <div
             className={[
                 'relative',
                 orientation === 'horizontal' ? 'w-full' : 'h-full',
                 className,
-            ].filter(Boolean).join(' ')}
+            ]
+                .filter(Boolean)
+                .join(' ')}
         >
             {label && (
                 <label
@@ -372,14 +435,16 @@ export function Slider({
                     {label}
                 </label>
             )}
-            
+
             <div
                 ref={trackRef}
                 className={[
                     'relative rounded-full bg-input-border',
                     orientation === 'horizontal' ? 'w-full' : 'h-full',
                     classes.track,
-                    disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                    disabled
+                        ? 'cursor-not-allowed opacity-50'
+                        : 'cursor-pointer',
                 ].join(' ')}
                 onClick={handleTrackClick}
                 aria-hidden="true"
@@ -388,20 +453,42 @@ export function Slider({
                 <div
                     className={[
                         'absolute rounded-full bg-primary',
-                        orientation === 'horizontal' ? 'top-1/2 -translate-y-1/2' : 'left-1/2 -translate-x-1/2',
+                        orientation === 'horizontal'
+                            ? 'top-1/2 -translate-y-1/2'
+                            : 'left-1/2 -translate-x-1/2',
                         orientation === 'horizontal' ? 'h-full' : 'w-full',
                     ].join(' ')}
                     style={getFillStyle()}
                 />
-                
+
                 {/* Thumbs */}
                 {isRange ? (
                     <>
-                        {renderThumb(0, (current as [number, number])[0], getThumbPosition((current as [number, number])[0], min, max))}
-                        {renderThumb(1, (current as [number, number])[1], getThumbPosition((current as [number, number])[1], min, max))}
+                        {renderThumb(
+                            0,
+                            (current as [number, number])[0],
+                            getThumbPosition(
+                                (current as [number, number])[0],
+                                min,
+                                max
+                            )
+                        )}
+                        {renderThumb(
+                            1,
+                            (current as [number, number])[1],
+                            getThumbPosition(
+                                (current as [number, number])[1],
+                                min,
+                                max
+                            )
+                        )}
                     </>
                 ) : (
-                    renderThumb(0, current as number, getThumbPosition(current as number, min, max))
+                    renderThumb(
+                        0,
+                        current as number,
+                        getThumbPosition(current as number, min, max)
+                    )
                 )}
             </div>
         </div>

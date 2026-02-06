@@ -189,7 +189,7 @@ const validateEmail = (value: string) => {
     }
 }
 
-<TextField
+;<TextField
     label="Email"
     fieldType="email"
     value={email}
@@ -207,8 +207,10 @@ const validateEmail = (value: string) => {
 ```tsx
 import { SearchIcon, AtSymbolIcon } from '@/icons'
 
-{/* Icon adornment */}
-<TextField
+{
+    /* Icon adornment */
+}
+;<TextField
     label="Search"
     value={search}
     onChange={(e) => setSearch(e.target.value)}
@@ -216,8 +218,10 @@ import { SearchIcon, AtSymbolIcon } from '@/icons'
     placeholder="Search..."
 />
 
-{/* Text adornment */}
-<TextField
+{
+    /* Text adornment */
+}
+;<TextField
     label="Website"
     value={website}
     onChange={(e) => setWebsite(e.target.value)}
@@ -225,8 +229,10 @@ import { SearchIcon, AtSymbolIcon } from '@/icons'
     endAdornment=".com"
 />
 
-{/* Currency field */}
-<TextField
+{
+    /* Currency field */
+}
+;<TextField
     label="Price"
     fieldType="amount"
     value={price}
@@ -249,7 +255,7 @@ export default function PaymentForm() {
     const [formData, setFormData] = useState<FormData>({
         email: '',
         password: '',
-        amount: ''
+        amount: '',
     })
     const [errors, setErrors] = useState<Partial<FormData>>({})
 
@@ -258,15 +264,14 @@ export default function PaymentForm() {
         // Validate and submit
     }
 
-    const handleChange = (field: keyof FormData) => (
-        e: React.ChangeEvent<HTMLInputElement>
-    ) => {
-        setFormData(prev => ({ ...prev, [field]: e.target.value }))
-        // Clear error on change
-        if (errors[field]) {
-            setErrors(prev => ({ ...prev, [field]: '' }))
+    const handleChange =
+        (field: keyof FormData) => (e: React.ChangeEvent<HTMLInputElement>) => {
+            setFormData((prev) => ({ ...prev, [field]: e.target.value }))
+            // Clear error on change
+            if (errors[field]) {
+                setErrors((prev) => ({ ...prev, [field]: '' }))
+            }
         }
-    }
 
     return (
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -434,7 +439,7 @@ const validate = (value: string) => {
     }
 }
 
-<Textarea
+;<Textarea
     label="Product Description"
     value={description}
     onChange={(e) => {
@@ -462,7 +467,7 @@ export default function FeedbackForm() {
     const [form, setForm] = useState<FeedbackForm>({
         name: '',
         email: '',
-        feedback: ''
+        feedback: '',
     })
 
     return (
@@ -470,7 +475,9 @@ export default function FeedbackForm() {
             <TextField
                 label="Name"
                 value={form.name}
-                onChange={(e) => setForm(prev => ({ ...prev, name: e.target.value }))}
+                onChange={(e) =>
+                    setForm((prev) => ({ ...prev, name: e.target.value }))
+                }
                 required
             />
 
@@ -478,14 +485,18 @@ export default function FeedbackForm() {
                 label="Email"
                 fieldType="email"
                 value={form.email}
-                onChange={(e) => setForm(prev => ({ ...prev, email: e.target.value }))}
+                onChange={(e) =>
+                    setForm((prev) => ({ ...prev, email: e.target.value }))
+                }
                 required
             />
 
             <Textarea
                 label="Feedback"
                 value={form.feedback}
-                onChange={(e) => setForm(prev => ({ ...prev, feedback: e.target.value }))}
+                onChange={(e) =>
+                    setForm((prev) => ({ ...prev, feedback: e.target.value }))
+                }
                 placeholder="Share your thoughts..."
                 minRows={5}
                 maxLength={500}
@@ -509,7 +520,7 @@ export default function FeedbackForm() {
     label="Email"
     value={email}
     onChange={(e) => setEmail(e.target.value)}
-    required  // Shows red asterisk after label
+    required // Shows red asterisk after label
 />
 ```
 
@@ -520,7 +531,7 @@ export default function FeedbackForm() {
     label="Username"
     value="john_doe"
     onChange={() => {}}
-    disabled  // Grayed out, non-interactive
+    disabled // Grayed out, non-interactive
     helperText="Username cannot be changed"
 />
 ```
@@ -545,7 +556,7 @@ const checkUsername = async (value: string) => {
     }
 }
 
-<TextField
+;<TextField
     label="Username"
     value={username}
     onChange={(e) => {

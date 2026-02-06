@@ -7,7 +7,6 @@ import {
 
 import { useId } from '@/hooks/use-id'
 
-
 export const TEXT_FIELD_TYPES = [
     'text',
     'number',
@@ -18,28 +17,27 @@ export const TEXT_FIELD_TYPES = [
 ] as const
 export type TextFieldType = (typeof TEXT_FIELD_TYPES)[number]
 
-
 export const TEXT_FIELD_SIZES = ['sm', 'md', 'lg'] as const
 export type TextFieldSize = (typeof TEXT_FIELD_SIZES)[number]
 
-
-export interface TextFieldProps
-    extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> {
-    
+export interface TextFieldProps extends Omit<
+    InputHTMLAttributes<HTMLInputElement>,
+    'type' | 'size'
+> {
     fieldType?: TextFieldType
-    
+
     size?: TextFieldSize
-    
+
     label?: string
-    
+
     helperText?: string
-    
+
     error?: string
-    
+
     startAdornment?: ReactNode
-    
+
     endAdornment?: ReactNode
-    
+
     fullWidth?: boolean
 }
 
@@ -93,7 +91,6 @@ function EyeOffIcon() {
     )
 }
 
-
 function getInputTypeAndMode(fieldType: TextFieldType, showPassword: boolean) {
     switch (fieldType) {
         case 'number':
@@ -114,14 +111,12 @@ function getInputTypeAndMode(fieldType: TextFieldType, showPassword: boolean) {
     }
 }
 
-
 function filterNumericInput(value: string): string {
-    return value.replace(/[^0-9.\-]/g, '')
+    return value.replace(/[^0-9.-]/g, '')
 }
 
-
 function formatAmount(value: string, locale = 'en-US'): string {
-    const numericValue = value.replace(/[^0-9.\-]/g, '')
+    const numericValue = value.replace(/[^0-9.-]/g, '')
     if (!numericValue || numericValue === '-') return numericValue
 
     const num = parseFloat(numericValue)
@@ -133,11 +128,9 @@ function formatAmount(value: string, locale = 'en-US'): string {
     }).format(num)
 }
 
-
 function parseAmount(value: string): string {
-    return value.replace(/[^0-9.\-]/g, '')
+    return value.replace(/[^0-9.-]/g, '')
 }
-
 
 export function TextField({
     fieldType = 'text',
@@ -156,6 +149,7 @@ export function TextField({
     defaultValue,
     onChange,
     onBlur,
+    onFocus,
     ...rest
 }: TextFieldProps) {
     const id = useId(explicitId, 'text-field')
@@ -164,7 +158,7 @@ export function TextField({
 
     const [showPassword, setShowPassword] = useState(false)
     const [displayValue, setDisplayValue] = useState(
-        defaultValue?.toString() ?? '',
+        defaultValue?.toString() ?? ''
     )
 
     const { type, inputMode } = getInputTypeAndMode(fieldType, showPassword)
@@ -189,7 +183,7 @@ export function TextField({
             setDisplayValue(newValue)
             onChange?.(e)
         },
-        [onChange, isNumber, isAmount],
+        [onChange, isNumber, isAmount]
     )
 
     const handleBlur = useCallback(
@@ -200,7 +194,7 @@ export function TextField({
             }
             onBlur?.(e)
         },
-        [onBlur, isAmount],
+        [onBlur, isAmount]
     )
 
     const handleFocus = useCallback(
@@ -209,9 +203,9 @@ export function TextField({
                 const parsed = parseAmount(e.target.value)
                 setDisplayValue(parsed)
             }
-            rest.onFocus?.(e)
+            onFocus?.(e)
         },
-        [rest.onFocus, isAmount],
+        [onFocus, isAmount]
     )
 
     const togglePasswordVisibility = useCallback(() => {
@@ -261,7 +255,8 @@ export function TextField({
     )
 
     // Use controlled value if provided, otherwise use display value for amount formatting
-    const inputValue = value !== undefined ? value : isAmount ? displayValue : undefined
+    const inputValue =
+        value !== undefined ? value : isAmount ? displayValue : undefined
     const inputDefaultValue = value !== undefined ? undefined : defaultValue
 
     return (

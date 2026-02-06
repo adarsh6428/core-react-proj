@@ -10,7 +10,9 @@ const FOCUSABLE_SELECTOR = [
 ].join(', ')
 
 function getFocusableElements(container: HTMLElement): HTMLElement[] {
-    return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR))
+    return Array.from(
+        container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
+    )
 }
 
 /**
@@ -22,7 +24,7 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
  */
 export function useFocusTrap(
     ref: React.RefObject<HTMLElement | null>,
-    active: boolean,
+    active: boolean
 ) {
     const previousFocusRef = useRef<HTMLElement | null>(null)
 
@@ -46,9 +48,9 @@ export function useFocusTrap(
         }
 
         function handleKeyDown(event: KeyboardEvent) {
-            if (event.key !== 'Tab') return
+            if (event.key !== 'Tab' || !container) return
 
-            const elements = getFocusableElements(container!)
+            const elements = getFocusableElements(container)
             if (elements.length === 0) {
                 event.preventDefault()
                 return

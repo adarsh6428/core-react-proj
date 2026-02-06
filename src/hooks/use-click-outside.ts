@@ -9,10 +9,12 @@ import { useEffect, useRef } from 'react'
 export function useClickOutside<T extends HTMLElement>(
     ref: React.RefObject<T | null>,
     handler: (event: PointerEvent) => void,
-    active = true,
+    active = true
 ) {
     const handlerRef = useRef(handler)
-    handlerRef.current = handler
+    useEffect(() => {
+        handlerRef.current = handler
+    })
 
     useEffect(() => {
         if (!active) return

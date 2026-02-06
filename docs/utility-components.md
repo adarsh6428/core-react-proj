@@ -95,15 +95,18 @@ import { Chip } from '@/components/chip/chip'
 ```tsx
 // Filter chips
 export default function ProductFilters() {
-    const [selectedFilters, setSelectedFilters] = useState(['electronics', 'sale'])
+    const [selectedFilters, setSelectedFilters] = useState([
+        'electronics',
+        'sale',
+    ])
 
     const removeFilter = (filter: string) => {
-        setSelectedFilters(filters => filters.filter(f => f !== filter))
+        setSelectedFilters((filters) => filters.filter((f) => f !== filter))
     }
 
     return (
         <div className="flex flex-wrap gap-2">
-            {selectedFilters.map(filter => (
+            {selectedFilters.map((filter) => (
                 <Chip
                     key={filter}
                     label={filter}
@@ -218,7 +221,8 @@ export default function RegistrationForm() {
         const newErrors = []
         if (!email) newErrors.push('Email is required')
         if (!password) newErrors.push('Password is required')
-        if (password.length < 8) newErrors.push('Password must be at least 8 characters')
+        if (password.length < 8)
+            newErrors.push('Password must be at least 8 characters')
         setErrors(newErrors)
         return newErrors.length === 0
     }
@@ -226,7 +230,10 @@ export default function RegistrationForm() {
     return (
         <form>
             {errors.length > 0 && (
-                <InfoBox variant="error" title="Please fix the following errors:">
+                <InfoBox
+                    variant="error"
+                    title="Please fix the following errors:"
+                >
                     <ul className="list-disc pl-5 space-y-1">
                         {errors.map((error, idx) => (
                             <li key={idx}>{error}</li>
@@ -256,14 +263,16 @@ const handleSave = async () => {
     }
 }
 
-{notification && (
-    <InfoBox
-        variant={notification.variant}
-        onClose={() => setNotification(null)}
-    >
-        {notification.message}
-    </InfoBox>
-)}
+{
+    notification && (
+        <InfoBox
+            variant={notification.variant}
+            onClose={() => setNotification(null)}
+        >
+            {notification.message}
+        </InfoBox>
+    )
+}
 ```
 
 ---
@@ -379,37 +388,41 @@ import { MoreVerticalIcon, EditIcon, DeleteIcon } from '@/icons'
 export default function UserTable() {
     const getRowMenu = (user: User) => (
         <Menu
-            trigger={<Button variant="ghost"><MoreIcon /></Button>}
+            trigger={
+                <Button variant="ghost">
+                    <MoreIcon />
+                </Button>
+            }
             items={[
                 {
                     id: 'view',
                     label: 'View Details',
-                    onClick: () => viewUser(user.id)
+                    onClick: () => viewUser(user.id),
                 },
                 {
                     id: 'edit',
                     label: 'Edit',
-                    onClick: () => editUser(user.id)
+                    onClick: () => editUser(user.id),
                 },
                 {
                     id: 'disable',
                     label: user.active ? 'Disable' : 'Enable',
-                    onClick: () => toggleUser(user.id)
+                    onClick: () => toggleUser(user.id),
                 },
                 { id: 'div', label: '', divider: true },
                 {
                     id: 'delete',
                     label: 'Delete',
                     onClick: () => deleteUser(user.id),
-                    destructive: true
-                }
+                    destructive: true,
+                },
             ]}
         />
     )
 
     return (
         <table>
-            {users.map(user => (
+            {users.map((user) => (
                 <tr key={user.id}>
                     <td>{user.name}</td>
                     <td>{user.email}</td>
@@ -501,9 +514,7 @@ export default function ProductCard({ product }: { product: Product }) {
             <h3 className="font-bold">{product.name}</h3>
             <p className="text-sm text-gray-600">${product.price}</p>
 
-            <ReadMore maxLength={100}>
-                {product.description}
-            </ReadMore>
+            <ReadMore maxLength={100}>{product.description}</ReadMore>
 
             <Button className="mt-4" fullWidth>
                 Add to Cart
@@ -516,11 +527,13 @@ export default function ProductCard({ product }: { product: Product }) {
 export default function ReviewsList({ reviews }: { reviews: Review[] }) {
     return (
         <div className="space-y-4">
-            {reviews.map(review => (
+            {reviews.map((review) => (
                 <div key={review.id} className="border-b pb-4">
                     <div className="flex items-center gap-2">
                         <span className="font-semibold">{review.author}</span>
-                        <span className="text-yellow-500">{'⭐'.repeat(review.rating)}</span>
+                        <span className="text-yellow-500">
+                            {'⭐'.repeat(review.rating)}
+                        </span>
                     </div>
 
                     <ReadMore maxLength={200} defaultExpanded={review.helpful}>
@@ -615,15 +628,21 @@ export default function Toolbar() {
     return (
         <div className="flex gap-1">
             <Tooltip content="Bold (Ctrl+B)" placement="bottom">
-                <Button variant="ghost"><BoldIcon /></Button>
+                <Button variant="ghost">
+                    <BoldIcon />
+                </Button>
             </Tooltip>
 
             <Tooltip content="Italic (Ctrl+I)" placement="bottom">
-                <Button variant="ghost"><ItalicIcon /></Button>
+                <Button variant="ghost">
+                    <ItalicIcon />
+                </Button>
             </Tooltip>
 
             <Tooltip content="Underline (Ctrl+U)" placement="bottom">
-                <Button variant="ghost"><UnderlineIcon /></Button>
+                <Button variant="ghost">
+                    <UnderlineIcon />
+                </Button>
             </Tooltip>
         </div>
     )
@@ -645,13 +664,11 @@ export default function FormField() {
 }
 
 // Disabled state with explanation
-<Tooltip
+;<Tooltip
     content="Save feature is disabled in view-only mode"
     disabled={!isViewOnly}
 >
-    <Button disabled={isViewOnly}>
-        Save
-    </Button>
+    <Button disabled={isViewOnly}>Save</Button>
 </Tooltip>
 ```
 
@@ -743,7 +760,11 @@ export default function ProductCard({ product }: { product: Product }) {
                 {product.name}
             </Truncate>
 
-            <Truncate lines={3} expandable className="text-sm text-gray-600 mt-1">
+            <Truncate
+                lines={3}
+                expandable
+                className="text-sm text-gray-600 mt-1"
+            >
                 {product.description}
             </Truncate>
 
@@ -789,7 +810,7 @@ export default function NotificationManager() {
 
     const addNotification = (notification: Omit<Notification, 'id'>) => {
         const id = Date.now().toString()
-        setNotifications(prev => [...prev, { ...notification, id }])
+        setNotifications((prev) => [...prev, { ...notification, id }])
 
         // Auto-dismiss after 5 seconds
         setTimeout(() => {
@@ -798,12 +819,12 @@ export default function NotificationManager() {
     }
 
     const removeNotification = (id: string) => {
-        setNotifications(prev => prev.filter(n => n.id !== id))
+        setNotifications((prev) => prev.filter((n) => n.id !== id))
     }
 
     return (
         <div className="fixed top-4 right-4 space-y-2 z-50">
-            {notifications.map(notif => (
+            {notifications.map((notif) => (
                 <InfoBox
                     key={notif.id}
                     variant={notif.type}
@@ -832,7 +853,7 @@ export default function TagManager() {
     }
 
     const removeTag = (tag: string) => {
-        setTags(tags.filter(t => t !== tag))
+        setTags(tags.filter((t) => t !== tag))
     }
 
     return (
@@ -847,7 +868,7 @@ export default function TagManager() {
             </div>
 
             <div className="flex flex-wrap gap-2">
-                {tags.map(tag => (
+                {tags.map((tag) => (
                     <Chip
                         key={tag}
                         label={tag}

@@ -20,7 +20,9 @@ export default function HomePage() {
                 </div>
                 <h1 className="text-5xl font-bold">{t('mock-proj')}</h1>
                 <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-                    {t('A modern React component library built with TypeScript, Tailwind CSS, and best practices')}
+                    {t(
+                        'A modern React component library built with TypeScript, Tailwind CSS, and best practices'
+                    )}
                 </p>
                 <div className="flex justify-center gap-4 pt-4">
                     <Link to={PATHS.COMPONENTS}>
@@ -38,7 +40,9 @@ export default function HomePage() {
 
             {/* Info Box */}
             <InfoBox variant="info" title={t('Welcome!')}>
-                {t('This is a component library showcase. Navigate to different pages using the buttons above or create your own navigation menu.')}
+                {t(
+                    'This is a component library showcase. Navigate to different pages using the buttons above or create your own navigation menu.'
+                )}
             </InfoBox>
 
             {/* Features Grid */}
@@ -48,7 +52,9 @@ export default function HomePage() {
                         {t('Rich Component Library')}
                     </h3>
                     <p className="text-muted-foreground text-sm">
-                        {t('Complete set of UI components including forms, navigation, and content elements')}
+                        {t(
+                            'Complete set of UI components including forms, navigation, and content elements'
+                        )}
                     </p>
                 </div>
                 <div className="p-6 border rounded-lg bg-white shadow-sm">
@@ -56,7 +62,9 @@ export default function HomePage() {
                         {t('Type-Safe Routing')}
                     </h3>
                     <p className="text-muted-foreground text-sm">
-                        {t('React Router v7 with TypeScript for type-safe navigation')}
+                        {t(
+                            'React Router v7 with TypeScript for type-safe navigation'
+                        )}
                     </p>
                 </div>
                 <div className="p-6 border rounded-lg bg-white shadow-sm">
@@ -71,7 +79,9 @@ export default function HomePage() {
 
             {/* Quick Links */}
             <div className="border-t pt-8">
-                <h2 className="text-2xl font-semibold mb-6">{t('Quick Links')}</h2>
+                <h2 className="text-2xl font-semibold mb-6">
+                    {t('Quick Links')}
+                </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <Link
                         to={PATHS.DASHBOARD}
@@ -86,7 +96,9 @@ export default function HomePage() {
                         to={PATHS.COMPONENTS}
                         className="p-4 border rounded-lg hover:bg-gray-50 transition-colors"
                     >
-                        <h3 className="font-semibold mb-1">{t('Components')}</h3>
+                        <h3 className="font-semibold mb-1">
+                            {t('Components')}
+                        </h3>
                         <p className="text-sm text-muted-foreground">
                             {t('Interactive demos of all Phase 6 components')}
                         </p>

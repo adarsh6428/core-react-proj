@@ -298,9 +298,9 @@ Organized by category:
 
 #### Additional Components
 
-| #   | Component  | Notes                                         |
-| --- | ---------- | --------------------------------------------- |
-| 20  | **Toggle** | Switch component for boolean settings         |
+| #   | Component  | Notes                                            |
+| --- | ---------- | ------------------------------------------------ |
+| 20  | **Toggle** | Switch component for boolean settings            |
 | 21  | **Chip**   | Tag/badge with variants, dismissible, selectable |
 
 ### Trimmed Components (with rationale)

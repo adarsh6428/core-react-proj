@@ -1,12 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { InfoBox, INFO_BOX_VARIANTS } from './info-box'
 import { Button } from '../button'
+
+import { InfoBox, INFO_BOX_VARIANTS } from './info-box'
 
 // Simple inline SVG icons for stories
 function InfoIcon() {
     return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+        >
             <circle cx="12" cy="12" r="10" />
             <path d="M12 16v-4M12 8h.01" />
         </svg>
@@ -15,7 +21,12 @@ function InfoIcon() {
 
 function CheckCircleIcon() {
     return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+        >
             <circle cx="12" cy="12" r="10" />
             <path d="M9 12l2 2 4-4" />
         </svg>
@@ -24,7 +35,12 @@ function CheckCircleIcon() {
 
 function AlertTriangleIcon() {
     return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+        >
             <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
             <path d="M12 9v4M12 17h.01" />
         </svg>
@@ -33,7 +49,12 @@ function AlertTriangleIcon() {
 
 function XCircleIcon() {
     return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+        >
             <circle cx="12" cy="12" r="10" />
             <path d="M15 9l-6 6M9 9l6 6" />
         </svg>
@@ -63,7 +84,8 @@ export const Info: Story = {
         variant: 'info',
         icon: <InfoIcon />,
         title: 'Information',
-        children: 'This is an informational message to help you understand something.',
+        children:
+            'This is an informational message to help you understand something.',
     },
 }
 
@@ -115,7 +137,8 @@ export const WithAction: Story = {
         variant: 'warning',
         icon: <AlertTriangleIcon />,
         title: 'Action Required',
-        children: 'Your subscription will expire soon. Renew now to continue using the service.',
+        children:
+            'Your subscription will expire soon. Renew now to continue using the service.',
         action: (
             <Button size="sm" variant="outlined">
                 Renew

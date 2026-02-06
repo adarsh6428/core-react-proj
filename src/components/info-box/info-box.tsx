@@ -1,9 +1,17 @@
 import type { HTMLAttributes, ReactNode } from 'react'
 
-export const INFO_BOX_VARIANTS = ['info', 'success', 'warning', 'error'] as const
+export const INFO_BOX_VARIANTS = [
+    'info',
+    'success',
+    'warning',
+    'error',
+] as const
 export type InfoBoxVariant = (typeof INFO_BOX_VARIANTS)[number]
 
-export interface InfoBoxProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
+export interface InfoBoxProps extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    'title'
+> {
     /** Visual style variant */
     variant?: InfoBoxVariant
     /** Optional icon element */

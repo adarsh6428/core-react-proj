@@ -1,25 +1,25 @@
-import { useCallback, useRef } from 'react'
+import { useCallback } from 'react'
 import type { InputHTMLAttributes } from 'react'
 
 import { useControllable } from '@/hooks/use-controllable'
 import { useId } from '@/hooks/use-id'
 
-
-export interface ToggleProps
-    extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size' | 'onChange'> {
-    
+export interface ToggleProps extends Omit<
+    InputHTMLAttributes<HTMLInputElement>,
+    'type' | 'size' | 'onChange'
+> {
     checked?: boolean
-    
+
     defaultChecked?: boolean
-    
+
     onChange?: (checked: boolean) => void
-    
+
     label?: string
-    
+
     description?: string
-    
+
     size?: 'sm' | 'md' | 'lg'
-    
+
     error?: string
 }
 
@@ -47,7 +47,6 @@ const sizeClasses = {
     },
 } as const
 
-
 export function Toggle({
     checked,
     defaultChecked = false,
@@ -61,14 +60,13 @@ export function Toggle({
     className = '',
     ...rest
 }: ToggleProps) {
-    const inputRef = useRef<HTMLInputElement>(null)
     const toggleId = useId(id, 'toggle')
     const descriptionId = useId(undefined, 'toggle-desc')
 
     const [isChecked, setIsChecked] = useControllable(
         checked,
         defaultChecked,
-        onChange,
+        onChange
     )
 
     const handleChange = useCallback(() => {
@@ -83,7 +81,7 @@ export function Toggle({
                 handleChange()
             }
         },
-        [handleChange],
+        [handleChange]
     )
 
     const sizes = sizeClasses[size]
@@ -111,7 +109,6 @@ export function Toggle({
         <div className={containerClasses}>
             {/* Hidden input for form compatibility */}
             <input
-                ref={inputRef}
                 type="checkbox"
                 id={toggleId}
                 checked={isChecked}
@@ -149,7 +146,9 @@ export function Toggle({
                             className={[
                                 'font-medium text-foreground',
                                 sizes.label,
-                                disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',
+                                disabled
+                                    ? 'cursor-not-allowed opacity-50'
+                                    : 'cursor-pointer',
                             ].join(' ')}
                         >
                             {label}
@@ -158,7 +157,10 @@ export function Toggle({
                     {description && (
                         <span
                             id={descriptionId}
-                            className={[sizes.description, 'text-muted-foreground'].join(' ')}
+                            className={[
+                                sizes.description,
+                                'text-muted-foreground',
+                            ].join(' ')}
                         >
                             {description}
                         </span>

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 /**
  * Unifies controlled and uncontrolled component patterns.
@@ -10,21 +10,24 @@ import { useCallback, useRef, useState } from 'react'
 export function useControllable<T>(
     value: T | undefined,
     defaultValue: T,
-    onChange?: (next: T) => void,
+    onChange?: (next: T) => void
 ): [T, (next: T) => void] {
     const isControlled = value !== undefined
     const isControlledRef = useRef(isControlled)
 
-    if (import.meta.env.DEV) {
-        if (isControlledRef.current !== isControlled) {
-            console.warn(
-                'useControllable: A component changed from %s to %s. ' +
-                    'This is likely a bug. Decide between controlled and uncontrolled for the lifetime of the component.',
-                isControlledRef.current ? 'controlled' : 'uncontrolled',
-                isControlled ? 'controlled' : 'uncontrolled',
-            )
+    useEffect(() => {
+        if (import.meta.env.DEV) {
+            if (isControlledRef.current !== isControlled) {
+                console.warn(
+                    'useControllable: A component changed from %s to %s. ' +
+                        'This is likely a bug. Decide between controlled and uncontrolled for the lifetime of the component.',
+                    isControlledRef.current ? 'controlled' : 'uncontrolled',
+                    isControlled ? 'controlled' : 'uncontrolled'
+                )
+            }
+            isControlledRef.current = isControlled
         }
-    }
+    })
 
     const [internal, setInternal] = useState(defaultValue)
 
@@ -37,7 +40,7 @@ export function useControllable<T>(
             }
             onChange?.(next)
         },
-        [isControlled, onChange],
+        [isControlled, onChange]
     )
 
     return [currentValue, setValue]

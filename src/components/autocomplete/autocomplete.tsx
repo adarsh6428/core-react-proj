@@ -8,35 +8,33 @@ import { useId } from '@/hooks/use-id'
 
 import type { DropdownOption } from '../dropdown'
 
-
 export interface AutocompleteProps {
-    
     options: DropdownOption[]
-    
+
     value?: string
-    
+
     defaultValue?: string
-    
+
     onChange?: (value: string) => void
-    
+
     filterFn?: (option: DropdownOption, inputValue: string) => boolean
-    
+
     placeholder?: string
-    
+
     label?: string
-    
+
     helperText?: string
-    
+
     error?: string
-    
+
     size?: 'sm' | 'md' | 'lg'
-    
+
     disabled?: boolean
-    
+
     fullWidth?: boolean
-    
+
     noResultsText?: string
-    
+
     className?: string
 }
 
@@ -64,12 +62,13 @@ function highlightMatch(text: string, search: string): ReactNode {
     return (
         <>
             {text.slice(0, idx)}
-            <mark className="bg-warning/20">{text.slice(idx, idx + trimmed.length)}</mark>
+            <mark className="bg-warning/20">
+                {text.slice(idx, idx + trimmed.length)}
+            </mark>
             {text.slice(idx + trimmed.length)}
         </>
     )
 }
-
 
 export function Autocomplete({
     options,
@@ -99,9 +98,14 @@ export function Autocomplete({
     const [highlightedIndex, setHighlightedIndex] = useState(-1)
     const [inputWidth, setInputWidth] = useState(0)
 
-    // Flag: skip the next sync-from-current effect when the change originated
-    // from user typing (otherwise clearing `current` would overwrite inputValue)
-    const skipSyncRef = useRef(false)
+    // Sync inputValue when the controlled `value` prop changes externally.
+    // Uses React's "adjusting state during render" pattern — no effect needed.
+    const [prevValue, setPrevValue] = useState(value)
+    if (value !== prevValue) {
+        setPrevValue(value)
+        const opt = options.find((o) => o.value === value)
+        setInputValue(opt?.label ?? '')
+    }
 
     const inputRef = useRef<HTMLInputElement | null>(null)
     const listboxRef = useRef<HTMLDivElement | null>(null)
@@ -129,24 +133,8 @@ export function Autocomplete({
                 if (!o.disabled) acc.push(i)
                 return acc
             }, []),
-        [filteredOptions],
+        [filteredOptions]
     )
-
-    // Sync inputValue when `current` changes from an external source
-    // (e.g. consumer updating the controlled value prop)
-    useEffect(() => {
-        if (skipSyncRef.current) {
-            skipSyncRef.current = false
-            return
-        }
-        const opt = options.find((o) => o.value === current)
-        setInputValue(opt?.label ?? '')
-    }, [current, options])
-
-    // Reset highlight when filtered list changes
-    useEffect(() => {
-        setHighlightedIndex(-1)
-    }, [inputValue])
 
     // Capture input width & update floating position when opening
     useEffect(() => {
@@ -170,12 +158,12 @@ export function Autocomplete({
     function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
         const val = e.target.value
         setInputValue(val)
+        setHighlightedIndex(-1)
         setOpen(true)
 
         // Clear selection when input diverges from selected label
         const selectedOpt = options.find((o) => o.value === current)
         if (selectedOpt?.label !== val) {
-            skipSyncRef.current = true
             setCurrent('')
         }
     }
@@ -189,7 +177,6 @@ export function Autocomplete({
 
     function clearValue() {
         setInputValue('')
-        skipSyncRef.current = true
         setCurrent('')
         inputRef.current?.focus()
     }
@@ -211,7 +198,7 @@ export function Autocomplete({
                 setHighlightedIndex(
                     enabledFilteredIndices[
                         (pos + 1) % enabledFilteredIndices.length
-                    ],
+                    ]
                 )
                 break
             }
@@ -223,7 +210,7 @@ export function Autocomplete({
                     enabledFilteredIndices[
                         (pos - 1 + enabledFilteredIndices.length) %
                             enabledFilteredIndices.length
-                    ],
+                    ]
                 )
                 break
             }
@@ -238,7 +225,7 @@ export function Autocomplete({
                     setHighlightedIndex(
                         enabledFilteredIndices[
                             enabledFilteredIndices.length - 1
-                        ],
+                        ]
                     )
                 break
             case 'Enter': {
@@ -378,8 +365,11 @@ export function Autocomplete({
                                         key={option.value}
                                         id={`${listboxId}-option-${index}`}
                                         role="option"
+                                        tabIndex={-1}
                                         aria-selected={isSelected}
-                                        aria-disabled={option.disabled || undefined}
+                                        aria-disabled={
+                                            option.disabled || undefined
+                                        }
                                         className={[
                                             'flex cursor-default select-none items-center justify-between',
                                             optionSizeClasses[size],
@@ -396,13 +386,23 @@ export function Autocomplete({
                                             if (!option.disabled)
                                                 selectOption(option)
                                         }}
+                                        onKeyDown={(e) => {
+                                            if (
+                                                e.key === 'Enter' &&
+                                                !option.disabled
+                                            )
+                                                selectOption(option)
+                                        }}
                                         onMouseEnter={() => {
                                             if (!option.disabled)
                                                 setHighlightedIndex(index)
                                         }}
                                     >
                                         <span>
-                                            {highlightMatch(option.label, inputValue)}
+                                            {highlightMatch(
+                                                option.label,
+                                                inputValue
+                                            )}
                                         </span>
                                         {isSelected && (
                                             <svg
@@ -430,7 +430,7 @@ export function Autocomplete({
                             </div>
                         )}
                     </div>,
-                    document.body,
+                    document.body
                 )}
         </div>
     )

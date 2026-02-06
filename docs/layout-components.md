@@ -86,18 +86,18 @@ export default function SettingsPage() {
                 {
                     value: 'account',
                     label: 'Account',
-                    content: <AccountSettings />
+                    content: <AccountSettings />,
                 },
                 {
                     value: 'security',
                     label: 'Security',
-                    content: <SecuritySettings />
+                    content: <SecuritySettings />,
                 },
                 {
                     value: 'notifications',
                     label: 'Notifications',
-                    content: <NotificationSettings />
-                }
+                    content: <NotificationSettings />,
+                },
             ]}
             defaultValue="account"
         />
@@ -119,9 +119,21 @@ export default function Dashboard() {
 
             <Tabs
                 items={[
-                    { value: 'overview', label: 'Overview', content: <Overview /> },
-                    { value: 'analytics', label: 'Analytics', content: <Analytics /> },
-                    { value: 'reports', label: 'Reports', content: <Reports /> }
+                    {
+                        value: 'overview',
+                        label: 'Overview',
+                        content: <Overview />,
+                    },
+                    {
+                        value: 'analytics',
+                        label: 'Analytics',
+                        content: <Analytics />,
+                    },
+                    {
+                        value: 'reports',
+                        label: 'Reports',
+                        content: <Reports />,
+                    },
                 ]}
                 value={activeTab}
                 onChange={setActiveTab}
@@ -139,11 +151,7 @@ export default function Dashboard() {
 ### Vertical Orientation
 
 ```tsx
-<Tabs
-    items={profileTabs}
-    orientation="vertical"
-    defaultValue="personal-info"
-/>
+<Tabs items={profileTabs} orientation="vertical" defaultValue="personal-info" />
 ```
 
 ### With Disabled Tabs
@@ -156,14 +164,14 @@ export default function Dashboard() {
             value: 'advanced',
             label: 'Advanced',
             content: <AdvancedSettings />,
-            disabled: !isPremiumUser
+            disabled: !isPremiumUser,
         },
         {
             value: 'billing',
             label: 'Billing',
             content: <Billing />,
-            disabled: !hasPaymentMethod
-        }
+            disabled: !hasPaymentMethod,
+        },
     ]}
     defaultValue="basic"
 />
@@ -179,15 +187,15 @@ By default, inactive tab panels are unmounted. Use `keepMounted` to preserve com
         {
             value: 'form',
             label: 'Form',
-            content: <ComplexForm /> // Form state preserved when switching tabs
+            content: <ComplexForm />, // Form state preserved when switching tabs
         },
         {
             value: 'preview',
             label: 'Preview',
-            content: <Preview />
-        }
+            content: <Preview />,
+        },
     ]}
-    keepMounted  // Tabs stay in DOM but hidden
+    keepMounted // Tabs stay in DOM but hidden
     defaultValue="form"
 />
 ```
@@ -210,7 +218,11 @@ export default function ProductPage() {
             items={[
                 { value: 'details', label: 'Details', content: <Details /> },
                 { value: 'reviews', label: 'Reviews', content: <Reviews /> },
-                { value: 'questions', label: 'Q&A', content: <QuestionsAnswers /> }
+                {
+                    value: 'questions',
+                    label: 'Q&A',
+                    content: <QuestionsAnswers />,
+                },
             ]}
             value={activeTab}
             onChange={handleTabChange}
@@ -292,18 +304,18 @@ export default function FAQ() {
                 {
                     value: '1',
                     trigger: 'What is your return policy?',
-                    content: 'We offer a 30-day money-back guarantee...'
+                    content: 'We offer a 30-day money-back guarantee...',
                 },
                 {
                     value: '2',
                     trigger: 'How long does shipping take?',
-                    content: 'Standard shipping takes 5-7 business days...'
+                    content: 'Standard shipping takes 5-7 business days...',
                 },
                 {
                     value: '3',
                     trigger: 'Do you ship internationally?',
-                    content: 'Yes, we ship to over 50 countries...'
-                }
+                    content: 'Yes, we ship to over 50 countries...',
+                },
             ]}
             defaultValue="1"
         />
@@ -322,18 +334,18 @@ Multiple panels can be open simultaneously:
         {
             value: 'personal',
             trigger: 'Personal Information',
-            content: <PersonalInfoForm />
+            content: <PersonalInfoForm />,
         },
         {
             value: 'address',
             trigger: 'Address Details',
-            content: <AddressForm />
+            content: <AddressForm />,
         },
         {
             value: 'payment',
             trigger: 'Payment Method',
-            content: <PaymentForm />
-        }
+            content: <PaymentForm />,
+        },
     ]}
     defaultValue={['personal', 'address']} // Multiple open by default
 />
@@ -372,14 +384,14 @@ export default function ControlledAccordion() {
         {
             value: 'basic',
             trigger: 'Basic Features (Free)',
-            content: <BasicFeatures />
+            content: <BasicFeatures />,
         },
         {
             value: 'premium',
             trigger: 'Premium Features (Locked)',
             content: <PremiumFeatures />,
-            disabled: !isPremiumUser
-        }
+            disabled: !isPremiumUser,
+        },
     ]}
 />
 ```
@@ -398,8 +410,8 @@ export default function ControlledAccordion() {
                     <Badge>3 updates</Badge>
                 </div>
             ),
-            content: <AccountSettings />
-        }
+            content: <AccountSettings />,
+        },
     ]}
 />
 ```
@@ -470,9 +482,7 @@ export default function ConfirmationModal() {
 
     return (
         <>
-            <Button onClick={() => setIsOpen(true)}>
-                Delete Account
-            </Button>
+            <Button onClick={() => setIsOpen(true)}>Delete Account</Button>
 
             <Modal
                 open={isOpen}
@@ -486,10 +496,7 @@ export default function ConfirmationModal() {
                 </p>
 
                 <div className="mt-6 flex gap-2 justify-end">
-                    <Button
-                        variant="outlined"
-                        onClick={() => setIsOpen(false)}
-                    >
+                    <Button variant="outlined" onClick={() => setIsOpen(false)}>
                         Cancel
                     </Button>
                     <Button
@@ -565,7 +572,9 @@ export default function AddUserModal() {
                     label="Email"
                     fieldType="email"
                     value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    onChange={(e) =>
+                        setForm({ ...form, email: e.target.value })
+                    }
                     required
                 />
 
@@ -594,16 +603,18 @@ export default function AddUserModal() {
     open={isEditing}
     onClose={handleClose}
     title="Editing Document"
-    closeOnBackdropClick={false}  // Must use close button
-    closeOnEscape={false}  // Must confirm before closing
+    closeOnBackdropClick={false} // Must use close button
+    closeOnEscape={false} // Must confirm before closing
 >
     <DocumentEditor />
 
-    <Button onClick={() => {
-        if (confirm('Discard changes?')) {
-            handleClose()
-        }
-    }}>
+    <Button
+        onClick={() => {
+            if (confirm('Discard changes?')) {
+                handleClose()
+            }
+        }}
+    >
         Close
     </Button>
 </Modal>
@@ -612,12 +623,7 @@ export default function AddUserModal() {
 ### Modal with Scrollable Content
 
 ```tsx
-<Modal
-    open={open}
-    onClose={close}
-    title="Terms and Conditions"
-    size="lg"
->
+<Modal open={open} onClose={close} title="Terms and Conditions" size="lg">
     <div className="prose max-h-96 overflow-y-auto">
         {/* Long content scrolls inside modal */}
         <p>{longTermsContent}</p>
@@ -729,24 +735,32 @@ export default function AppLayout() {
             title: 'Main',
             items: [
                 { id: 'home', label: 'Home', icon: <HomeIcon />, href: '/' },
-                { id: 'profile', label: 'Profile', icon: <UserIcon />, href: '/profile' }
-            ]
+                {
+                    id: 'profile',
+                    label: 'Profile',
+                    icon: <UserIcon />,
+                    href: '/profile',
+                },
+            ],
         },
         {
             id: 'settings',
             title: 'Settings',
             items: [
-                { id: 'settings', label: 'Settings', icon: <SettingsIcon />, href: '/settings' }
-            ]
-        }
+                {
+                    id: 'settings',
+                    label: 'Settings',
+                    icon: <SettingsIcon />,
+                    href: '/settings',
+                },
+            ],
+        },
     ]
 
     return (
         <div className="flex">
             <Sidebar sections={sections} activeId="home" />
-            <main className="flex-1">
-                {/* Page content */}
-            </main>
+            <main className="flex-1">{/* Page content */}</main>
         </div>
     )
 }
@@ -891,7 +905,7 @@ export default function OnboardingFlow() {
     const steps = [
         { label: 'Create account', description: 'Set up your credentials' },
         { label: 'Verify email', description: 'Check your inbox' },
-        { label: 'Complete profile', description: 'Tell us about yourself' }
+        { label: 'Complete profile', description: 'Tell us about yourself' },
     ]
 
     return (
@@ -979,13 +993,13 @@ export default function SignupWizard() {
         firstName: '',
         lastName: '',
         address: '',
-        city: ''
+        city: '',
     })
 
     const steps = [
         { label: 'Account', description: 'Create your account' },
         { label: 'Personal Info', description: 'Tell us about yourself' },
-        { label: 'Address', description: 'Where are you located?' }
+        { label: 'Address', description: 'Where are you located?' },
     ]
 
     const isStepValid = (step: number): boolean => {
@@ -1030,13 +1044,23 @@ export default function SignupWizard() {
                             label="Email"
                             fieldType="email"
                             value={formData.email}
-                            onChange={(e) => setFormData({...formData, email: e.target.value})}
+                            onChange={(e) =>
+                                setFormData({
+                                    ...formData,
+                                    email: e.target.value,
+                                })
+                            }
                         />
                         <TextField
                             label="Password"
                             fieldType="password"
                             value={formData.password}
-                            onChange={(e) => setFormData({...formData, password: e.target.value})}
+                            onChange={(e) =>
+                                setFormData({
+                                    ...formData,
+                                    password: e.target.value,
+                                })
+                            }
                         />
                     </div>
                 )}
@@ -1046,12 +1070,22 @@ export default function SignupWizard() {
                         <TextField
                             label="First Name"
                             value={formData.firstName}
-                            onChange={(e) => setFormData({...formData, firstName: e.target.value})}
+                            onChange={(e) =>
+                                setFormData({
+                                    ...formData,
+                                    firstName: e.target.value,
+                                })
+                            }
                         />
                         <TextField
                             label="Last Name"
                             value={formData.lastName}
-                            onChange={(e) => setFormData({...formData, lastName: e.target.value})}
+                            onChange={(e) =>
+                                setFormData({
+                                    ...formData,
+                                    lastName: e.target.value,
+                                })
+                            }
                         />
                     </div>
                 )}
@@ -1061,12 +1095,22 @@ export default function SignupWizard() {
                         <TextField
                             label="Address"
                             value={formData.address}
-                            onChange={(e) => setFormData({...formData, address: e.target.value})}
+                            onChange={(e) =>
+                                setFormData({
+                                    ...formData,
+                                    address: e.target.value,
+                                })
+                            }
                         />
                         <TextField
                             label="City"
                             value={formData.city}
-                            onChange={(e) => setFormData({...formData, city: e.target.value})}
+                            onChange={(e) =>
+                                setFormData({
+                                    ...formData,
+                                    city: e.target.value,
+                                })
+                            }
                         />
                     </div>
                 )}

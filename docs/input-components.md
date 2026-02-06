@@ -94,7 +94,7 @@ const handleSubmit = () => {
     // Submit form
 }
 
-<Checkbox
+;<Checkbox
     label="I agree to the terms and conditions"
     checked={agreedToTerms}
     onChange={(checked) => {
@@ -131,20 +131,22 @@ export default function TaskList() {
     const [tasks, setTasks] = useState<Task[]>([
         { id: '1', title: 'Task 1', completed: true },
         { id: '2', title: 'Task 2', completed: false },
-        { id: '3', title: 'Task 3', completed: false }
+        { id: '3', title: 'Task 3', completed: false },
     ])
 
-    const allCompleted = tasks.every(t => t.completed)
-    const someCompleted = tasks.some(t => t.completed) && !allCompleted
+    const allCompleted = tasks.every((t) => t.completed)
+    const someCompleted = tasks.some((t) => t.completed) && !allCompleted
 
     const handleSelectAll = (checked: boolean) => {
-        setTasks(tasks.map(t => ({ ...t, completed: checked })))
+        setTasks(tasks.map((t) => ({ ...t, completed: checked })))
     }
 
     const handleToggleTask = (id: string) => {
-        setTasks(tasks.map(t =>
-            t.id === id ? { ...t, completed: !t.completed } : t
-        ))
+        setTasks(
+            tasks.map((t) =>
+                t.id === id ? { ...t, completed: !t.completed } : t
+            )
+        )
     }
 
     return (
@@ -159,7 +161,7 @@ export default function TaskList() {
 
             {/* Child checkboxes */}
             <div className="ml-6 space-y-2">
-                {tasks.map(task => (
+                {tasks.map((task) => (
                     <Checkbox
                         key={task.id}
                         label={task.title}
@@ -186,11 +188,11 @@ export default function PreferencesForm() {
     const [prefs, setPrefs] = useState<Preferences>({
         notifications: false,
         newsletter: false,
-        updates: false
+        updates: false,
     })
 
     const handleChange = (key: keyof Preferences) => (checked: boolean) => {
-        setPrefs(prev => ({ ...prev, [key]: checked }))
+        setPrefs((prev) => ({ ...prev, [key]: checked }))
     }
 
     return (
@@ -297,7 +299,7 @@ export default function PlanSelector() {
             options={[
                 { value: 'basic', label: 'Basic' },
                 { value: 'pro', label: 'Pro' },
-                { value: 'enterprise', label: 'Enterprise' }
+                { value: 'enterprise', label: 'Enterprise' },
             ]}
             value={plan}
             onChange={setPlan}
@@ -315,13 +317,13 @@ export default function PlanSelector() {
         {
             value: 'monthly',
             label: 'Monthly',
-            helperText: '$10/month - Cancel anytime'
+            helperText: '$10/month - Cancel anytime',
         },
         {
             value: 'yearly',
             label: 'Yearly',
-            helperText: '$100/year - Save 20%'
-        }
+            helperText: '$100/year - Save 20%',
+        },
     ]}
     value={billingCycle}
     onChange={setBillingCycle}
@@ -336,7 +338,7 @@ export default function PlanSelector() {
     options={[
         { value: 'male', label: 'Male' },
         { value: 'female', label: 'Female' },
-        { value: 'other', label: 'Other' }
+        { value: 'other', label: 'Other' },
     ]}
     value={gender}
     onChange={setGender}
@@ -356,8 +358,8 @@ export default function PlanSelector() {
             value: 'premium',
             label: 'Premium - $50/mo',
             disabled: true,
-            helperText: 'Not available in your region'
-        }
+            helperText: 'Not available in your region',
+        },
     ]}
     value={tier}
     onChange={setTier}
@@ -374,9 +376,11 @@ interface ShippingForm {
 
 export default function CheckoutForm() {
     const [form, setForm] = useState<ShippingForm>({
-        shippingMethod: ''
+        shippingMethod: '',
     })
-    const [errors, setErrors] = useState<Partial<Record<keyof ShippingForm, string>>>({})
+    const [errors, setErrors] = useState<
+        Partial<Record<keyof ShippingForm, string>>
+    >({})
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault()
@@ -397,23 +401,23 @@ export default function CheckoutForm() {
                     {
                         value: 'standard',
                         label: 'Standard Shipping',
-                        helperText: '5-7 business days - Free'
+                        helperText: '5-7 business days - Free',
                     },
                     {
                         value: 'express',
                         label: 'Express Shipping',
-                        helperText: '2-3 business days - $10'
+                        helperText: '2-3 business days - $10',
                     },
                     {
                         value: 'overnight',
                         label: 'Overnight',
-                        helperText: 'Next business day - $25'
-                    }
+                        helperText: 'Next business day - $25',
+                    },
                 ]}
                 value={form.shippingMethod}
                 onChange={(value) => {
-                    setForm(prev => ({ ...prev, shippingMethod: value }))
-                    setErrors(prev => ({ ...prev, shippingMethod: '' }))
+                    setForm((prev) => ({ ...prev, shippingMethod: value }))
+                    setErrors((prev) => ({ ...prev, shippingMethod: '' }))
                 }}
                 error={errors.shippingMethod}
             />
@@ -516,11 +520,11 @@ export default function SettingsPage() {
     const [settings, setSettings] = useState<Settings>({
         notifications: true,
         autoSave: true,
-        analytics: false
+        analytics: false,
     })
 
     const handleToggle = (key: keyof Settings) => (checked: boolean) => {
-        setSettings(prev => ({ ...prev, [key]: checked }))
+        setSettings((prev) => ({ ...prev, [key]: checked }))
     }
 
     return (
@@ -558,22 +562,23 @@ Unlike checkboxes that often require a "Save" button, toggles typically apply ch
 export default function AppSettings() {
     const [settings, setSettings] = useState({
         soundEnabled: true,
-        vibrationEnabled: true
+        vibrationEnabled: true,
     })
 
-    const handleToggle = (key: keyof typeof settings) => async (checked: boolean) => {
-        // Update local state immediately for instant feedback
-        setSettings(prev => ({ ...prev, [key]: checked }))
+    const handleToggle =
+        (key: keyof typeof settings) => async (checked: boolean) => {
+            // Update local state immediately for instant feedback
+            setSettings((prev) => ({ ...prev, [key]: checked }))
 
-        // Persist to backend
-        try {
-            await updateSettings({ [key]: checked })
-        } catch (error) {
-            // Revert on error
-            setSettings(prev => ({ ...prev, [key]: !checked }))
-            alert('Failed to update setting')
+            // Persist to backend
+            try {
+                await updateSettings({ [key]: checked })
+            } catch (error) {
+                // Revert on error
+                setSettings((prev) => ({ ...prev, [key]: !checked }))
+                alert('Failed to update setting')
+            }
         }
-    }
 
     return (
         <div>
@@ -596,16 +601,20 @@ export default function AppSettings() {
 ### Label Placement
 
 ```tsx
-{/* Label on right (default) */}
-<Toggle
+{
+    /* Label on right (default) */
+}
+;<Toggle
     label="Enable feature"
     checked={enabled}
     onChange={setEnabled}
     labelPlacement="right"
 />
 
-{/* Label on left */}
-<Toggle
+{
+    /* Label on left */
+}
+;<Toggle
     label="Enable feature"
     checked={enabled}
     onChange={setEnabled}
@@ -618,18 +627,21 @@ export default function AppSettings() {
 ### Checkbox vs Radio vs Toggle - When to Use
 
 **Use Checkbox when:**
+
 - User can select multiple options (multi-select)
 - Changes require explicit "Save" action
 - Part of a form submission
 - Example: "Select your interests"
 
 **Use Radio when:**
+
 - User must select exactly one option from a list
 - Options are mutually exclusive
 - Part of a form submission
 - Example: "Choose payment method"
 
 **Use Toggle when:**
+
 - Binary on/off setting
 - Change applies immediately (no "Save" button needed)
 - Used in settings or preferences
@@ -675,12 +687,12 @@ export default function SignupForm() {
                 label="Choose your plan"
                 options={[
                     { value: 'basic', label: 'Basic - $10/mo' },
-                    { value: 'pro', label: 'Pro - $20/mo' }
+                    { value: 'pro', label: 'Pro - $20/mo' },
                 ]}
                 value={plan}
                 onChange={(value) => {
                     setPlan(value)
-                    setErrors(prev => ({ ...prev, plan: '' }))
+                    setErrors((prev) => ({ ...prev, plan: '' }))
                 }}
                 error={errors.plan}
             />
@@ -690,7 +702,7 @@ export default function SignupForm() {
                 checked={agreedToTerms}
                 onChange={(checked) => {
                     setAgreedToTerms(checked)
-                    setErrors(prev => ({ ...prev, terms: '' }))
+                    setErrors((prev) => ({ ...prev, terms: '' }))
                 }}
                 error={errors.terms}
             />
@@ -706,8 +718,8 @@ export default function SignupForm() {
 All input components follow WCAG 2.1 Level AA guidelines:
 
 - **Keyboard Navigation**:
-  - Checkbox/Toggle: Space to toggle, Tab to move focus
-  - Radio: Arrow keys to move between options, Space to select, Tab to move to next group
+    - Checkbox/Toggle: Space to toggle, Tab to move focus
+    - Radio: Arrow keys to move between options, Space to select, Tab to move to next group
 - **Screen Reader Support**: Proper labels and state announcements
 - **Focus Indicators**: Clear visual focus for keyboard users
 - **ARIA Attributes**: `role`, `aria-checked`, `aria-disabled`, etc.

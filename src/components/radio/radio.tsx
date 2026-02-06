@@ -1,7 +1,7 @@
 import { useCallback, useRef } from 'react'
 
-import { useId } from '@/hooks/use-id'
 import { useControllable } from '@/hooks/use-controllable'
+import { useId } from '@/hooks/use-id'
 
 export const RADIO_SIZES = ['sm', 'md', 'lg'] as const
 export type RadioSize = (typeof RADIO_SIZES)[number]
@@ -9,43 +9,39 @@ export type RadioSize = (typeof RADIO_SIZES)[number]
 export const RADIO_ORIENTATIONS = ['horizontal', 'vertical'] as const
 export type RadioOrientation = (typeof RADIO_ORIENTATIONS)[number]
 
-
 export interface RadioOption {
-    
     value: string
-    
+
     label: string
-    
+
     description?: string
-    
+
     disabled?: boolean
 }
 
-
 export interface RadioProps {
-    
     options: RadioOption[]
-    
+
     value?: string
-    
+
     defaultValue?: string
-    
+
     onChange?: (value: string) => void
-    
+
     label?: string
-    
+
     name?: string
-    
+
     orientation?: RadioOrientation
-    
+
     size?: RadioSize
-    
+
     error?: string
-    
+
     disabled?: boolean
-    
+
     required?: boolean
-    
+
     className?: string
 }
 
@@ -79,7 +75,6 @@ const groupLabelSizeClasses: Record<RadioSize, string> = {
     lg: 'text-base',
 }
 
-
 export function Radio({
     options,
     value,
@@ -104,7 +99,7 @@ export function Radio({
     const [selectedValue, setSelectedValue] = useControllable(
         value,
         defaultValue ?? '',
-        onChange,
+        onChange
     )
 
     const hasError = Boolean(error)
@@ -113,13 +108,16 @@ export function Radio({
         (optionValue: string) => {
             setSelectedValue(optionValue)
         },
-        [setSelectedValue],
+        [setSelectedValue]
     )
 
     const handleKeyDown = useCallback(
         (e: React.KeyboardEvent<HTMLInputElement>, currentIndex: number) => {
             const enabledIndices = options
-                .map((opt, idx) => ({ idx, disabled: opt.disabled || disabled }))
+                .map((opt, idx) => ({
+                    idx,
+                    disabled: opt.disabled || disabled,
+                }))
                 .filter((item) => !item.disabled)
                 .map((item) => item.idx)
 
@@ -164,7 +162,7 @@ export function Radio({
                 optionRefs.current[nextIndex]?.focus()
             }
         },
-        [options, orientation, disabled, setSelectedValue],
+        [options, orientation, disabled, setSelectedValue]
     )
 
     const wrapperClasses = ['flex flex-col gap-2', className]
@@ -231,7 +229,9 @@ export function Radio({
                         <label
                             key={option.value}
                             className={`inline-flex gap-3 ${
-                                option.description ? 'items-start' : 'items-center'
+                                option.description
+                                    ? 'items-start'
+                                    : 'items-center'
                             } ${isDisabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}
                         >
                             <span className={radioClasses}>
@@ -249,7 +249,9 @@ export function Radio({
                                     onKeyDown={(e) => handleKeyDown(e, index)}
                                     className="sr-only"
                                     aria-describedby={
-                                        option.description ? descriptionId : undefined
+                                        option.description
+                                            ? descriptionId
+                                            : undefined
                                     }
                                 />
                                 <span className={dotClasses} />

@@ -16,11 +16,13 @@ export function useMediaQuery(query: string): boolean {
 
     useEffect(() => {
         const mql = window.matchMedia(query)
-        setMatches(mql.matches)
 
         function handler(event: MediaQueryListEvent) {
             setMatches(event.matches)
         }
+
+        // Sync initial value and subscribe to changes
+        handler({ matches: mql.matches } as MediaQueryListEvent)
 
         mql.addEventListener('change', handler)
         return () => mql.removeEventListener('change', handler)

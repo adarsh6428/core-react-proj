@@ -93,7 +93,7 @@ export default function CountrySelector() {
                 { value: 'us', label: 'United States' },
                 { value: 'uk', label: 'United Kingdom' },
                 { value: 'ca', label: 'Canada' },
-                { value: 'au', label: 'Australia' }
+                { value: 'au', label: 'Australia' },
             ]}
             value={country}
             onChange={setCountry}
@@ -117,7 +117,7 @@ const handleSubmit = () => {
     // Submit
 }
 
-<Dropdown
+;<Dropdown
     label="Country"
     options={countries}
     value={country}
@@ -165,8 +165,8 @@ const US_STATES = [
         {
             value: 'overnight',
             label: 'Overnight (Not available)',
-            disabled: true
-        }
+            disabled: true,
+        },
     ]}
     value={shippingMethod}
     onChange={setShippingMethod}
@@ -186,13 +186,13 @@ export default function AddressForm() {
     const [form, setForm] = useState<AddressForm>({
         country: '',
         state: '',
-        city: ''
+        city: '',
     })
     const [errors, setErrors] = useState<Partial<AddressForm>>({})
 
     const handleChange = (field: keyof AddressForm) => (value: string) => {
-        setForm(prev => ({ ...prev, [field]: value }))
-        setErrors(prev => ({ ...prev, [field]: '' }))
+        setForm((prev) => ({ ...prev, [field]: value }))
+        setErrors((prev) => ({ ...prev, [field]: '' }))
     }
 
     return (
@@ -270,7 +270,10 @@ interface AutocompleteProps {
     /** Allow entering custom values not in options */
     freeSolo?: boolean
     /** Custom filter function */
-    filterOptions?: (options: AutocompleteOption[], inputValue: string) => AutocompleteOption[]
+    filterOptions?: (
+        options: AutocompleteOption[],
+        inputValue: string
+    ) => AutocompleteOption[]
 }
 ```
 
@@ -287,7 +290,7 @@ export default function CitySearch() {
         { value: 'nyc', label: 'New York City' },
         { value: 'la', label: 'Los Angeles' },
         { value: 'chicago', label: 'Chicago' },
-        { value: 'houston', label: 'Houston' }
+        { value: 'houston', label: 'Houston' },
     ]
 
     return (
@@ -328,13 +331,14 @@ const customFilter = (
     inputValue: string
 ): AutocompleteOption[] => {
     const search = inputValue.toLowerCase()
-    return options.filter(opt =>
-        opt.label.toLowerCase().includes(search) ||
-        opt.value.toLowerCase().includes(search)
+    return options.filter(
+        (opt) =>
+            opt.label.toLowerCase().includes(search) ||
+            opt.value.toLowerCase().includes(search)
     )
 }
 
-<Autocomplete
+;<Autocomplete
     label="Product"
     options={products}
     value={selectedProduct}
@@ -538,9 +542,11 @@ interface BookingForm {
 export default function HotelBooking() {
     const [form, setForm] = useState<BookingForm>({
         checkIn: null,
-        checkOut: null
+        checkOut: null,
     })
-    const [errors, setErrors] = useState<Partial<Record<keyof BookingForm, string>>>({})
+    const [errors, setErrors] = useState<
+        Partial<Record<keyof BookingForm, string>>
+    >({})
 
     const validateDates = () => {
         const newErrors: typeof errors = {}
@@ -566,8 +572,8 @@ export default function HotelBooking() {
                 label="Check-in Date"
                 value={form.checkIn}
                 onChange={(date) => {
-                    setForm(prev => ({ ...prev, checkIn: date }))
-                    setErrors(prev => ({ ...prev, checkIn: '' }))
+                    setForm((prev) => ({ ...prev, checkIn: date }))
+                    setErrors((prev) => ({ ...prev, checkIn: '' }))
                 }}
                 minDate={new Date()}
                 error={errors.checkIn}
@@ -579,8 +585,8 @@ export default function HotelBooking() {
                 label="Check-out Date"
                 value={form.checkOut}
                 onChange={(date) => {
-                    setForm(prev => ({ ...prev, checkOut: date }))
-                    setErrors(prev => ({ ...prev, checkOut: '' }))
+                    setForm((prev) => ({ ...prev, checkOut: date }))
+                    setErrors((prev) => ({ ...prev, checkOut: '' }))
                 }}
                 minDate={form.checkIn || new Date()}
                 error={errors.checkOut}
@@ -767,7 +773,7 @@ export default function ProductFilters() {
     const [filters, setFilters] = useState<Filters>({
         price: [0, 1000],
         distance: 50,
-        rating: 3
+        rating: 3,
     })
 
     return (
@@ -775,10 +781,12 @@ export default function ProductFilters() {
             <Slider
                 label="Price Range"
                 value={filters.price}
-                onChange={(value) => setFilters(prev => ({
-                    ...prev,
-                    price: value as [number, number]
-                }))}
+                onChange={(value) =>
+                    setFilters((prev) => ({
+                        ...prev,
+                        price: value as [number, number],
+                    }))
+                }
                 min={0}
                 max={1000}
                 step={10}
@@ -789,10 +797,12 @@ export default function ProductFilters() {
             <Slider
                 label="Max Distance"
                 value={filters.distance}
-                onChange={(value) => setFilters(prev => ({
-                    ...prev,
-                    distance: value as number
-                }))}
+                onChange={(value) =>
+                    setFilters((prev) => ({
+                        ...prev,
+                        distance: value as number,
+                    }))
+                }
                 min={0}
                 max={100}
                 step={5}
@@ -803,10 +813,12 @@ export default function ProductFilters() {
             <Slider
                 label="Minimum Rating"
                 value={filters.rating}
-                onChange={(value) => setFilters(prev => ({
-                    ...prev,
-                    rating: value as number
-                }))}
+                onChange={(value) =>
+                    setFilters((prev) => ({
+                        ...prev,
+                        rating: value as number,
+                    }))
+                }
                 min={1}
                 max={5}
                 step={0.5}
@@ -814,9 +826,7 @@ export default function ProductFilters() {
                 formatValue={(v) => `${v} ⭐`}
             />
 
-            <Button onClick={() => applyFilters(filters)}>
-                Apply Filters
-            </Button>
+            <Button onClick={() => applyFilters(filters)}>Apply Filters</Button>
         </div>
     )
 }
@@ -836,7 +846,7 @@ const handleCountryChange = (value: string) => {
     setState('') // Clear state selection
 }
 
-<>
+;<>
     <Dropdown
         label="Country"
         options={countries}
@@ -883,10 +893,10 @@ All selection components follow WCAG 2.1 Level AA guidelines:
 ## Best Practices
 
 1. **Appropriate Component Selection**:
-   - Dropdown: 5-15 options
-   - Autocomplete: 15+ options or dynamic data
-   - DatePicker: Date/time selection
-   - Slider: Numeric ranges, not precise values
+    - Dropdown: 5-15 options
+    - Autocomplete: 15+ options or dynamic data
+    - DatePicker: Date/time selection
+    - Slider: Numeric ranges, not precise values
 
 2. **Provide Clear Labels**: Always label your inputs
 

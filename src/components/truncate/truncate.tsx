@@ -3,7 +3,10 @@ import { useState, useRef, useEffect, type HTMLAttributes } from 'react'
 export const TRUNCATE_POSITIONS = ['start', 'middle', 'end'] as const
 export type TruncatePosition = (typeof TRUNCATE_POSITIONS)[number]
 
-export interface TruncateProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
+export interface TruncateProps extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    'children'
+> {
     /** The content to truncate */
     children: string
     /** Number of lines to show before truncating (uses CSS line-clamp) */
@@ -43,7 +46,8 @@ export function Truncate({
         let truncatedText: string
 
         if (position === 'start') {
-            truncatedText = ellipsis + children.slice(children.length - maxChars)
+            truncatedText =
+                ellipsis + children.slice(children.length - maxChars)
         } else if (position === 'middle') {
             const halfLength = Math.floor(maxChars / 2)
             truncatedText =
@@ -67,10 +71,7 @@ export function Truncate({
 
     // Line-based truncation using CSS
     if (lines) {
-        const lineClampClasses = [
-            'overflow-hidden',
-            className,
-        ]
+        const lineClampClasses = ['overflow-hidden', className]
             .filter(Boolean)
             .join(' ')
 

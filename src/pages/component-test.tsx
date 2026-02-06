@@ -1,11 +1,12 @@
 import { useState } from 'react'
+
 import { Button } from '@/components/button/button'
-import { TextField } from '@/components/text-field/text-field'
-import { Dropdown } from '@/components/dropdown/dropdown'
 import { DatePicker } from '@/components/date-picker/date-picker'
+import { Dropdown } from '@/components/dropdown/dropdown'
+import { Modal } from '@/components/modal/modal'
 import { Slider } from '@/components/slider/slider'
 import { Tabs } from '@/components/tabs/tabs'
-import { Modal } from '@/components/modal/modal'
+import { TextField } from '@/components/text-field/text-field'
 
 /**
  * Component Documentation Test Page
@@ -80,13 +81,9 @@ export default function ComponentTest() {
                         Open Modal
                     </Button>
 
-                    <Button variant="outlined">
-                        Outlined Button
-                    </Button>
+                    <Button variant="outlined">Outlined Button</Button>
 
-                    <Button variant="ghost">
-                        Ghost Button
-                    </Button>
+                    <Button variant="ghost">Ghost Button</Button>
                 </div>
             </section>
 
@@ -123,12 +120,21 @@ export default function ComponentTest() {
                 title="Test Modal"
                 size="md"
             >
-                <p>This is a test modal to verify the Modal component documentation.</p>
+                <p>
+                    This is a test modal to verify the Modal component
+                    documentation.
+                </p>
                 <div className="mt-4 flex gap-2 justify-end">
-                    <Button variant="outlined" onClick={() => setIsModalOpen(false)}>
+                    <Button
+                        variant="outlined"
+                        onClick={() => setIsModalOpen(false)}
+                    >
                         Cancel
                     </Button>
-                    <Button variant="contained" onClick={() => setIsModalOpen(false)}>
+                    <Button
+                        variant="contained"
+                        onClick={() => setIsModalOpen(false)}
+                    >
                         Confirm
                     </Button>
                 </div>

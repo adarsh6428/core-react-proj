@@ -9,6 +9,7 @@ The Button component is a versatile, accessible button with multiple variants, s
 ## Overview
 
 The Button component provides a consistent, accessible button implementation with support for:
+
 - Multiple visual variants (contained, outlined, text, ghost)
 - Different sizes (sm, md, lg)
 - Loading states with spinner
@@ -57,16 +58,16 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 ### Prop Details
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `variant` | `'contained' \| 'outlined' \| 'text' \| 'ghost'` | `'contained'` | Visual style of the button |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Button size affecting padding and font |
-| `loading` | `boolean` | `false` | Shows spinner and disables button |
-| `disabled` | `boolean` | `false` | Disables button interaction |
-| `fullWidth` | `boolean` | `false` | Button takes full width of container |
-| `startIcon` | `ReactNode` | - | Icon shown before text |
-| `endIcon` | `ReactNode` | - | Icon shown after text |
-| `children` | `ReactNode` | - | Button label/content (required) |
+| Prop        | Type                                             | Default       | Description                            |
+| ----------- | ------------------------------------------------ | ------------- | -------------------------------------- |
+| `variant`   | `'contained' \| 'outlined' \| 'text' \| 'ghost'` | `'contained'` | Visual style of the button             |
+| `size`      | `'sm' \| 'md' \| 'lg'`                           | `'md'`        | Button size affecting padding and font |
+| `loading`   | `boolean`                                        | `false`       | Shows spinner and disables button      |
+| `disabled`  | `boolean`                                        | `false`       | Disables button interaction            |
+| `fullWidth` | `boolean`                                        | `false`       | Button takes full width of container   |
+| `startIcon` | `ReactNode`                                      | -             | Icon shown before text                 |
+| `endIcon`   | `ReactNode`                                      | -             | Icon shown after text                  |
+| `children`  | `ReactNode`                                      | -             | Button label/content (required)        |
 
 All standard HTML button attributes are also supported (onClick, type, form, etc.)
 
@@ -78,11 +79,7 @@ All standard HTML button attributes are also supported (onClick, type, form, etc
 import { Button } from '@/components/button/button'
 
 export default function MyComponent() {
-    return (
-        <Button onClick={() => alert('Clicked!')}>
-            Click Me
-        </Button>
-    )
+    return <Button onClick={() => alert('Clicked!')}>Click Me</Button>
 }
 ```
 
@@ -166,8 +163,10 @@ function SaveButton() {
 ### Full Width
 
 ```tsx
-{/* Useful for mobile layouts or modal actions */}
-<Button fullWidth variant="contained">
+{
+    /* Useful for mobile layouts or modal actions */
+}
+;<Button fullWidth variant="contained">
     Continue to Payment
 </Button>
 ```
@@ -190,8 +189,10 @@ function SaveButton() {
 ### Destructive Actions
 
 ```tsx
-{/* Use outlined variant with red text for destructive actions */}
-<Button
+{
+    /* Use outlined variant with red text for destructive actions */
+}
+;<Button
     variant="outlined"
     className="text-red-600 border-red-600 hover:bg-red-50"
     onClick={handleDelete}
@@ -203,7 +204,9 @@ function SaveButton() {
 ### Async Operations with Feedback
 
 ```tsx
-const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
+const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>(
+    'idle'
+)
 
 const handleAction = async () => {
     setStatus('loading')
@@ -216,7 +219,7 @@ const handleAction = async () => {
     }
 }
 
-<Button
+;<Button
     loading={status === 'loading'}
     disabled={status === 'success'}
     onClick={handleAction}
@@ -255,14 +258,20 @@ The Button component follows WCAG 2.1 Level AA guidelines:
 ### Screen Reader Announcements
 
 ```tsx
-{/* Provide context for icon-only buttons */}
-<Button aria-label="Delete item" variant="ghost">
+{
+    /* Provide context for icon-only buttons */
+}
+;<Button aria-label="Delete item" variant="ghost">
     <DeleteIcon />
 </Button>
 
-{/* Loading state is automatically announced */}
-<Button loading={true}>Save</Button>
-{/* Screen reader hears: "Save, button, busy" */}
+{
+    /* Loading state is automatically announced */
+}
+;<Button loading={true}>Save</Button>
+{
+    /* Screen reader hears: "Save, button, busy" */
+}
 ```
 
 ## Styling and Theming
@@ -270,49 +279,47 @@ The Button component follows WCAG 2.1 Level AA guidelines:
 The Button uses CSS custom properties for theming:
 
 ```css
---foreground: Text color
---background: Background color
---primary: Primary brand color for contained variant
---border: Border color for outlined variant
---muted-foreground: Text color for text/ghost variants
+--foreground: Text color --background: Background color --primary: Primary brand
+    color for contained variant --border: Border color for outlined variant
+    --muted-foreground: Text color for text/ghost variants;
 ```
 
 ### Custom Colors
 
 ```tsx
-{/* Override with Tailwind classes */}
-<Button className="bg-green-600 hover:bg-green-700">
-    Custom Color
-</Button>
+{
+    /* Override with Tailwind classes */
+}
+;<Button className="bg-green-600 hover:bg-green-700">Custom Color</Button>
 ```
 
 ## Best Practices
 
 1. **Use Appropriate Variants**
-   - Contained for primary actions
-   - Outlined for secondary actions
-   - Text/Ghost for tertiary actions
+    - Contained for primary actions
+    - Outlined for secondary actions
+    - Text/Ghost for tertiary actions
 
 2. **Limit Primary Buttons**
-   - Only one contained button per section
-   - Multiple primary buttons confuse users
+    - Only one contained button per section
+    - Multiple primary buttons confuse users
 
 3. **Provide Loading Feedback**
-   - Always show loading state for async operations
-   - Disable button during loading
+    - Always show loading state for async operations
+    - Disable button during loading
 
 4. **Use Descriptive Labels**
-   - Avoid generic labels like "Submit" or "Click Here"
-   - Use action-oriented labels: "Create Account", "Save Changes"
+    - Avoid generic labels like "Submit" or "Click Here"
+    - Use action-oriented labels: "Create Account", "Save Changes"
 
 5. **Icon Usage**
-   - Icons should clarify, not clutter
-   - Use familiar, recognizable icons
-   - Provide aria-label for icon-only buttons
+    - Icons should clarify, not clutter
+    - Use familiar, recognizable icons
+    - Provide aria-label for icon-only buttons
 
 6. **Responsive Design**
-   - Consider fullWidth for mobile layouts
-   - Ensure buttons are not too wide on desktop
+    - Consider fullWidth for mobile layouts
+    - Ensure buttons are not too wide on desktop
 
 ## Related Components
 
@@ -323,5 +330,6 @@ The Button uses CSS custom properties for theming:
 ## Examples in Codebase
 
 See button usage in:
+
 - [src/pages/component-test.tsx](../src/pages/component-test.tsx) - Interactive examples
 - [src/components/modal/modal.tsx](../src/components/modal/modal.tsx) - Close button implementation

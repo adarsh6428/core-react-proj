@@ -44,7 +44,7 @@ export function Tabs({
     const [activeTab, setActiveTab] = useControllable(
         value,
         resolvedDefault,
-        onChange,
+        onChange
     )
 
     const getTabId = (itemValue: string) => `${baseId}-tab-${itemValue}`
@@ -64,13 +64,13 @@ export function Tabs({
                 }
             }
         },
-        [activationMode, items, setActiveTab],
+        [activationMode, items, setActiveTab]
     )
 
     const handleKeyDown = useCallback(
         (event: React.KeyboardEvent, currentIndex: number) => {
             const currentEnabledIndex = enabledItems.findIndex(
-                (item) => item.index === currentIndex,
+                (item) => item.index === currentIndex
             )
 
             let targetIndex: number | null = null
@@ -112,14 +112,14 @@ export function Tabs({
                 focusTab(targetIndex)
             }
         },
-        [enabledItems, focusTab, orientation],
+        [enabledItems, focusTab, orientation]
     )
 
     const handleTabClick = useCallback(
         (itemValue: string) => {
             setActiveTab(itemValue)
         },
-        [setActiveTab],
+        [setActiveTab]
     )
 
     const isHorizontal = orientation === 'horizontal'

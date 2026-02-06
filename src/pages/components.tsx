@@ -74,8 +74,10 @@ const variantTitles: Record<string, string> = {
 
 const variantMessages: Record<string, string> = {
     info: 'This is a info message variant demonstrating the InfoBox component.',
-    success: 'This is a success message variant demonstrating the InfoBox component.',
-    warning: 'This is a warning message variant demonstrating the InfoBox component.',
+    success:
+        'This is a success message variant demonstrating the InfoBox component.',
+    warning:
+        'This is a warning message variant demonstrating the InfoBox component.',
     error: 'This is a error message variant demonstrating the InfoBox component.',
 }
 
@@ -89,7 +91,9 @@ export default function ComponentsPage() {
                     {t('Phase 6: Content Components')}
                 </h2>
                 <p className="text-muted-foreground mb-8">
-                    {t('Showcase of InfoBox, ReadMore, and Truncate components')}
+                    {t(
+                        'Showcase of InfoBox, ReadMore, and Truncate components'
+                    )}
                 </p>
             </div>
 
@@ -98,7 +102,9 @@ export default function ComponentsPage() {
                 <div className="border-b pb-2">
                     <h3 className="text-2xl font-semibold">{t('InfoBox')}</h3>
                     <p className="text-sm text-muted-foreground">
-                        {t('Display contextual information with different variants')}
+                        {t(
+                            'Display contextual information with different variants'
+                        )}
                     </p>
                 </div>
 
@@ -134,7 +140,9 @@ export default function ComponentsPage() {
                             </Button>
                         }
                     >
-                        {t('InfoBox can include action buttons for user interactions.')}
+                        {t(
+                            'InfoBox can include action buttons for user interactions.'
+                        )}
                     </InfoBox>
                 </div>
             </section>
@@ -144,13 +152,17 @@ export default function ComponentsPage() {
                 <div className="border-b pb-2">
                     <h3 className="text-2xl font-semibold">{t('ReadMore')}</h3>
                     <p className="text-sm text-muted-foreground">
-                        {t('Expandable text content with "Read more" functionality')}
+                        {t(
+                            'Expandable text content with "Read more" functionality'
+                        )}
                     </p>
                 </div>
 
                 <div className="space-y-6">
                     <div className="p-4 border rounded-lg">
-                        <h4 className="font-semibold mb-2">{t('Default (150 chars)')}</h4>
+                        <h4 className="font-semibold mb-2">
+                            {t('Default (150 chars)')}
+                        </h4>
                         <ReadMore>{longText}</ReadMore>
                     </div>
 
@@ -191,7 +203,9 @@ export default function ComponentsPage() {
                 <div className="border-b pb-2">
                     <h3 className="text-2xl font-semibold">{t('Truncate')}</h3>
                     <p className="text-sm text-muted-foreground">
-                        {t('Truncate text by lines or characters with ellipsis')}
+                        {t(
+                            'Truncate text by lines or characters with ellipsis'
+                        )}
                     </p>
                 </div>
 
@@ -249,7 +263,9 @@ export default function ComponentsPage() {
                     </div>
 
                     <div className="p-4 border rounded-lg">
-                        <h4 className="font-semibold mb-2">{t('In a table')}</h4>
+                        <h4 className="font-semibold mb-2">
+                            {t('In a table')}
+                        </h4>
                         <div className="overflow-x-auto">
                             <table className="min-w-full border">
                                 <thead>

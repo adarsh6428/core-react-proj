@@ -1,8 +1,9 @@
-import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { useState } from 'react'
+
+import { Button } from '../button'
 
 import { Stepper } from './stepper'
-import { Button } from '../button'
 
 const sampleSteps = [
     { label: 'Account', description: 'Create your account' },
@@ -84,7 +85,11 @@ export const WithOptionalStep: Story = {
     args: {
         steps: [
             { label: 'Account', description: 'Create your account' },
-            { label: 'Profile Picture', description: 'Upload a photo', optional: true },
+            {
+                label: 'Profile Picture',
+                description: 'Upload a photo',
+                optional: true,
+            },
             { label: 'Preferences', description: 'Set your preferences' },
             { label: 'Done', description: 'Complete setup' },
         ],
@@ -169,9 +174,18 @@ export const VerticalInteractive: Story = {
     render: () => {
         const [activeStep, setActiveStep] = useState(0)
         const steps = [
-            { label: 'Select campaign settings', description: 'Choose your campaign type and objective' },
-            { label: 'Create an ad group', description: 'Define your target audience and budget' },
-            { label: 'Create an ad', description: 'Upload your creative and write copy' },
+            {
+                label: 'Select campaign settings',
+                description: 'Choose your campaign type and objective',
+            },
+            {
+                label: 'Create an ad group',
+                description: 'Define your target audience and budget',
+            },
+            {
+                label: 'Create an ad',
+                description: 'Upload your creative and write copy',
+            },
             { label: 'Review', description: 'Review and launch your campaign' },
         ]
 
@@ -201,7 +215,9 @@ export const VerticalInteractive: Story = {
                         <Button
                             variant="outlined"
                             size="sm"
-                            onClick={() => setActiveStep((s) => Math.max(0, s - 1))}
+                            onClick={() =>
+                                setActiveStep((s) => Math.max(0, s - 1))
+                            }
                             disabled={activeStep === 0}
                         >
                             Back
@@ -209,11 +225,15 @@ export const VerticalInteractive: Story = {
                         <Button
                             size="sm"
                             onClick={() =>
-                                setActiveStep((s) => Math.min(steps.length, s + 1))
+                                setActiveStep((s) =>
+                                    Math.min(steps.length, s + 1)
+                                )
                             }
                             disabled={activeStep > steps.length - 1}
                         >
-                            {activeStep === steps.length - 1 ? 'Launch' : 'Continue'}
+                            {activeStep === steps.length - 1
+                                ? 'Launch'
+                                : 'Continue'}
                         </Button>
                     </div>
                 </div>
