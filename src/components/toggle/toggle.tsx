@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react'
+import { useCallback } from 'react'
 import type { InputHTMLAttributes } from 'react'
 
 import { useControllable } from '@/hooks/use-controllable'
@@ -61,7 +61,6 @@ export function Toggle({
     className = '',
     ...rest
 }: ToggleProps) {
-    const inputRef = useRef<HTMLInputElement>(null)
     const toggleId = useId(id, 'toggle')
     const descriptionId = useId(undefined, 'toggle-desc')
 
@@ -111,7 +110,6 @@ export function Toggle({
         <div className={containerClasses}>
             {/* Hidden input for form compatibility */}
             <input
-                ref={inputRef}
                 type="checkbox"
                 id={toggleId}
                 checked={isChecked}

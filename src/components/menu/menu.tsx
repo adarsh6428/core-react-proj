@@ -3,6 +3,7 @@ import {
     isValidElement,
     useCallback,
     useEffect,
+    useMemo,
     useRef,
     useState,
 } from 'react'
@@ -60,10 +61,14 @@ export function Menu({
     })
 
     // Get actionable (non-separator, non-disabled) item indices
-    const actionableIndices = items.reduce<number[]>((acc, item, i) => {
-        if (item.type !== 'separator' && !item.disabled) acc.push(i)
-        return acc
-    }, [])
+    const actionableIndices = useMemo(
+        () =>
+            items.reduce<number[]>((acc, item, i) => {
+                if (item.type !== 'separator' && !item.disabled) acc.push(i)
+                return acc
+            }, []),
+        [items]
+    )
 
     const close = useCallback(() => {
         setOpen(false)
@@ -88,7 +93,7 @@ export function Menu({
                 setActiveIndex(actionableIndices[0])
             }
         }
-    }, [open, actionableIndices.length]) // eslint-disable-line react-hooks/exhaustive-deps
+    }, [open, actionableIndices])
 
     // Restore focus to trigger on close
     useEffect(() => {

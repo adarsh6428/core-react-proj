@@ -87,9 +87,14 @@ export function Autocomplete({
     const [highlightedIndex, setHighlightedIndex] = useState(-1)
     const [inputWidth, setInputWidth] = useState(0)
 
-    // Flag: skip the next sync-from-current effect when the change originated
-    // from user typing (otherwise clearing `current` would overwrite inputValue)
-    const skipSyncRef = useRef(false)
+    // Sync inputValue when the controlled `value` prop changes externally.
+    // Uses React's "adjusting state during render" pattern — no effect needed.
+    const [prevValue, setPrevValue] = useState(value)
+    if (value !== prevValue) {
+        setPrevValue(value)
+        const opt = options.find((o) => o.value === value)
+        setInputValue(opt?.label ?? '')
+    }
 
     const inputRef = useRef<HTMLInputElement | null>(null)
     const listboxRef = useRef<HTMLDivElement | null>(null)
@@ -120,24 +125,6 @@ export function Autocomplete({
         [filteredOptions]
     )
 
-    // Sync inputValue when `current` changes from an external source
-    // (e.g. consumer updating the controlled value prop)
-    useEffect(() => {
-        if (skipSyncRef.current) {
-            skipSyncRef.current = false
-            return
-        }
-        const opt = options.find((o) => o.value === current)
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- legitimate sync of controlled value to display text
-        setInputValue(opt?.label ?? '')
-    }, [current, options])
-
-    // Reset highlight when filtered list changes
-    useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- resetting derived state on input change
-        setHighlightedIndex(-1)
-    }, [inputValue])
-
     // Capture input width & update floating position when opening
     useEffect(() => {
         if (!open) return
@@ -160,12 +147,12 @@ export function Autocomplete({
     function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
         const val = e.target.value
         setInputValue(val)
+        setHighlightedIndex(-1)
         setOpen(true)
 
         // Clear selection when input diverges from selected label
         const selectedOpt = options.find((o) => o.value === current)
         if (selectedOpt?.label !== val) {
-            skipSyncRef.current = true
             setCurrent('')
         }
     }
@@ -179,7 +166,6 @@ export function Autocomplete({
 
     function clearValue() {
         setInputValue('')
-        skipSyncRef.current = true
         setCurrent('')
         inputRef.current?.focus()
     }
