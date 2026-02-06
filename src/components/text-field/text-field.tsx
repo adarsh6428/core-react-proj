@@ -7,6 +7,7 @@ import {
 
 import { useId } from '@/hooks/use-id'
 
+
 export const TEXT_FIELD_TYPES = [
     'text',
     'number',
@@ -17,26 +18,28 @@ export const TEXT_FIELD_TYPES = [
 ] as const
 export type TextFieldType = (typeof TEXT_FIELD_TYPES)[number]
 
+
 export const TEXT_FIELD_SIZES = ['sm', 'md', 'lg'] as const
 export type TextFieldSize = (typeof TEXT_FIELD_SIZES)[number]
 
+
 export interface TextFieldProps
     extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> {
-    /** Visual and behavioral variant */
+    
     fieldType?: TextFieldType
-    /** Size of the input */
+    
     size?: TextFieldSize
-    /** Label text (rendered as <label>) */
+    
     label?: string
-    /** Helper text below the input */
+    
     helperText?: string
-    /** Error message — when present, input enters error state */
+    
     error?: string
-    /** Left icon/element */
+    
     startAdornment?: ReactNode
-    /** Right icon/element */
+    
     endAdornment?: ReactNode
-    /** Full width of parent */
+    
     fullWidth?: boolean
 }
 
@@ -90,9 +93,7 @@ function EyeOffIcon() {
     )
 }
 
-/**
- * Get the native input type and inputMode based on fieldType
- */
+
 function getInputTypeAndMode(fieldType: TextFieldType, showPassword: boolean) {
     switch (fieldType) {
         case 'number':
@@ -113,16 +114,12 @@ function getInputTypeAndMode(fieldType: TextFieldType, showPassword: boolean) {
     }
 }
 
-/**
- * Filter input for number field type
- */
+
 function filterNumericInput(value: string): string {
     return value.replace(/[^0-9.\-]/g, '')
 }
 
-/**
- * Format amount with locale-aware thousand separators
- */
+
 function formatAmount(value: string, locale = 'en-US'): string {
     const numericValue = value.replace(/[^0-9.\-]/g, '')
     if (!numericValue || numericValue === '-') return numericValue
@@ -136,12 +133,11 @@ function formatAmount(value: string, locale = 'en-US'): string {
     }).format(num)
 }
 
-/**
- * Parse formatted amount back to numeric string
- */
+
 function parseAmount(value: string): string {
     return value.replace(/[^0-9.\-]/g, '')
 }
+
 
 export function TextField({
     fieldType = 'text',

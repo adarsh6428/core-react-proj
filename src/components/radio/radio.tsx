@@ -9,37 +9,43 @@ export type RadioSize = (typeof RADIO_SIZES)[number]
 export const RADIO_ORIENTATIONS = ['horizontal', 'vertical'] as const
 export type RadioOrientation = (typeof RADIO_ORIENTATIONS)[number]
 
+
 export interface RadioOption {
+    
     value: string
+    
     label: string
+    
     description?: string
+    
     disabled?: boolean
 }
 
+
 export interface RadioProps {
-    /** Array of radio options */
+    
     options: RadioOption[]
-    /** Controlled value */
+    
     value?: string
-    /** Default value for uncontrolled mode */
+    
     defaultValue?: string
-    /** Change handler */
+    
     onChange?: (value: string) => void
-    /** Group label */
+    
     label?: string
-    /** Name attribute for the radio group */
+    
     name?: string
-    /** Layout orientation */
+    
     orientation?: RadioOrientation
-    /** Size of the radio buttons */
+    
     size?: RadioSize
-    /** Error message */
+    
     error?: string
-    /** Disable all options */
+    
     disabled?: boolean
-    /** Required field */
+    
     required?: boolean
-    /** Class name for the wrapper */
+    
     className?: string
 }
 
@@ -72,6 +78,7 @@ const groupLabelSizeClasses: Record<RadioSize, string> = {
     md: 'text-sm',
     lg: 'text-base',
 }
+
 
 export function Radio({
     options,

@@ -11,23 +11,24 @@ import { useControllable } from '@/hooks/use-controllable'
 export const TEXTAREA_SIZES = ['sm', 'md', 'lg'] as const
 export type TextareaSize = (typeof TEXTAREA_SIZES)[number]
 
+
 export interface TextareaProps
     extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'size'> {
-    /** Size of the textarea */
+    
     size?: TextareaSize
-    /** Label text (rendered as <label>) */
+    
     label?: string
-    /** Helper text below the textarea */
+    
     helperText?: string
-    /** Error message — when present, textarea enters error state */
+    
     error?: string
-    /** Enable auto-resize based on content */
+    
     autoResize?: boolean
-    /** Max rows before scrolling (only with autoResize) */
+    
     maxRows?: number
-    /** Show character count */
+    
     showCount?: boolean
-    /** Full width of parent */
+    
     fullWidth?: boolean
 }
 
@@ -55,6 +56,7 @@ const paddingYMap: Record<TextareaSize, number> = {
     md: 16, // py-2 = 8px * 2
     lg: 24, // py-3 = 12px * 2
 }
+
 
 export function Textarea({
     size = 'md',

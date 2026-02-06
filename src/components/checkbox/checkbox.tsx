@@ -11,17 +11,18 @@ import { useId } from '@/hooks/use-id'
 export const CHECKBOX_SIZES = ['sm', 'md', 'lg'] as const
 export type CheckboxSize = (typeof CHECKBOX_SIZES)[number]
 
+
 export interface CheckboxProps
     extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> {
-    /** Size of the checkbox */
+    
     size?: CheckboxSize
-    /** Label text */
+    
     label?: string
-    /** Description text below the label */
+    
     description?: string
-    /** Visual indeterminate state */
+    
     indeterminate?: boolean
-    /** Error message */
+    
     error?: string
 }
 
@@ -80,6 +81,7 @@ function MinusIcon({ className }: { className?: string }) {
         </svg>
     )
 }
+
 
 export function Checkbox({
     size = 'md',

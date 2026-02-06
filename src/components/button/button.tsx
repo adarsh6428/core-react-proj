@@ -15,11 +15,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     variant?: ButtonVariant
     size?: ButtonSize
     fullWidth?: boolean
-    /** Show loading spinner and disable interaction */
     loading?: boolean
-    /** Icon element placed before children */
     startIcon?: ReactNode
-    /** Icon element placed after children */
     endIcon?: ReactNode
 }
 

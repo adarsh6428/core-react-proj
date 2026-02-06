@@ -4,21 +4,22 @@ import type { InputHTMLAttributes } from 'react'
 import { useControllable } from '@/hooks/use-controllable'
 import { useId } from '@/hooks/use-id'
 
+
 export interface ToggleProps
     extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size' | 'onChange'> {
-    /** Controlled checked state */
+    
     checked?: boolean
-    /** Default checked state for uncontrolled usage */
+    
     defaultChecked?: boolean
-    /** Callback when checked state changes */
+    
     onChange?: (checked: boolean) => void
-    /** Label text */
+    
     label?: string
-    /** Description text below the label */
+    
     description?: string
-    /** Size of the toggle */
+    
     size?: 'sm' | 'md' | 'lg'
-    /** Error message */
+    
     error?: string
 }
 
@@ -45,6 +46,7 @@ const sizeClasses = {
         description: 'text-sm',
     },
 } as const
+
 
 export function Toggle({
     checked,
