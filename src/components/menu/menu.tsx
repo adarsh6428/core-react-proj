@@ -3,6 +3,7 @@ import {
     isValidElement,
     useCallback,
     useEffect,
+    useLayoutEffect,
     useMemo,
     useRef,
     useState,
@@ -54,7 +55,7 @@ export function Menu({
     const menuId = useId(undefined, 'menu')
     const [activeIndex, setActiveIndex] = useState(-1)
 
-    const { x, y } = useFloating(triggerRef, contentRef, {
+    const { x, y, update } = useFloating(triggerRef, contentRef, {
         placement: placement as Placement,
         offset: 4,
         flip: true,
@@ -76,6 +77,23 @@ export function Menu({
     }, [])
 
     useClickOutside(contentRef, close, open)
+
+    // Position the menu before paint to prevent flash at (0,0)
+    useLayoutEffect(() => {
+        if (!open) return
+        update()
+    }, [open, update])
+
+    // Close menu when the page scrolls (but not when scrolling within the menu)
+    useEffect(() => {
+        if (!open) return
+        function handleScroll(e: Event) {
+            if (contentRef.current?.contains(e.target as Node)) return
+            close()
+        }
+        window.addEventListener('scroll', handleScroll, true)
+        return () => window.removeEventListener('scroll', handleScroll, true)
+    }, [open, close])
 
     const toggle = useCallback(() => {
         setOpen((prev) => {
@@ -198,7 +216,7 @@ export function Menu({
                         role="menu"
                         tabIndex={-1}
                         className={[
-                            'fixed z-50 min-w-[8rem] rounded-md border border-border bg-surface-elevated shadow-lg outline-none',
+                            'fixed z-50 min-w-[8rem] rounded-md border border-border bg-background shadow-lg outline-none',
                             sizeClasses[size],
                         ].join(' ')}
                         style={{ left: x, top: y }}

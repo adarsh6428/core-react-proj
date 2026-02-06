@@ -104,8 +104,9 @@ export function Modal({
                 aria-labelledby={title ? titleId : undefined}
                 aria-describedby={description ? descId : undefined}
                 className={[
-                    'relative mx-4 w-full rounded-lg bg-surface-elevated shadow-xl',
+                    'relative w-full bg-surface shadow-xl',
                     'flex flex-col',
+                    size !== 'fullscreen' && 'mx-4 max-h-[85vh] rounded-lg',
                     sizeClasses[size],
                 ]
                     .filter(Boolean)

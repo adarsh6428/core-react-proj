@@ -1,5 +1,5 @@
-import { useCallback } from 'react'
 import type { ReactNode } from 'react'
+import { useCallback } from 'react'
 
 import { useControllable } from '@/hooks/use-controllable'
 import { useId } from '@/hooks/use-id'
@@ -150,7 +150,7 @@ function AccordionPanel({
                     disabled={item.disabled}
                     className={[
                         'flex w-full items-center justify-between px-4 py-3 text-left text-sm font-medium text-foreground transition-colors',
-                        'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring',
+                        'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
                         item.disabled
                             ? 'cursor-not-allowed text-disabled'
                             : 'hover:bg-foreground/5',

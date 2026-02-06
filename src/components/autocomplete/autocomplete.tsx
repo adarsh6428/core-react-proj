@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { useControllable } from '@/hooks/use-controllable'
@@ -115,7 +115,7 @@ export function Autocomplete({
     const liveRegionId = useId(undefined, 'autocomplete-live')
 
     const { x, y, update } = useFloating(inputRef, listboxRef, {
-        placement: 'bottom',
+        placement: 'bottom-start',
         offset: 4,
         flip: true,
     })
@@ -137,14 +137,25 @@ export function Autocomplete({
     )
 
     // Capture input width & update floating position when opening
-    useEffect(() => {
+    // useLayoutEffect runs before paint, preventing a visible flash at (0,0)
+    useLayoutEffect(() => {
         if (!open) return
         if (inputRef.current) {
             setInputWidth(inputRef.current.getBoundingClientRect().width)
         }
-        const id = requestAnimationFrame(() => update())
-        return () => cancelAnimationFrame(id)
+        update()
     }, [open, update])
+
+    // Close dropdown when the page scrolls (but not when scrolling within the dropdown)
+    useEffect(() => {
+        if (!open) return
+        function handleScroll(e: Event) {
+            if (listboxRef.current?.contains(e.target as Node)) return
+            setOpen(false)
+        }
+        window.addEventListener('scroll', handleScroll, true)
+        return () => window.removeEventListener('scroll', handleScroll, true)
+    }, [open])
 
     // Scroll highlighted option into view
     useEffect(() => {
@@ -352,83 +363,88 @@ export function Autocomplete({
                         id={listboxId}
                         role="listbox"
                         aria-labelledby={label ? labelId : undefined}
-                        className="fixed z-50 max-h-60 overflow-y-auto rounded-md border border-border bg-surface-elevated py-1 shadow-lg"
+                        className="fixed z-50 overflow-hidden rounded-md border border-border bg-background shadow-lg"
                         style={{ left: x, top: y, width: inputWidth }}
                     >
-                        {filteredOptions.length > 0 ? (
-                            filteredOptions.map((option, index) => {
-                                const isHighlighted = index === highlightedIndex
-                                const isSelected = option.value === current
+                        <div className="max-h-60 overflow-y-auto py-1">
+                            {filteredOptions.length > 0 ? (
+                                filteredOptions.map((option, index) => {
+                                    const isHighlighted =
+                                        index === highlightedIndex
+                                    const isSelected = option.value === current
 
-                                return (
-                                    <div
-                                        key={option.value}
-                                        id={`${listboxId}-option-${index}`}
-                                        role="option"
-                                        tabIndex={-1}
-                                        aria-selected={isSelected}
-                                        aria-disabled={
-                                            option.disabled || undefined
-                                        }
-                                        className={[
-                                            'flex cursor-default select-none items-center justify-between',
-                                            optionSizeClasses[size],
-                                            option.disabled
-                                                ? 'text-disabled pointer-events-none'
-                                                : isHighlighted
-                                                  ? 'bg-foreground/5 text-foreground'
-                                                  : 'text-foreground hover:bg-foreground/5',
-                                        ]
-                                            .filter(Boolean)
-                                            .join(' ')}
-                                        onMouseDown={(e) => e.preventDefault()}
-                                        onClick={() => {
-                                            if (!option.disabled)
-                                                selectOption(option)
-                                        }}
-                                        onKeyDown={(e) => {
-                                            if (
-                                                e.key === 'Enter' &&
-                                                !option.disabled
-                                            )
-                                                selectOption(option)
-                                        }}
-                                        onMouseEnter={() => {
-                                            if (!option.disabled)
-                                                setHighlightedIndex(index)
-                                        }}
-                                    >
-                                        <span>
-                                            {highlightMatch(
-                                                option.label,
-                                                inputValue
+                                    return (
+                                        <div
+                                            key={option.value}
+                                            id={`${listboxId}-option-${index}`}
+                                            role="option"
+                                            tabIndex={-1}
+                                            aria-selected={isSelected}
+                                            aria-disabled={
+                                                option.disabled || undefined
+                                            }
+                                            className={[
+                                                'flex cursor-default select-none items-center justify-between',
+                                                optionSizeClasses[size],
+                                                option.disabled
+                                                    ? 'text-disabled pointer-events-none'
+                                                    : isHighlighted
+                                                      ? 'bg-foreground/5 text-foreground'
+                                                      : 'text-foreground hover:bg-foreground/5',
+                                            ]
+                                                .filter(Boolean)
+                                                .join(' ')}
+                                            onMouseDown={(e) =>
+                                                e.preventDefault()
+                                            }
+                                            onClick={() => {
+                                                if (!option.disabled)
+                                                    selectOption(option)
+                                            }}
+                                            onKeyDown={(e) => {
+                                                if (
+                                                    e.key === 'Enter' &&
+                                                    !option.disabled
+                                                )
+                                                    selectOption(option)
+                                            }}
+                                            onMouseEnter={() => {
+                                                if (!option.disabled)
+                                                    setHighlightedIndex(index)
+                                            }}
+                                        >
+                                            <span>
+                                                {highlightMatch(
+                                                    option.label,
+                                                    inputValue
+                                                )}
+                                            </span>
+                                            {isSelected && (
+                                                <svg
+                                                    className="h-4 w-4 text-primary"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeWidth="2.5"
+                                                    aria-hidden="true"
+                                                >
+                                                    <path d="M5 12l5 5L20 7" />
+                                                </svg>
                                             )}
-                                        </span>
-                                        {isSelected && (
-                                            <svg
-                                                className="h-4 w-4 text-primary"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                strokeWidth="2.5"
-                                                aria-hidden="true"
-                                            >
-                                                <path d="M5 12l5 5L20 7" />
-                                            </svg>
-                                        )}
-                                    </div>
-                                )
-                            })
-                        ) : (
-                            <div
-                                className={[
-                                    'text-muted-foreground',
-                                    optionSizeClasses[size],
-                                ].join(' ')}
-                            >
-                                {noResultsText}
-                            </div>
-                        )}
+                                        </div>
+                                    )
+                                })
+                            ) : (
+                                <div
+                                    className={[
+                                        'text-muted-foreground',
+                                        optionSizeClasses[size],
+                                    ].join(' ')}
+                                >
+                                    {noResultsText}
+                                </div>
+                            )}
+                        </div>
                     </div>,
                     document.body
                 )}

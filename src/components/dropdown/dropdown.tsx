@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { useControllable } from '@/hooks/use-controllable'
@@ -78,7 +78,7 @@ export function Dropdown({
     const listboxId = useId(undefined, 'dropdown-listbox')
 
     const { x, y, update } = useFloating(triggerRef, listboxRef, {
-        placement: 'bottom',
+        placement: 'bottom-start',
         offset: 4,
         flip: true,
     })
@@ -114,8 +114,9 @@ export function Dropdown({
             document.removeEventListener('pointerdown', handlePointerDown)
     }, [open])
 
-    // On open: capture trigger width, highlight selected option, schedule position update
-    useEffect(() => {
+    // On open: capture trigger width, highlight selected option, update position
+    // useLayoutEffect runs before paint, preventing a visible flash at (0,0)
+    useLayoutEffect(() => {
         if (!open) return
 
         if (triggerRef.current) {
@@ -131,9 +132,20 @@ export function Dropdown({
             setHighlightedIndex(-1)
         }
 
-        const id = requestAnimationFrame(() => update())
-        return () => cancelAnimationFrame(id)
+        update()
     }, [open, options, current, enabledIndices, update])
+
+    // Close dropdown when the page scrolls (but not when scrolling within the dropdown)
+    useEffect(() => {
+        if (!open) return
+        function handleScroll(e: Event) {
+            if (listboxRef.current?.contains(e.target as Node)) return
+            setOpen(false)
+            setHighlightedIndex(-1)
+        }
+        window.addEventListener('scroll', handleScroll, true)
+        return () => window.removeEventListener('scroll', handleScroll, true)
+    }, [open])
 
     // Scroll highlighted option into view
     useEffect(() => {
@@ -316,69 +328,73 @@ export function Dropdown({
                         id={listboxId}
                         role="listbox"
                         aria-labelledby={label ? labelId : undefined}
-                        className="fixed z-50 max-h-60 overflow-y-auto rounded-md border border-border bg-surface-elevated py-1 shadow-lg"
+                        className="fixed z-50 overflow-hidden rounded-md border border-border bg-background shadow-lg"
                         style={{ left: x, top: y, width: triggerWidth }}
                     >
-                        {options.map((option, index) => {
-                            const isSelected = option.value === current
-                            const isHighlighted = index === highlightedIndex
+                        <div className="max-h-60 overflow-y-auto py-1">
+                            {options.map((option, index) => {
+                                const isSelected = option.value === current
+                                const isHighlighted = index === highlightedIndex
 
-                            return (
-                                <div
-                                    key={option.value}
-                                    id={`${listboxId}-option-${index}`}
-                                    role="option"
-                                    tabIndex={-1}
-                                    aria-selected={isSelected}
-                                    aria-disabled={option.disabled || undefined}
-                                    className={[
-                                        'flex cursor-default select-none items-center justify-between',
-                                        optionSizeClasses[size],
-                                        option.disabled
-                                            ? 'text-disabled pointer-events-none'
-                                            : isHighlighted
-                                              ? 'bg-foreground/5 text-foreground'
-                                              : 'text-foreground hover:bg-foreground/5',
-                                    ]
-                                        .filter(Boolean)
-                                        .join(' ')}
-                                    onClick={() => {
-                                        if (option.disabled) return
-                                        setCurrent(option.value)
-                                        setOpen(false)
-                                        triggerRef.current?.focus()
-                                    }}
-                                    onKeyDown={(e) => {
-                                        if (
-                                            e.key === 'Enter' &&
-                                            !option.disabled
-                                        ) {
+                                return (
+                                    <div
+                                        key={option.value}
+                                        id={`${listboxId}-option-${index}`}
+                                        role="option"
+                                        tabIndex={-1}
+                                        aria-selected={isSelected}
+                                        aria-disabled={
+                                            option.disabled || undefined
+                                        }
+                                        className={[
+                                            'flex cursor-default select-none items-center justify-between',
+                                            optionSizeClasses[size],
+                                            option.disabled
+                                                ? 'text-disabled pointer-events-none'
+                                                : isHighlighted
+                                                  ? 'bg-foreground/5 text-foreground'
+                                                  : 'text-foreground hover:bg-foreground/5',
+                                        ]
+                                            .filter(Boolean)
+                                            .join(' ')}
+                                        onClick={() => {
+                                            if (option.disabled) return
                                             setCurrent(option.value)
                                             setOpen(false)
                                             triggerRef.current?.focus()
-                                        }
-                                    }}
-                                    onMouseEnter={() => {
-                                        if (!option.disabled)
-                                            setHighlightedIndex(index)
-                                    }}
-                                >
-                                    {option.label}
-                                    {isSelected && (
-                                        <svg
-                                            className="h-4 w-4 text-primary"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="2.5"
-                                            aria-hidden="true"
-                                        >
-                                            <path d="M5 12l5 5L20 7" />
-                                        </svg>
-                                    )}
-                                </div>
-                            )
-                        })}
+                                        }}
+                                        onKeyDown={(e) => {
+                                            if (
+                                                e.key === 'Enter' &&
+                                                !option.disabled
+                                            ) {
+                                                setCurrent(option.value)
+                                                setOpen(false)
+                                                triggerRef.current?.focus()
+                                            }
+                                        }}
+                                        onMouseEnter={() => {
+                                            if (!option.disabled)
+                                                setHighlightedIndex(index)
+                                        }}
+                                    >
+                                        {option.label}
+                                        {isSelected && (
+                                            <svg
+                                                className="h-4 w-4 text-primary"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="2.5"
+                                                aria-hidden="true"
+                                            >
+                                                <path d="M5 12l5 5L20 7" />
+                                            </svg>
+                                        )}
+                                    </div>
+                                )
+                            })}
+                        </div>
                     </div>,
                     document.body
                 )}
