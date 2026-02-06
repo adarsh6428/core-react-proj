@@ -19,6 +19,14 @@
     transition: none !important;
 }
 
+/* Respect user's motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    :root,
+    :root * {
+        transition: none !important;
+    }
+}
+
 @theme inline {
     /* --- Base --- */
     --color-background: var(--background);
