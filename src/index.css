@@ -3,12 +3,24 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    /* --- Existing --- */
+    /* --- Base --- */
     --color-background: var(--background);
     --color-foreground: var(--foreground);
     --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
     --color-muted-foreground: var(--muted-foreground);
     --color-border: var(--border);
+
+    /* --- NEW: Semantic --- */
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-muted: var(--muted);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
 
     /* --- Status colors --- */
     --color-error: var(--error);
@@ -46,8 +58,20 @@
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
     --muted-foreground: oklch(0.556 0 0);
     --border: oklch(0.922 0 0);
+
+    /* NEW: Semantic colors */
+    --secondary: oklch(0.556 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --accent: oklch(0.623 0.214 259.815);
+    --accent-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.97 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --destructive-foreground: oklch(0.985 0 0);
 
     /* Status colors */
     --error: oklch(0.577 0.245 27.325);
@@ -75,8 +99,20 @@
     --background: oklch(0.145 0 0);
     --foreground: oklch(0.985 0 0);
     --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.145 0 0);
     --muted-foreground: oklch(0.708 0 0);
     --border: oklch(1 0 0 / 10%);
+
+    /* NEW: Semantic colors */
+    --secondary: oklch(0.708 0 0);
+    --secondary-foreground: oklch(0.145 0 0);
+    --accent: oklch(0.683 0.206 258.338);
+    --accent-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.205 0 0);
+    --card: oklch(0.145 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.637 0.237 25.331);
+    --destructive-foreground: oklch(0.985 0 0);
 
     /* Status colors (slightly adjusted for dark backgrounds) */
     --error: oklch(0.637 0.237 25.331);
