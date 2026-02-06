@@ -7,7 +7,6 @@ import { InfoBox } from '@/components/info-box'
 import { ReadMore } from '@/components/read-more'
 import { PATHS } from '@/routes/paths'
 import { TECHNOLOGIES } from '@/utils/constants'
-import { CodeIcon, InfoIcon } from '@/utils/icons'
 
 export default function AboutPage() {
     const { t } = useTranslation()
@@ -39,7 +38,7 @@ export default function AboutPage() {
             <section className="space-y-4">
                 <div className="border-b pb-2">
                     <h3 className="text-2xl font-semibold flex items-center gap-2">
-                        <CodeIcon />
+                        💻
                         {t('Project Overview')}
                     </h3>
                 </div>
@@ -71,7 +70,7 @@ export default function AboutPage() {
 
                 <InfoBox
                     variant="info"
-                    icon={<InfoIcon />}
+                    icon={<span>ℹ️</span>}
                     title={t('Modern Stack')}
                 >
                     {t(

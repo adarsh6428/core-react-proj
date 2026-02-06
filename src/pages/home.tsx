@@ -4,7 +4,6 @@ import { Link } from 'react-router'
 import { Button } from '@/components/button'
 import { InfoBox } from '@/components/info-box'
 import { PATHS } from '@/routes/paths'
-import { RocketIcon } from '@/utils/icons'
 
 export default function HomePage() {
     const { t } = useTranslation()
@@ -15,7 +14,7 @@ export default function HomePage() {
             <div className="text-center space-y-6 py-12">
                 <div className="flex justify-center mb-6">
                     <div className="p-6 bg-primary/10 rounded-full text-primary">
-                        <RocketIcon />
+                        🚀
                     </div>
                 </div>
                 <h1 className="text-5xl font-bold">{t('mock-proj')}</h1>
