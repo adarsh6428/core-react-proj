@@ -16,7 +16,11 @@
       "Bash(npx storybook@latest upgrade:*)",
       "Bash(tree:*)",
       "Bash(npm run build:*)",
-      "Bash(npm run type-check:*)"
+      "Bash(npm run type-check:*)",
+      "Bash(git restore:*)",
+      "Bash(git status:*)",
+      "Bash(git add:*)",
+      "Bash(ls:*)"
     ]
   }
 }
