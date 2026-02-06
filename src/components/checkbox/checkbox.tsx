@@ -11,15 +11,19 @@ import { useId } from '@/hooks/use-id'
 export const CHECKBOX_SIZES = ['sm', 'md', 'lg'] as const
 export type CheckboxSize = (typeof CHECKBOX_SIZES)[number]
 
+/**
+ * Props for the Checkbox component
+ * @extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'>
+ */
 export interface CheckboxProps
     extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> {
-    /** Size of the checkbox */
+    /** Size of the checkbox @default 'md' */
     size?: CheckboxSize
     /** Label text */
     label?: string
     /** Description text below the label */
     description?: string
-    /** Visual indeterminate state */
+    /** Visual indeterminate state (mixed/partial selection) @default false */
     indeterminate?: boolean
     /** Error message */
     error?: string
@@ -81,6 +85,62 @@ function MinusIcon({ className }: { className?: string }) {
     )
 }
 
+/**
+ * Checkbox - Flexible checkbox input with indeterminate state support
+ *
+ * @description
+ * A fully accessible checkbox component supporting:
+ * - Controlled and uncontrolled modes
+ * - Indeterminate state for "select all" scenarios
+ * - Label and description text
+ * - Error states with validation messages
+ * - Multiple sizes
+ *
+ * @example
+ * Basic checkbox:
+ * ```tsx
+ * <Checkbox
+ *   label="Accept terms and conditions"
+ *   required
+ * />
+ * ```
+ *
+ * @example
+ * With description:
+ * ```tsx
+ * <Checkbox
+ *   label="Email notifications"
+ *   description="Receive updates about your account"
+ *   defaultChecked
+ * />
+ * ```
+ *
+ * @example
+ * Indeterminate state (for "select all"):
+ * ```tsx
+ * <Checkbox
+ *   label="Select all"
+ *   indeterminate={someSelected && !allSelected}
+ *   checked={allSelected}
+ *   onChange={handleSelectAll}
+ * />
+ * ```
+ *
+ * @param {CheckboxProps} props - Component props
+ * @returns {JSX.Element} Rendered checkbox with label
+ *
+ * @accessibility
+ * - ARIA attributes for mixed/indeterminate state
+ * - Keyboard navigable with focus indicators
+ * - Screen reader support for labels and descriptions
+ *
+ * @dependencies
+ * - useId hook for generating unique IDs
+ * - useControllable hook for controlled/uncontrolled state
+ *
+ * @see Radio - For mutually exclusive selection
+ * @see Toggle - For on/off switch style
+ */
 export function Checkbox({
     size = 'md',
     label,

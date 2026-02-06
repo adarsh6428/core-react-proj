@@ -7,6 +7,15 @@ import {
 
 import { useId } from '@/hooks/use-id'
 
+/**
+ * Available text field types with specialized behavior
+ * - 'text': Standard text input
+ * - 'number': Numeric input with filtering
+ * - 'amount': Currency/decimal input with thousand separators
+ * - 'email': Email input with validation
+ * - 'phone': Telephone number input
+ * - 'password': Password input with show/hide toggle
+ */
 export const TEXT_FIELD_TYPES = [
     'text',
     'number',
@@ -17,14 +26,21 @@ export const TEXT_FIELD_TYPES = [
 ] as const
 export type TextFieldType = (typeof TEXT_FIELD_TYPES)[number]
 
+/**
+ * Available text field sizes
+ */
 export const TEXT_FIELD_SIZES = ['sm', 'md', 'lg'] as const
 export type TextFieldSize = (typeof TEXT_FIELD_SIZES)[number]
 
+/**
+ * Props for the TextField component
+ * @extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'>
+ */
 export interface TextFieldProps
     extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size'> {
-    /** Visual and behavioral variant */
+    /** Visual and behavioral variant @default 'text' */
     fieldType?: TextFieldType
-    /** Size of the input */
+    /** Size of the input @default 'md' */
     size?: TextFieldSize
     /** Label text (rendered as <label>) */
     label?: string
@@ -34,9 +50,9 @@ export interface TextFieldProps
     error?: string
     /** Left icon/element */
     startAdornment?: ReactNode
-    /** Right icon/element */
+    /** Right icon/element (auto-added for password type) */
     endAdornment?: ReactNode
-    /** Full width of parent */
+    /** Full width of parent @default false */
     fullWidth?: boolean
 }
 
@@ -143,6 +159,77 @@ function parseAmount(value: string): string {
     return value.replace(/[^0-9.\-]/g, '')
 }
 
+/**
+ * TextField - Advanced text input component with specialized field types
+ *
+ * @description
+ * A comprehensive text input component supporting multiple input types with
+ * specialized behavior:
+ * - **number**: Auto-filters non-numeric characters
+ * - **amount**: Formats with thousand separators on blur
+ * - **password**: Includes show/hide toggle button
+ * - **email/phone**: Appropriate keyboard on mobile devices
+ *
+ * Includes label, helper text, error states, and icon adornments.
+ * Fully accessible with ARIA attributes and keyboard navigation.
+ *
+ * @example
+ * Basic text input:
+ * ```tsx
+ * <TextField
+ *   label="Full Name"
+ *   placeholder="Enter your name"
+ *   required
+ * />
+ * ```
+ *
+ * @example
+ * Email input with validation:
+ * ```tsx
+ * <TextField
+ *   fieldType="email"
+ *   label="Email Address"
+ *   error={errors.email}
+ *   helperText="We'll never share your email"
+ * />
+ * ```
+ *
+ * @example
+ * Amount input with icon:
+ * ```tsx
+ * <TextField
+ *   fieldType="amount"
+ *   label="Salary"
+ *   startAdornment={<DollarIcon />}
+ *   placeholder="0.00"
+ * />
+ * ```
+ *
+ * @example
+ * Password with custom validation:
+ * ```tsx
+ * <TextField
+ *   fieldType="password"
+ *   label="Password"
+ *   error={passwordError}
+ *   helperText="Min 8 characters"
+ * />
+ * ```
+ *
+ * @param {TextFieldProps} props - Component props
+ * @returns {JSX.Element} Rendered text field with label and helper text
+ *
+ * @accessibility
+ * - Labels linked to inputs via htmlFor
+ * - ARIA attributes for error states
+ * - Password toggle has aria-label
+ * - Required fields marked with asterisk and aria-required
+ *
+ * @dependencies
+ * - useId hook for generating unique IDs
+ *
+ * @see Textarea - For multi-line text input
+ */
 export function TextField({
     fieldType = 'text',
     size = 'md',

@@ -4,19 +4,23 @@ import type { InputHTMLAttributes } from 'react'
 import { useControllable } from '@/hooks/use-controllable'
 import { useId } from '@/hooks/use-id'
 
+/**
+ * Props for the Toggle component
+ * @extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size' | 'onChange'>
+ */
 export interface ToggleProps
     extends Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'size' | 'onChange'> {
     /** Controlled checked state */
     checked?: boolean
-    /** Default checked state for uncontrolled usage */
+    /** Default checked state for uncontrolled usage @default false */
     defaultChecked?: boolean
-    /** Callback when checked state changes */
+    /** Callback when checked state changes - receives boolean */
     onChange?: (checked: boolean) => void
     /** Label text */
     label?: string
     /** Description text below the label */
     description?: string
-    /** Size of the toggle */
+    /** Size of the toggle @default 'md' */
     size?: 'sm' | 'md' | 'lg'
     /** Error message */
     error?: string
@@ -46,6 +50,67 @@ const sizeClasses = {
     },
 } as const
 
+/**
+ * Toggle - iOS-style toggle switch for binary on/off states
+ *
+ * @description
+ * A switch component styled like iOS toggles, providing:
+ * - Smooth animated transitions
+ * - Keyboard support (Space/Enter)
+ * - ARIA switch role for screen readers
+ * - Label and description support
+ * - Multiple sizes with responsive thumb movement
+ *
+ * Use Toggle for settings and preferences that take effect immediately.
+ * Use Checkbox for form selections that require explicit submission.
+ *
+ * @example
+ * Basic toggle:
+ * ```tsx
+ * <Toggle
+ *   label="Enable notifications"
+ *   defaultChecked
+ * />
+ * ```
+ *
+ * @example
+ * With description:
+ * ```tsx
+ * <Toggle
+ *   label="Dark mode"
+ *   description="Use dark color scheme"
+ *   checked={isDarkMode}
+ *   onChange={setIsDarkMode}
+ * />
+ * ```
+ *
+ * @example
+ * Controlled with state:
+ * ```tsx
+ * <Toggle
+ *   label="Auto-save"
+ *   description="Save changes automatically"
+ *   checked={autoSave}
+ *   onChange={(checked) => setAutoSave(checked)}
+ * />
+ * ```
+ *
+ * @param {ToggleProps} props - Component props
+ * @returns {JSX.Element} Rendered toggle switch
+ *
+ * @accessibility
+ * - ARIA switch role with aria-checked
+ * - Keyboard navigable (Space/Enter to toggle)
+ * - Focus visible indicators
+ * - Labels properly associated
+ * - Hidden checkbox for form compatibility
+ *
+ * @dependencies
+ * - useId hook for generating unique IDs
+ * - useControllable hook for controlled/uncontrolled state
+ *
+ * @see Checkbox - For form selections requiring submission
+ */
 export function Toggle({
     checked,
     defaultChecked = false,

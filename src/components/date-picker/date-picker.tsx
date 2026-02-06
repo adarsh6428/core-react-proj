@@ -5,8 +5,11 @@ import { useFloating } from '@/hooks/use-floating'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useId } from '@/hooks/use-id'
 
+/**
+ * Props for the DatePicker component
+ */
 export interface DatePickerProps {
-    /** Single date, date range, or age (DOB with computed age) */
+    /** Single date, date range, or age (DOB with computed age) @default 'single' */
     mode?: 'single' | 'range' | 'age'
     /** Selected date for single/age mode */
     value?: Date | null
@@ -22,7 +25,7 @@ export interface DatePickerProps {
     helperText?: string
     /** Error message */
     error?: string
-    /** Size of the input */
+    /** Size of the input @default 'md' */
     size?: 'sm' | 'md' | 'lg'
     /** Minimum selectable date */
     minDate?: Date
@@ -32,11 +35,11 @@ export interface DatePickerProps {
     disabledDates?: (date: Date) => boolean
     /** Locale for formatting (default: browser locale) */
     locale?: string
-    /** Placeholder text */
+    /** Placeholder text @default 'Select date' */
     placeholder?: string
-    /** Disable the entire component */
+    /** Disable the entire component @default false */
     disabled?: boolean
-    /** Full width of parent */
+    /** Full width of parent @default false */
     fullWidth?: boolean
     /** Additional CSS classes */
     className?: string
@@ -255,6 +258,83 @@ function CalendarGrid({
     )
 }
 
+/**
+ * DatePicker - Comprehensive date selection component with calendar UI
+ *
+ * @description
+ * A feature-rich date picker supporting:
+ * - **Single mode**: Select a single date
+ * - **Range mode**: Select start and end dates
+ * - **Age mode**: Select DOB with automatic age calculation
+ * - Month/year navigation
+ * - Min/max date constraints
+ * - Custom date disabling logic
+ * - Locale-aware formatting
+ * - Keyboard navigation with Escape key support
+ *
+ * @example
+ * Single date selection:
+ * ```tsx
+ * <DatePicker
+ *   label="Birth Date"
+ *   value={birthDate}
+ *   onChange={setBirthDate}
+ *   maxDate={new Date()}
+ * />
+ * ```
+ *
+ * @example
+ * Date range selection:
+ * ```tsx
+ * <DatePicker
+ *   mode="range"
+ *   label="Trip dates"
+ *   rangeValue={tripDates}
+ *   onRangeChange={setTripDates}
+ *   minDate={new Date()}
+ * />
+ * ```
+ *
+ * @example
+ * Age calculation:
+ * ```tsx
+ * <DatePicker
+ *   mode="age"
+ *   label="Date of Birth"
+ *   value={dob}
+ *   onChange={setDob}
+ *   helperText="Age will be calculated automatically"
+ * />
+ * ```
+ *
+ * @example
+ * With custom disabled dates:
+ * ```tsx
+ * <DatePicker
+ *   disabledDates={(date) => {
+ *     const day = date.getDay()
+ *     return day === 0 || day === 6 // Disable weekends
+ *   }}
+ * />
+ * ```
+ *
+ * @param {DatePickerProps} props - Component props
+ * @returns {JSX.Element} Rendered date picker with calendar
+ *
+ * @accessibility
+ * - ARIA dialog for calendar popup
+ * - aria-label on date buttons with full date format
+ * - Focus trap within calendar
+ * - Escape key closes calendar
+ *
+ * @dependencies
+ * - useControllable hook for state management
+ * - useFloating hook for calendar positioning
+ * - useFocusTrap hook for accessibility
+ * - useId hook for unique IDs
+ *
+ * @see TextField - For manual date entry with keyboard
+ */
 export function DatePicker({
     mode = 'single',
     value,

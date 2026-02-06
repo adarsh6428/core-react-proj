@@ -1,5 +1,12 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
+/**
+ * Available button visual variants
+ * - 'contained': Solid background with primary color
+ * - 'outlined': Transparent background with border
+ * - 'ghost': Transparent background, no border, subtle hover
+ * - 'link': Styled as underlined text link
+ */
 export const BUTTON_VARIANTS = [
     'contained',
     'outlined',
@@ -8,14 +15,27 @@ export const BUTTON_VARIANTS = [
 ] as const
 export type ButtonVariant = (typeof BUTTON_VARIANTS)[number]
 
+/**
+ * Available button sizes
+ * - 'sm': Small (32px height)
+ * - 'md': Medium (40px height) - default
+ * - 'lg': Large (48px height)
+ */
 export const BUTTON_SIZES = ['sm', 'md', 'lg'] as const
 export type ButtonSize = (typeof BUTTON_SIZES)[number]
 
+/**
+ * Props for the Button component
+ * @extends ButtonHTMLAttributes<HTMLButtonElement>
+ */
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+    /** Visual style variant of the button @default 'contained' */
     variant?: ButtonVariant
+    /** Size of the button @default 'md' */
     size?: ButtonSize
+    /** Whether button should take full width of parent @default false */
     fullWidth?: boolean
-    /** Show loading spinner and disable interaction */
+    /** Show loading spinner and disable interaction @default false */
     loading?: boolean
     /** Icon element placed before children */
     startIcon?: ReactNode
@@ -75,6 +95,56 @@ function Spinner({ className }: { className: string }) {
     )
 }
 
+/**
+ * Button - Versatile button component with multiple variants and states
+ *
+ * @description
+ * A fully accessible button component with support for different visual styles,
+ * sizes, loading states, and icon placement. Follows WCAG 2.1 guidelines for
+ * keyboard navigation and screen reader support.
+ *
+ * @example
+ * Basic usage:
+ * ```tsx
+ * <Button onClick={handleClick}>Click me</Button>
+ * ```
+ *
+ * @example
+ * With variant and size:
+ * ```tsx
+ * <Button variant="outlined" size="lg">
+ *   Large Outlined Button
+ * </Button>
+ * ```
+ *
+ * @example
+ * With loading state:
+ * ```tsx
+ * <Button loading={isSubmitting} disabled={isSubmitting}>
+ *   Submit
+ * </Button>
+ * ```
+ *
+ * @example
+ * With icons:
+ * ```tsx
+ * <Button
+ *   startIcon={<SaveIcon />}
+ *   endIcon={<ArrowIcon />}
+ * >
+ *   Save and Continue
+ * </Button>
+ * ```
+ *
+ * @param {ButtonProps} props - Component props
+ * @returns {JSX.Element} Rendered button element
+ *
+ * @accessibility
+ * - Keyboard navigable with focus indicators
+ * - aria-busy set during loading state
+ * - Proper disabled state handling
+ * - Focus visible outline for keyboard users
+ */
 export function Button({
     variant = 'contained',
     size = 'md',

@@ -8,22 +8,37 @@ import { useId } from '@/hooks/use-id'
 
 import type { DropdownOption } from '../dropdown'
 
+/**
+ * Props for the Autocomplete component
+ */
 export interface AutocompleteProps {
+    /** Array of selectable options */
     options: DropdownOption[]
+    /** Controlled selected value */
     value?: string
+    /** Default value for uncontrolled mode @default '' */
     defaultValue?: string
+    /** Change handler - receives selected value */
     onChange?: (value: string) => void
     /** Custom filter function. Default: case-insensitive label match */
     filterFn?: (option: DropdownOption, inputValue: string) => boolean
+    /** Placeholder text @default 'Type to search...' */
     placeholder?: string
+    /** Label text */
     label?: string
+    /** Helper text below the input */
     helperText?: string
+    /** Error message */
     error?: string
+    /** Size of the input @default 'md' */
     size?: 'sm' | 'md' | 'lg'
+    /** Disable the component @default false */
     disabled?: boolean
+    /** Full width of parent @default false */
     fullWidth?: boolean
-    /** Text shown when no options match */
+    /** Text shown when no options match @default 'No results found' */
     noResultsText?: string
+    /** Additional CSS classes */
     className?: string
 }
 
@@ -57,6 +72,61 @@ function highlightMatch(text: string, search: string): ReactNode {
     )
 }
 
+/**
+ * Autocomplete - Searchable dropdown with type-ahead filtering
+ *
+ * @description
+ * An advanced combobox component with:
+ * - Real-time filtering as you type
+ * - Keyboard navigation (Arrow keys, Enter, Escape, Home, End)
+ * - Highlighted search matches in results
+ * - Custom filter function support
+ * - ARIA combobox pattern for accessibility
+ * - Floating dropdown positioned using portal
+ *
+ * @example
+ * Basic autocomplete:
+ * ```tsx
+ * <Autocomplete
+ *   label="Search country"
+ *   options={[
+ *     { value: 'us', label: 'United States' },
+ *     { value: 'uk', label: 'United Kingdom' },
+ *     { value: 'ca', label: 'Canada' }
+ *   ]}
+ *   onChange={(value) => console.log(value)}
+ * />
+ * ```
+ *
+ * @example
+ * With custom filter:
+ * ```tsx
+ * <Autocomplete
+ *   options={users}
+ *   filterFn={(option, search) =>
+ *     option.label.toLowerCase().includes(search.toLowerCase()) ||
+ *     option.value.toLowerCase().includes(search.toLowerCase())
+ *   }
+ * />
+ * ```
+ *
+ * @param {AutocompleteProps} props - Component props
+ * @returns {JSX.Element} Rendered autocomplete input
+ *
+ * @accessibility
+ * - ARIA combobox with aria-autocomplete="list"
+ * - Live region announces result count to screen readers
+ * - Keyboard navigation with arrow keys
+ * - aria-activedescendant for highlighted option
+ *
+ * @dependencies
+ * - useControllable hook for state management
+ * - useFloating hook for dropdown positioning
+ * - useId hook for unique IDs
+ * - React Portal for dropdown rendering
+ *
+ * @see Dropdown - For selection without typing/filtering
+ */
 export function Autocomplete({
     options,
     value,

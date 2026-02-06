@@ -11,9 +11,13 @@ import { useControllable } from '@/hooks/use-controllable'
 export const TEXTAREA_SIZES = ['sm', 'md', 'lg'] as const
 export type TextareaSize = (typeof TEXTAREA_SIZES)[number]
 
+/**
+ * Props for the Textarea component
+ * @extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'size'>
+ */
 export interface TextareaProps
     extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'size'> {
-    /** Size of the textarea */
+    /** Size of the textarea @default 'md' */
     size?: TextareaSize
     /** Label text (rendered as <label>) */
     label?: string
@@ -21,13 +25,13 @@ export interface TextareaProps
     helperText?: string
     /** Error message — when present, textarea enters error state */
     error?: string
-    /** Enable auto-resize based on content */
+    /** Enable auto-resize based on content @default false */
     autoResize?: boolean
     /** Max rows before scrolling (only with autoResize) */
     maxRows?: number
-    /** Show character count */
+    /** Show character count @default false */
     showCount?: boolean
-    /** Full width of parent */
+    /** Full width of parent @default false */
     fullWidth?: boolean
 }
 
@@ -56,6 +60,62 @@ const paddingYMap: Record<TextareaSize, number> = {
     lg: 24, // py-3 = 12px * 2
 }
 
+/**
+ * Textarea - Multi-line text input with auto-resize and character counting
+ *
+ * @description
+ * A feature-rich textarea component with:
+ * - Auto-resize capability that expands as user types
+ * - Character counting with max length validation
+ * - Label, helper text, and error state support
+ * - Responsive sizing with min-height constraints
+ *
+ * @example
+ * Basic textarea:
+ * ```tsx
+ * <Textarea
+ *   label="Description"
+ *   placeholder="Enter description..."
+ *   rows={4}
+ * />
+ * ```
+ *
+ * @example
+ * Auto-resizing with max rows:
+ * ```tsx
+ * <Textarea
+ *   label="Comments"
+ *   autoResize
+ *   maxRows={10}
+ *   helperText="Max 10 rows"
+ * />
+ * ```
+ *
+ * @example
+ * With character count and limit:
+ * ```tsx
+ * <Textarea
+ *   label="Bio"
+ *   maxLength={500}
+ *   showCount
+ *   helperText="Brief description"
+ * />
+ * ```
+ *
+ * @param {TextareaProps} props - Component props
+ * @returns {JSX.Element} Rendered textarea with label and helper text
+ *
+ * @accessibility
+ * - Labels linked to textarea via htmlFor
+ * - ARIA attributes for error states and descriptions
+ * - Character count visible to screen readers
+ *
+ * @dependencies
+ * - useId hook for generating unique IDs
+ * - useControllable hook for controlled/uncontrolled state
+ *
+ * @see TextField - For single-line text input
+ */
 export function Textarea({
     size = 'md',
     label,

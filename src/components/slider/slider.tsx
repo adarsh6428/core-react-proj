@@ -3,22 +3,35 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useControllable } from '@/hooks/use-controllable'
 import { useId } from '@/hooks/use-id'
 
+/**
+ * Props for the Slider component
+ */
 export interface SliderProps {
-    /** Single value or [min, max] for range */
+    /** Single value or [min, max] for range slider */
     value?: number | [number, number]
+    /** Default value for uncontrolled mode @default 50 */
     defaultValue?: number | [number, number]
+    /** Change handler - receives number or range */
     onChange?: (value: number | [number, number]) => void
+    /** Minimum value @default 0 */
     min?: number
+    /** Maximum value @default 100 */
     max?: number
+    /** Step increment @default 1 */
     step?: number
+    /** Label text */
     label?: string
-    /** Show current value label above thumb */
+    /** Show current value label above thumb @default false */
     showValue?: boolean
-    /** Format the displayed value */
+    /** Format the displayed value @default (v) => v.toString() */
     formatValue?: (value: number) => string
+    /** Size of the slider @default 'md' */
     size?: 'sm' | 'md' | 'lg'
+    /** Disable the component @default false */
     disabled?: boolean
+    /** Orientation of the slider @default 'horizontal' */
     orientation?: 'horizontal' | 'vertical'
+    /** Additional CSS classes */
     className?: string
 }
 
@@ -81,6 +94,80 @@ function getThumbPosition(value: number, min: number, max: number): number {
     return ((value - min) / (max - min)) * 100
 }
 
+/**
+ * Slider - Interactive range slider for numeric input
+ *
+ * @description
+ * A fully accessible slider component supporting:
+ * - Single value or range selection (dual thumb)
+ * - Horizontal or vertical orientation
+ * - Keyboard navigation (Arrow keys, Home, End, PageUp/PageDown)
+ * - Click on track to jump to value
+ * - Drag and drop interaction
+ * - Value formatting for display
+ * - Step-based snapping
+ *
+ * @example
+ * Basic single value slider:
+ * ```tsx
+ * <Slider
+ *   label="Volume"
+ *   value={volume}
+ *   onChange={setVolume}
+ *   min={0}
+ *   max={100}
+ *   showValue
+ * />
+ * ```
+ *
+ * @example
+ * Range slider:
+ * ```tsx
+ * <Slider
+ *   label="Price range"
+ *   value={[minPrice, maxPrice]}
+ *   onChange={([min, max]) => {
+ *     setMinPrice(min)
+ *     setMaxPrice(max)
+ *   }}
+ *   min={0}
+ *   max={1000}
+ *   step={10}
+ *   formatValue={(v) => `$${v}`}
+ *   showValue
+ * />
+ * ```
+ *
+ * @example
+ * Vertical orientation:
+ * ```tsx
+ * <Slider
+ *   orientation="vertical"
+ *   label="Temperature"
+ *   value={temp}
+ *   onChange={setTemp}
+ *   min={-20}
+ *   max={50}
+ * />
+ * ```
+ *
+ * @param {SliderProps} props - Component props
+ * @returns {JSX.Element} Rendered slider component
+ *
+ * @accessibility
+ * - ARIA slider role with aria-valuemin, aria-valuemax, aria-valuenow
+ * - Keyboard navigation with arrow keys
+ * - PageUp/PageDown for larger increments (10x step)
+ * - Home/End keys jump to min/max
+ * - Focus visible indicators
+ * - aria-valuetext for formatted values
+ *
+ * @dependencies
+ * - useControllable hook for state management
+ * - useId hook for unique IDs
+ *
+ * @see TextField - For precise numeric input with keyboard
+ */
 export function Slider({
     value,
     defaultValue = 50,
