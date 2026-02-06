@@ -177,6 +177,47 @@
     --overlay: oklch(0.2 0.02 240 / 50%);
 }
 
+.forest {
+    --background: oklch(0.97 0.01 120);
+    --foreground: oklch(0.2 0.02 120);
+    --primary: oklch(0.42 0.12 150);
+    --primary-foreground: oklch(0.985 0 0);
+    --muted-foreground: oklch(0.5 0.05 120);
+    --border: oklch(0.85 0.02 120);
+
+    /* Semantic colors */
+    --secondary: oklch(0.58 0.10 140);
+    --secondary-foreground: oklch(0.985 0 0);
+    --accent: oklch(0.58 0.10 140);
+    --accent-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.93 0.01 120);
+    --card: oklch(0.98 0.005 120);
+    --card-foreground: oklch(0.2 0.02 120);
+    --destructive: oklch(0.577 0.245 27.325);
+    --destructive-foreground: oklch(0.985 0 0);
+
+    /* Status colors */
+    --error: oklch(0.577 0.245 27.325);
+    --error-foreground: oklch(0.985 0 0);
+    --success: oklch(0.627 0.194 149.214);
+    --success-foreground: oklch(0.985 0 0);
+    --warning: oklch(0.769 0.188 85.29);
+    --warning-foreground: oklch(0.205 0 0);
+    --info: oklch(0.623 0.214 259.815);
+    --info-foreground: oklch(0.985 0 0);
+
+    /* Interactive states */
+    --ring: oklch(0.42 0.12 150);
+    --input-border: oklch(0.85 0.02 120);
+    --input-bg: oklch(0.99 0.005 120);
+    --disabled: oklch(0.5 0.05 120 / 50%);
+
+    /* Surface variants */
+    --surface: oklch(0.97 0.01 120);
+    --surface-elevated: oklch(0.95 0.01 120);
+    --overlay: oklch(0.2 0.02 120 / 50%);
+}
+
 @layer base {
     * {
         @apply border-border;
