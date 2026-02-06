@@ -48,7 +48,7 @@ export function useFocusTrap(
         }
 
         function handleKeyDown(event: KeyboardEvent) {
-            if (event.key !== 'Tab') return
+            if (event.key !== 'Tab' || !container) return
 
             const elements = getFocusableElements(container)
             if (elements.length === 0) {
