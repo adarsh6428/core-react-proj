@@ -1,4 +1,4 @@
-export const SUPPORTED_LANGUAGES = ['en', 'hi'] as const
+export const SUPPORTED_LANGUAGES = ['en', 'hi', 'ar'] as const
 
 export type Language = (typeof SUPPORTED_LANGUAGES)[number]
 

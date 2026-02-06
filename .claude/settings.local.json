@@ -18,7 +18,14 @@
       "Bash(code:*)",
       "Bash(git fetch:*)",
       "Bash(git merge:*)",
-      "Bash(npm install:*)"
+      "Bash(npm install:*)",
+      "Bash(git commit:*)",
+      "Bash(npm run dev:*)",
+      "Bash(curl:*)",
+      "Bash(npm run lint:*)",
+      "Bash(npm run preview:*)",
+      "Bash(dir:*)",
+      "Bash(del nul)"
     ]
   }
 }
