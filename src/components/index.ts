@@ -31,6 +31,13 @@ export type {
 export { ReadMore } from './read-more'
 export type { ReadMoreProps } from './read-more'
 
+export { StarRating } from './star-rating'
+export type {
+    StarRatingProps,
+    StarRatingIconProps,
+    StarRatingSize,
+} from './star-rating'
+
 export { Sidebar } from './sidebar'
 export type { SidebarItem, SidebarSection, SidebarProps } from './sidebar'
 
