@@ -13,6 +13,17 @@ const meta = {
         min: { control: 'number', min: 0, max: 100 },
         max: { control: 'number', min: 1, max: 200 },
         step: { control: 'number', min: 0.1, max: 10, step: 0.1 },
+        color: {
+            control: 'select',
+            options: ['primary', 'secondary', 'error', 'success'],
+        },
+        marks: { control: 'boolean' },
+        valueLabelDisplay: {
+            control: 'select',
+            options: ['auto', 'on', 'off'],
+        },
+        showValue: { control: 'boolean' },
+        disabled: { control: 'boolean' },
     },
     decorators: [
         (Story) => (
@@ -45,7 +56,92 @@ export const WithValueLabel: Story = {
         min: 0,
         max: 100,
         step: 5,
-        showValue: true,
+        valueLabelDisplay: 'on',
+    },
+}
+
+export const WithMarks: Story = {
+    args: {
+        label: 'Temperature',
+        defaultValue: 30,
+        min: 0,
+        max: 100,
+        step: 10,
+        marks: true,
+        valueLabelDisplay: 'auto',
+        markLabels: {
+            0: '0°C',
+            25: '25°C',
+            50: '50°C',
+            75: '75°C',
+            100: '100°C',
+        },
+    },
+}
+
+export const DiscreteSlider: Story = {
+    args: {
+        label: 'Discrete Steps',
+        defaultValue: 40,
+        min: 0,
+        max: 100,
+        step: 20,
+        marks: true,
+        valueLabelDisplay: 'auto',
+    },
+}
+
+export const ColorVariants: Story = {
+    args: {
+        label: 'Color Variants',
+        defaultValue: 60,
+        min: 0,
+        max: 100,
+        valueLabelDisplay: 'on',
+    },
+}
+
+export const ErrorSlider: Story = {
+    args: {
+        label: 'Error Threshold',
+        defaultValue: 85,
+        min: 0,
+        max: 100,
+        color: 'error',
+        valueLabelDisplay: 'on',
+        formatValue: (value) => `${value}% (Critical)`,
+    },
+}
+
+export const SuccessSlider: Story = {
+    args: {
+        label: 'Completion',
+        defaultValue: 75,
+        min: 0,
+        max: 100,
+        color: 'success',
+        valueLabelDisplay: 'on',
+        formatValue: (value) => `${value}% Complete`,
+    },
+}
+
+export const CustomMarks: Story = {
+    args: {
+        label: 'Custom Scale',
+        defaultValue: 3,
+        min: 0,
+        max: 5,
+        step: 1,
+        marks: [0, 1, 2, 3, 4, 5],
+        valueLabelDisplay: 'on',
+        markLabels: {
+            0: 'Poor',
+            1: 'Fair',
+            2: 'Good',
+            3: 'Great',
+            4: 'Excellent',
+            5: 'Outstanding',
+        },
     },
 }
 
@@ -56,7 +152,7 @@ export const Small: Story = {
         min: 0,
         max: 100,
         size: 'sm',
-        showValue: true,
+        valueLabelDisplay: 'on',
     },
 }
 
@@ -67,7 +163,7 @@ export const Large: Story = {
         min: 50,
         max: 200,
         size: 'lg',
-        showValue: true,
+        valueLabelDisplay: 'on',
         formatValue: (value) => `${value}%`,
     },
 }
@@ -85,7 +181,7 @@ export const Vertical: Story = {
         label: 'Vertical Slider',
         defaultValue: 60,
         orientation: 'vertical',
-        showValue: true,
+        valueLabelDisplay: 'on',
     },
     decorators: [
         (Story) => (
@@ -105,7 +201,7 @@ export const RangeSlider: Story = {
         min: 0,
         max: 100,
         step: 5,
-        showValue: true,
+        valueLabelDisplay: 'on',
         formatValue: (value) => `$${value}`,
     },
 }

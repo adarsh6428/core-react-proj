@@ -20,6 +20,9 @@ export type TextFieldType = (typeof TEXT_FIELD_TYPES)[number]
 export const TEXT_FIELD_SIZES = ['sm', 'md', 'lg'] as const
 export type TextFieldSize = (typeof TEXT_FIELD_SIZES)[number]
 
+export const TEXT_FIELD_VARIANTS = ['outlined', 'filled', 'contained'] as const
+export type TextFieldVariant = (typeof TEXT_FIELD_VARIANTS)[number]
+
 export interface TextFieldProps extends Omit<
     InputHTMLAttributes<HTMLInputElement>,
     'type' | 'size'
@@ -27,6 +30,8 @@ export interface TextFieldProps extends Omit<
     fieldType?: TextFieldType
 
     size?: TextFieldSize
+
+    variant?: TextFieldVariant
 
     label?: string
 
@@ -39,6 +44,24 @@ export interface TextFieldProps extends Omit<
     endAdornment?: ReactNode
 
     fullWidth?: boolean
+}
+
+const variantClasses: Record<TextFieldVariant, string> = {
+    outlined: 'border border-input-border bg-input-bg',
+    filled: 'border-2 border-transparent bg-surface',
+    contained: 'border-2 border-transparent bg-primary/10',
+}
+
+const variantFocusClasses: Record<TextFieldVariant, string> = {
+    outlined: 'focus-within:border-ring focus-within:bg-input-bg',
+    filled: 'focus-within:border-ring focus-within:bg-surface',
+    contained: 'focus-within:border-ring focus-within:bg-primary/15',
+}
+
+const variantHoverClasses: Record<TextFieldVariant, string> = {
+    outlined: 'hover:border-foreground/30',
+    filled: 'hover:bg-surface-elevated',
+    contained: 'hover:bg-primary/20',
 }
 
 const sizeClasses: Record<TextFieldSize, string> = {
@@ -135,6 +158,7 @@ function parseAmount(value: string): string {
 export function TextField({
     fieldType = 'text',
     size = 'md',
+    variant = 'outlined',
     label,
     helperText,
     error,
@@ -218,12 +242,13 @@ export function TextField({
     ].join(' ')
 
     const containerClasses = [
-        'flex items-center gap-2 rounded-md border bg-input-bg',
-        'transition-colors duration-normal',
+        'flex items-center gap-2 rounded-md transition-colors duration-normal',
         'focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-1',
+        variantClasses[variant],
+        variantFocusClasses[variant],
         hasError
             ? 'border-error focus-within:ring-error'
-            : 'border-input-border',
+            : variantHoverClasses[variant],
         disabled ? 'opacity-50 cursor-not-allowed' : '',
         sizeClasses[size],
         iconSizeClasses[size],
@@ -277,7 +302,7 @@ export function TextField({
 
             <div className={containerClasses}>
                 {startAdornment && (
-                    <span className="text-muted-foreground flex-shrink-0">
+                    <span className="text-muted-foreground shrink-0">
                         {startAdornment}
                     </span>
                 )}
@@ -303,7 +328,7 @@ export function TextField({
                 />
 
                 {actualEndAdornment && (
-                    <span className="text-muted-foreground flex-shrink-0">
+                    <span className="text-muted-foreground shrink-0">
                         {actualEndAdornment}
                     </span>
                 )}

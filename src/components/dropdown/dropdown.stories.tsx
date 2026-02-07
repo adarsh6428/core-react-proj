@@ -9,6 +9,10 @@ const meta = {
     tags: ['autodocs'],
     argTypes: {
         size: { control: 'select', options: ['sm', 'md', 'lg'] },
+        variant: {
+            control: 'radio',
+            options: ['outlined', 'filled', 'contained'],
+        },
     },
     decorators: [
         (Story) => (
@@ -79,6 +83,33 @@ export const Disabled: Story = {
         options: countries,
         placeholder: 'Select a country...',
         disabled: true,
+    },
+}
+
+export const Outlined: Story = {
+    args: {
+        label: 'Country',
+        options: countries,
+        placeholder: 'Outlined variant',
+        variant: 'outlined',
+    },
+}
+
+export const Filled: Story = {
+    args: {
+        label: 'Country',
+        options: countries,
+        placeholder: 'Filled variant',
+        variant: 'filled',
+    },
+}
+
+export const Contained: Story = {
+    args: {
+        label: 'Country',
+        options: countries,
+        placeholder: 'Contained variant',
+        variant: 'contained',
     },
 }
 

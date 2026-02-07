@@ -110,8 +110,9 @@ export function Menu({
             if (actionableIndices.length > 0) {
                 setActiveIndex(actionableIndices[0])
             }
+            update()
         }
-    }, [open, actionableIndices])
+    }, [open, actionableIndices, update])
 
     // Restore focus to trigger on close
     useEffect(() => {

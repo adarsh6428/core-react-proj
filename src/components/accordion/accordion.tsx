@@ -12,7 +12,8 @@ export interface AccordionItem {
 }
 
 export interface AccordionProps {
-    items: AccordionItem[]
+    items?: AccordionItem[]
+    children?: ReactNode
     /** 'single' allows one open at a time, 'multiple' allows many */
     type?: 'single' | 'multiple'
     value?: string | string[]
@@ -20,8 +21,28 @@ export interface AccordionProps {
     onChange?: (value: string | string[]) => void
 }
 
+export interface AccordionSectionProps {
+    value: string
+    children: ReactNode
+    disabled?: boolean
+}
+
+export interface AccordionTriggerProps {
+    children: ReactNode
+    disabled?: boolean
+    isOpen?: boolean
+    onClick?: () => void
+    onKeyDown?: (event: React.KeyboardEvent) => void
+}
+
+export interface AccordionContentProps {
+    children: ReactNode
+    isOpen?: boolean
+}
+
 export function Accordion({
     items,
+    children,
     type = 'single',
     value,
     defaultValue,
@@ -35,6 +56,21 @@ export function Accordion({
         onChange
     )
 
+    const toggle = useCallback(
+        (itemValue: string) => {
+            if (type === 'multiple') {
+                const currentArray = Array.isArray(current) ? current : []
+                const newValue = currentArray.includes(itemValue)
+                    ? currentArray.filter((v) => v !== itemValue)
+                    : [...currentArray, itemValue]
+                setCurrent(newValue)
+            } else {
+                setCurrent(current === itemValue ? '' : itemValue)
+            }
+        },
+        [current, type, setCurrent]
+    )
+
     const isOpen = useCallback(
         (itemValue: string): boolean => {
             if (type === 'multiple') {
@@ -45,23 +81,18 @@ export function Accordion({
         [current, type]
     )
 
-    const toggle = useCallback(
-        (itemValue: string) => {
-            if (type === 'multiple') {
-                const arr = Array.isArray(current) ? current : []
-                if (arr.includes(itemValue)) {
-                    setCurrent(arr.filter((v) => v !== itemValue))
-                } else {
-                    setCurrent([...arr, itemValue])
-                }
-            } else {
-                setCurrent(current === itemValue ? '' : itemValue)
-            }
-        },
-        [current, setCurrent, type]
-    )
+    // If children are provided, use them instead of items
+    if (children) {
+        return (
+            <div className="divide-y divide-border rounded-md border border-border">
+                {children}
+            </div>
+        )
+    }
 
     function handleKeyDown(event: React.KeyboardEvent, index: number) {
+        if (!items) return
+
         const triggers = items
             .map((item, i) => ({ index: i, disabled: item.disabled }))
             .filter((t) => !t.disabled)
@@ -109,7 +140,7 @@ export function Accordion({
 
     return (
         <div className="divide-y divide-border rounded-md border border-border">
-            {items.map((item, index) => (
+            {items?.map((item, index) => (
                 <AccordionPanel
                     key={item.value}
                     item={item}
@@ -188,6 +219,79 @@ function AccordionPanel({
                     <div className="px-4 pb-3 pt-0 text-sm text-muted-foreground">
                         {item.content}
                     </div>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+// New flexible components for custom accordion content
+export function AccordionSection({ children }: { children: ReactNode }) {
+    return (
+        <div className="divide-y divide-border border-b border-t first:border-t-0">
+            {children}
+        </div>
+    )
+}
+
+export function AccordionTrigger({
+    children,
+    disabled = false,
+    isOpen = false,
+    onClick,
+    onKeyDown,
+}: AccordionTriggerProps) {
+    return (
+        <h3>
+            <button
+                type="button"
+                disabled={disabled}
+                className={[
+                    'flex w-full items-center justify-between px-4 py-3 text-left text-sm font-medium text-foreground transition-colors',
+                    'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+                    disabled
+                        ? 'cursor-not-allowed text-disabled'
+                        : 'hover:bg-foreground/5',
+                ].join(' ')}
+                onClick={onClick}
+                onKeyDown={onKeyDown}
+                aria-expanded={isOpen}
+            >
+                {children}
+                <svg
+                    className={[
+                        'h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-normal',
+                        'motion-safe:transition-transform',
+                        isOpen ? 'rotate-180' : '',
+                    ].join(' ')}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                >
+                    <path d="M6 9l6 6 6-6" />
+                </svg>
+            </button>
+        </h3>
+    )
+}
+
+export function AccordionContent({
+    children,
+    isOpen = false,
+}: AccordionContentProps) {
+    return (
+        <div
+            role="region"
+            className={[
+                'grid transition-[grid-template-rows] duration-normal motion-safe:transition-[grid-template-rows]',
+                isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
+            ].join(' ')}
+        >
+            <div className="overflow-hidden">
+                <div className="px-4 pb-3 pt-0 text-sm text-muted-foreground">
+                    {children}
                 </div>
             </div>
         </div>

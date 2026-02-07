@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
-import { Textarea, TEXTAREA_SIZES } from './textarea'
+import { Textarea, TEXTAREA_SIZES, TEXTAREA_VARIANTS } from './textarea'
 
 const meta = {
     title: 'Components/Textarea',
@@ -11,6 +11,7 @@ const meta = {
     },
     argTypes: {
         size: { control: 'select', options: [...TEXTAREA_SIZES] },
+        variant: { control: 'radio', options: [...TEXTAREA_VARIANTS] },
         fullWidth: { control: 'boolean' },
         disabled: { control: 'boolean' },
         required: { control: 'boolean' },
@@ -87,7 +88,31 @@ export const AutoResize: Story = {
         label: 'Comments',
         placeholder: 'Type to see auto-resize...',
         autoResize: true,
-        helperText: 'This textarea grows as you type.',
+        maxRows: 5,
+    },
+}
+
+export const Outlined: Story = {
+    args: {
+        label: 'Description',
+        placeholder: 'Outlined variant',
+        variant: 'outlined',
+    },
+}
+
+export const Filled: Story = {
+    args: {
+        label: 'Description',
+        placeholder: 'Filled variant',
+        variant: 'filled',
+    },
+}
+
+export const Contained: Story = {
+    args: {
+        label: 'Description',
+        placeholder: 'Contained variant',
+        variant: 'contained',
     },
 }
 

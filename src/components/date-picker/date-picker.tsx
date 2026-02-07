@@ -1,65 +1,88 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useState, useCallback, useMemo, useRef, useEffect } from 'react'
 
 import { useControllable } from '@/hooks/use-controllable'
-import { useFloating } from '@/hooks/use-floating'
 import { useFocusTrap } from '@/hooks/use-focus-trap'
 import { useId } from '@/hooks/use-id'
 
+export type DatePickerView = 'day' | 'month' | 'year'
+export type DatePickerOrientation = 'portrait' | 'landscape'
+
 export interface DatePickerProps {
-    mode?: 'single' | 'range' | 'age'
-
-    value?: Date | null
-
-    rangeValue?: { start: Date; end: Date } | null
-
-    onChange?: (date: Date | null) => void
-
-    onRangeChange?: (range: { start: Date; end: Date } | null) => void
-
+    /** The label for the date picker */
     label?: string
-
+    /** The selected date value */
+    value?: Date | null
+    /** The default selected date when uncontrolled */
+    defaultValue?: Date | null
+    /** Callback when date changes */
+    onChange?: (date: Date | null) => void
+    /** Helper text to display below the input */
     helperText?: string
-
+    /** Error message to display */
     error?: string
-
-    size?: 'sm' | 'md' | 'lg'
-
-    minDate?: Date
-
-    maxDate?: Date
-
-    disabledDates?: (date: Date) => boolean
-
-    locale?: string
-
-    placeholder?: string
-
+    /** Whether the date picker is disabled */
     disabled?: boolean
-
+    /** Whether the date picker is read-only */
+    readOnly?: boolean
+    /** Form field name */
+    name?: string
+    /** Minimum selectable date */
+    minDate?: Date
+    /** Maximum selectable date */
+    maxDate?: Date
+    /** Disable specific dates */
+    shouldDisableDate?: (date: Date) => boolean
+    /** Locale for formatting */
+    locale?: string
+    /** Input placeholder */
+    placeholder?: string
+    /** Whether the input takes full width */
     fullWidth?: boolean
-
+    /** Size variant */
+    size?: 'sm' | 'md' | 'lg'
+    /** Available views */
+    views?: DatePickerView[]
+    /** View to open to initially */
+    openTo?: DatePickerView
+    /** Years display order */
+    yearsOrder?: 'asc' | 'desc'
+    /** Orientation */
+    orientation?: DatePickerOrientation
+    /** Whether the field is clearable */
+    clearable?: boolean
+    /** Additional CSS classes */
     className?: string
 }
+
+const DATE_PICKER_VIEWS = ['day', 'month', 'year'] as const
+const DATE_PICKER_SIZES = ['sm', 'md', 'lg'] as const
+const DATE_PICKER_ORIENTATIONS = ['portrait', 'landscape'] as const
 
 const sizeClasses = {
     sm: {
         input: 'px-3 py-1.5 text-sm',
         calendar: 'text-sm',
         dayButton: 'h-8 w-8 text-sm',
+        monthButton: 'h-10 px-3 text-sm',
+        yearButton: 'h-10 w-full text-sm',
     },
     md: {
         input: 'px-3 py-2 text-base',
         calendar: 'text-base',
         dayButton: 'h-10 w-10 text-base',
+        monthButton: 'h-12 px-4 text-base',
+        yearButton: 'h-12 w-full text-base',
     },
     lg: {
         input: 'px-4 py-3 text-lg',
         calendar: 'text-lg',
         dayButton: 'h-12 w-12 text-lg',
+        monthButton: 'h-14 px-5 text-lg',
+        yearButton: 'h-14 w-full text-lg',
     },
 }
 
-// Utility functions for date manipulation
+// Utility functions
 function isSameDay(a: Date, b: Date): boolean {
     return (
         a.getFullYear() === b.getFullYear() &&
@@ -87,11 +110,10 @@ function startOfWeek(date: Date, locale: string): Date {
     const day = result.getDay()
     const firstDayOfWeek =
         new Intl.DateTimeFormat(locale, { weekday: 'long' })
-            .format(new Date(2021, 0, 3)) // Jan 3, 2021 was a Sunday
+            .format(new Date(2021, 0, 3))
             .toLowerCase() === 'sunday'
             ? 0
-            : 1 // Simplified, should use locale-aware approach
-
+            : 1
     const diff = (day - firstDayOfWeek + 7) % 7
     result.setDate(result.getDate() - diff)
     return result
@@ -105,72 +127,45 @@ function formatDate(date: Date, locale: string): string {
     }).format(date)
 }
 
-function formatRange(start: Date, end: Date, locale: string): string {
-    const formatter = new Intl.DateTimeFormat(locale, {
+function formatMonth(date: Date, locale: string): string {
+    return new Intl.DateTimeFormat(locale, {
+        month: 'long',
         year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-    })
-    return `${formatter.format(start)} - ${formatter.format(end)}`
+    }).format(date)
 }
 
-function calculateAge(birthDate: Date): string {
-    const today = new Date()
-    let years = today.getFullYear() - birthDate.getFullYear()
-    let months = today.getMonth() - birthDate.getMonth()
-    let days = today.getDate() - birthDate.getDate()
-
-    if (days < 0) {
-        months--
-        const lastMonth = new Date(today.getFullYear(), today.getMonth(), 0)
-        days += lastMonth.getDate()
-    }
-
-    if (months < 0) {
-        years--
-        months += 12
-    }
-
-    const parts = []
-    if (years > 0) parts.push(`${years} year${years !== 1 ? 's' : ''}`)
-    if (months > 0) parts.push(`${months} month${months !== 1 ? 's' : ''}`)
-    if (days > 0 || parts.length === 0)
-        parts.push(`${days} day${days !== 1 ? 's' : ''}`)
-
-    return parts.join(', ')
-}
-
-function CalendarGrid({
+// Day View Component
+function DayView({
     currentMonth,
     selectedDate,
-    selectedRange,
     minDate,
     maxDate,
-    disabledDates,
+    shouldDisableDate,
     locale,
     onDateSelect,
-    size = 'md',
+    onMonthChange,
+    size,
 }: {
     currentMonth: Date
     selectedDate?: Date | null
-    selectedRange?: { start: Date; end: Date } | null
     minDate?: Date
     maxDate?: Date
-    disabledDates?: (date: Date) => boolean
+    shouldDisableDate?: (date: Date) => boolean
     locale: string
     onDateSelect: (date: Date) => void
-    size?: 'sm' | 'md' | 'lg'
+    onMonthChange: (date: Date) => void
+    size: 'sm' | 'md' | 'lg'
 }) {
     const monthStart = startOfMonth(currentMonth)
     const calendarStart = startOfWeek(monthStart, locale)
     const calendarEnd = new Date(calendarStart)
-    calendarEnd.setDate(calendarEnd.getDate() + 41) // 6 weeks
+    calendarEnd.setDate(calendarStart.getDate() + 41)
 
     const weekDays = useMemo(() => {
         const days = []
         const formatter = new Intl.DateTimeFormat(locale, { weekday: 'short' })
         for (let i = 0; i < 7; i++) {
-            const date = new Date(2021, 0, 3 + i) // Start from Sunday
+            const date = new Date(2021, 0, 3 + i)
             days.push(formatter.format(date))
         }
         return days
@@ -180,41 +175,65 @@ function CalendarGrid({
         (date: Date) => {
             if (minDate && date < minDate) return true
             if (maxDate && date > maxDate) return true
-            if (disabledDates && disabledDates(date)) return true
+            if (shouldDisableDate?.(date)) return true
             return false
         },
-        [minDate, maxDate, disabledDates]
-    )
-
-    const isDateSelected = useCallback(
-        (date: Date) => {
-            if (selectedDate && isSameDay(date, selectedDate)) return true
-            if (selectedRange) {
-                if (
-                    isSameDay(date, selectedRange.start) ||
-                    isSameDay(date, selectedRange.end)
-                )
-                    return true
-                if (date > selectedRange.start && date < selectedRange.end)
-                    return true
-            }
-            return false
-        },
-        [selectedDate, selectedRange]
-    )
-
-    const isDateInRange = useCallback(
-        (date: Date) => {
-            if (!selectedRange) return false
-            return date > selectedRange.start && date < selectedRange.end
-        },
-        [selectedRange]
+        [minDate, maxDate, shouldDisableDate]
     )
 
     const classes = sizeClasses[size]
 
     return (
-        <div className={`p-2 ${classes.calendar}`}>
+        <div className={`p-3 ${classes.calendar}`}>
+            {/* Month header */}
+            <div className="flex items-center justify-between mb-4">
+                <button
+                    type="button"
+                    onClick={() => onMonthChange(addMonths(currentMonth, -1))}
+                    className="p-2 rounded-md hover:bg-surface-elevated transition-all duration-fast hover:shadow-sm"
+                    aria-label="Previous month"
+                >
+                    <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                    >
+                        <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M15 19l-7-7 7-7"
+                        />
+                    </svg>
+                </button>
+
+                <div className="font-medium text-foreground">
+                    {formatMonth(currentMonth, locale)}
+                </div>
+
+                <button
+                    type="button"
+                    onClick={() => onMonthChange(addMonths(currentMonth, 1))}
+                    className="p-2 rounded-md hover:bg-surface-elevated transition-all duration-fast hover:shadow-sm"
+                    aria-label="Next month"
+                >
+                    <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                    >
+                        <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M9 5l7 7-7 7"
+                        />
+                    </svg>
+                </button>
+            </div>
+
             {/* Week day headers */}
             <div className="grid grid-cols-7 gap-1 mb-2">
                 {weekDays.map((day) => (
@@ -234,10 +253,10 @@ function CalendarGrid({
                     date.setDate(calendarStart.getDate() + i)
 
                     const isCurrentMonth = isSameMonth(date, currentMonth)
-                    const isSelected = isDateSelected(date)
-                    const isInRange = isDateInRange(date)
-                    const isDisabled = isDateDisabled(date)
+                    const isSelected =
+                        selectedDate && isSameDay(date, selectedDate)
                     const isToday = isSameDay(date, new Date())
+                    const isDisabled = isDateDisabled(date)
 
                     return (
                         <button
@@ -252,17 +271,14 @@ function CalendarGrid({
                                     ? 'text-foreground'
                                     : 'text-muted-foreground/50',
                                 isSelected
-                                    ? 'bg-primary text-primary-foreground border-primary'
+                                    ? 'bg-primary/10 border-2 border-primary text-primary font-bold rounded-full'
                                     : 'border-transparent',
-                                isInRange && !isSelected
-                                    ? 'bg-primary/20 border-primary/40'
-                                    : '',
                                 isToday && !isSelected
-                                    ? 'border-input-border bg-surface'
+                                    ? 'border-2 border-input-border bg-surface font-medium'
                                     : '',
                                 isDisabled
                                     ? 'cursor-not-allowed opacity-50'
-                                    : 'hover:bg-surface-elevated cursor-pointer',
+                                    : 'hover:bg-surface-elevated hover:border-surface-border hover:shadow-sm cursor-pointer',
                             ]
                                 .filter(Boolean)
                                 .join(' ')}
@@ -273,7 +289,7 @@ function CalendarGrid({
                                 month: 'long',
                                 day: 'numeric',
                             }).format(date)}
-                            aria-pressed={isSelected}
+                            aria-pressed={isSelected ? true : undefined}
                             aria-disabled={isDisabled}
                         >
                             {date.getDate()}
@@ -285,39 +301,311 @@ function CalendarGrid({
     )
 }
 
-export function DatePicker({
-    mode = 'single',
-    value,
-    rangeValue,
-    onChange,
-    onRangeChange,
-    label,
-    helperText,
-    error,
-    size = 'md',
+// Month View Component
+function MonthView({
+    currentYear,
+    selectedDate,
     minDate,
     maxDate,
-    disabledDates,
-    locale = typeof navigator !== 'undefined' ? navigator.language : 'en-US',
-    placeholder = 'Select date',
+    locale,
+    onDateSelect,
+    onYearChange,
+    size,
+}: {
+    currentYear: number
+    selectedDate?: Date | null
+    minDate?: Date
+    maxDate?: Date
+    locale: string
+    onDateSelect: (date: Date) => void
+    onYearChange: (year: number) => void
+    size: 'sm' | 'md' | 'lg'
+}) {
+    const months = useMemo(() => {
+        const formatter = new Intl.DateTimeFormat(locale, { month: 'long' })
+        return Array.from({ length: 12 }, (_, i) => ({
+            name: formatter.format(new Date(2000, i, 1)),
+            value: i,
+        }))
+    }, [locale])
+
+    const isMonthDisabled = useCallback(
+        (month: number) => {
+            const date = new Date(currentYear, month, 1)
+            if (minDate && date < startOfMonth(minDate)) return true
+            if (maxDate && date > startOfMonth(maxDate)) return true
+            return false
+        },
+        [currentYear, minDate, maxDate]
+    )
+
+    const classes = sizeClasses[size]
+
+    return (
+        <div className={`p-3 ${classes.calendar}`}>
+            {/* Year header */}
+            <div className="flex items-center justify-between mb-4">
+                <button
+                    type="button"
+                    onClick={() => onYearChange(currentYear - 1)}
+                    className="p-2 rounded-md hover:bg-surface-elevated transition-all duration-fast hover:shadow-sm"
+                    aria-label="Previous year"
+                >
+                    <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                    >
+                        <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M15 19l-7-7 7-7"
+                        />
+                    </svg>
+                </button>
+
+                <div className="font-medium text-foreground">{currentYear}</div>
+
+                <button
+                    type="button"
+                    onClick={() => onYearChange(currentYear + 1)}
+                    className="p-2 rounded-md hover:bg-surface-elevated transition-all duration-fast hover:shadow-sm"
+                    aria-label="Next year"
+                >
+                    <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                    >
+                        <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M9 5l7 7-7 7"
+                        />
+                    </svg>
+                </button>
+            </div>
+
+            {/* Months grid */}
+            <div className="grid grid-cols-3 gap-2">
+                {months.map((month) => {
+                    const isSelected =
+                        selectedDate &&
+                        selectedDate.getFullYear() === currentYear &&
+                        selectedDate.getMonth() === month.value
+                    const isDisabled = isMonthDisabled(month.value)
+
+                    return (
+                        <button
+                            key={month.value}
+                            type="button"
+                            disabled={isDisabled}
+                            className={[
+                                classes.monthButton,
+                                'rounded-md border transition-all duration-fast',
+                                'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
+                                isSelected
+                                    ? 'bg-primary/10 border-2 border-primary text-primary font-bold rounded-full'
+                                    : 'border-transparent',
+                                isDisabled
+                                    ? 'cursor-not-allowed opacity-50'
+                                    : 'hover:bg-surface-elevated hover:border-surface-border hover:shadow-sm cursor-pointer',
+                            ]
+                                .filter(Boolean)
+                                .join(' ')}
+                            onClick={() =>
+                                !isDisabled &&
+                                onDateSelect(
+                                    new Date(currentYear, month.value, 1)
+                                )
+                            }
+                            aria-label={month.name}
+                            aria-pressed={isSelected || undefined}
+                            aria-disabled={isDisabled}
+                        >
+                            {month.name}
+                        </button>
+                    )
+                })}
+            </div>
+        </div>
+    )
+}
+
+// Year View Component
+function YearView({
+    currentDecade,
+    selectedDate,
+    minDate,
+    maxDate,
+    yearsOrder,
+    onDateSelect,
+    onDecadeChange,
+    size,
+}: {
+    currentDecade: number
+    selectedDate?: Date | null
+    minDate?: Date
+    maxDate?: Date
+    yearsOrder: 'asc' | 'desc'
+    onDateSelect: (date: Date) => void
+    onDecadeChange: (decade: number) => void
+    size: 'sm' | 'md' | 'lg'
+}) {
+    const years = useMemo(() => {
+        const startYear = currentDecade
+        const yearArray = Array.from({ length: 10 }, (_, i) => startYear + i)
+        return yearsOrder === 'desc' ? yearArray.reverse() : yearArray
+    }, [currentDecade, yearsOrder])
+
+    const isYearDisabled = useCallback(
+        (year: number) => {
+            const date = new Date(year, 0, 1)
+            if (minDate && date < minDate) return true
+            if (maxDate && date > maxDate) return true
+            return false
+        },
+        [minDate, maxDate]
+    )
+
+    const classes = sizeClasses[size]
+
+    return (
+        <div className={`p-3 ${classes.calendar}`}>
+            {/* Decade header */}
+            <div className="flex items-center justify-between mb-4">
+                <button
+                    type="button"
+                    onClick={() => onDecadeChange(currentDecade - 10)}
+                    className="p-2 rounded-md hover:bg-surface-elevated transition-all duration-fast hover:shadow-sm"
+                    aria-label="Previous decade"
+                >
+                    <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                    >
+                        <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M15 19l-7-7 7-7"
+                        />
+                    </svg>
+                </button>
+
+                <div className="font-medium text-foreground">
+                    {yearsOrder === 'desc' ? years[years.length - 1] : years[0]}{' '}
+                    -{' '}
+                    {yearsOrder === 'desc' ? years[0] : years[years.length - 1]}
+                </div>
+
+                <button
+                    type="button"
+                    onClick={() => onDecadeChange(currentDecade + 10)}
+                    className="p-2 rounded-md hover:bg-surface-elevated transition-all duration-fast hover:shadow-sm"
+                    aria-label="Next decade"
+                >
+                    <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                    >
+                        <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M9 5l7 7-7 7"
+                        />
+                    </svg>
+                </button>
+            </div>
+
+            {/* Years grid */}
+            <div className="grid grid-cols-2 gap-2">
+                {years.map((year) => {
+                    const isSelected =
+                        selectedDate && selectedDate.getFullYear() === year
+                    const isDisabled = isYearDisabled(year)
+
+                    return (
+                        <button
+                            key={year}
+                            type="button"
+                            disabled={isDisabled}
+                            className={[
+                                classes.yearButton,
+                                'rounded-md border transition-all duration-fast',
+                                'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
+                                isSelected
+                                    ? 'bg-primary/10 border-2 border-primary text-primary font-bold rounded-full'
+                                    : 'border-transparent',
+                                isDisabled
+                                    ? 'cursor-not-allowed opacity-50'
+                                    : 'hover:bg-surface-elevated hover:border-surface-border hover:shadow-sm cursor-pointer',
+                            ]
+                                .filter(Boolean)
+                                .join(' ')}
+                            onClick={() =>
+                                !isDisabled &&
+                                onDateSelect(new Date(year, 0, 1))
+                            }
+                            aria-label={`${year}`}
+                            aria-pressed={isSelected || undefined}
+                            aria-disabled={isDisabled}
+                        >
+                            {year}
+                        </button>
+                    )
+                })}
+            </div>
+        </div>
+    )
+}
+
+export function DatePicker({
+    label,
+    value,
+    defaultValue,
+    onChange,
+    helperText,
+    error,
     disabled = false,
+    readOnly = false,
+    name,
+    minDate,
+    maxDate,
+    shouldDisableDate,
+    locale = typeof navigator !== 'undefined' ? navigator.language : 'en-US',
+    placeholder = 'MM/DD/YYYY',
     fullWidth = false,
+    size = 'md',
+    views = ['day', 'month', 'year'],
+    openTo = 'day',
+    yearsOrder = 'asc',
+    orientation = 'portrait',
+    clearable = false,
     className = '',
 }: DatePickerProps) {
     const [isOpen, setIsOpen] = useState(false)
+    const [currentView, setCurrentView] = useState<DatePickerView>(openTo)
     const [currentMonth, setCurrentMonth] = useState(new Date())
-    const [rangeStart, setRangeStart] = useState<Date | null>(null)
+    const [currentYear, setCurrentYear] = useState(new Date().getFullYear())
+    const [currentDecade, setCurrentDecade] = useState(
+        Math.floor(new Date().getFullYear() / 10) * 10
+    )
 
     // Handle controlled/uncontrolled state
     const [selectedDate, setSelectedDate] = useControllable(
-        value,
-        null,
+        value || null,
+        defaultValue || null,
         onChange
-    )
-    const [selectedRange, setSelectedRange] = useControllable(
-        rangeValue,
-        null,
-        onRangeChange
     )
 
     const inputId = useId(undefined, 'date-picker-input')
@@ -326,10 +614,28 @@ export function DatePicker({
 
     const inputRef = useRef<HTMLInputElement>(null)
     const calendarRef = useRef<HTMLDivElement>(null)
+    const [position, setPosition] = useState({ x: 0, y: 0 })
 
-    const { x, y, update } = useFloating(inputRef, calendarRef, {
-        placement: 'bottom-start',
-    })
+    // Simple positioning function
+    const updatePosition = useCallback(() => {
+        if (!inputRef.current || !calendarRef.current) return
+
+        const inputRect = inputRef.current.getBoundingClientRect()
+        const calendarRect = calendarRef.current.getBoundingClientRect()
+
+        // Position calendar below the input
+        const x = inputRect.left
+        const y = inputRect.bottom + 4 // 4px offset
+
+        // Ensure calendar stays within viewport
+        const maxX = window.innerWidth - calendarRect.width - 8
+        const maxY = window.innerHeight - calendarRect.height - 8
+
+        setPosition({
+            x: Math.min(x, maxX),
+            y: Math.min(y, maxY),
+        })
+    }, [])
 
     // Focus trap for calendar
     useFocusTrap(calendarRef, isOpen)
@@ -352,65 +658,88 @@ export function DatePicker({
     // Update floating position when opening
     useEffect(() => {
         if (isOpen) {
-            update()
+            updatePosition()
         }
-    }, [isOpen, update])
+    }, [isOpen, updatePosition])
+
+    // Handle scroll/resize
+    useEffect(() => {
+        if (!isOpen) return
+
+        function handleUpdate() {
+            updatePosition()
+        }
+
+        window.addEventListener('scroll', handleUpdate, true)
+        window.addEventListener('resize', handleUpdate)
+        return () => {
+            window.removeEventListener('scroll', handleUpdate, true)
+            window.removeEventListener('resize', handleUpdate)
+        }
+    }, [isOpen, updatePosition])
 
     // Format display value
     const displayValue = useMemo(() => {
-        if (mode === 'range' && selectedRange) {
-            return formatRange(selectedRange.start, selectedRange.end, locale)
-        }
-        if (mode === 'single' && selectedDate) {
-            return formatDate(selectedDate, locale)
-        }
-        if (mode === 'age' && selectedDate) {
+        if (selectedDate) {
             return formatDate(selectedDate, locale)
         }
         return ''
-    }, [mode, selectedDate, selectedRange, locale])
+    }, [selectedDate, locale])
 
     // Handle date selection
     const handleDateSelect = useCallback(
         (date: Date) => {
-            if (mode === 'single' || mode === 'age') {
-                setSelectedDate(date)
+            setSelectedDate(date)
+
+            // Navigate to next view if available
+            const viewIndex = views.indexOf(currentView)
+            if (viewIndex < views.length - 1) {
+                setCurrentView(views[viewIndex + 1])
+            } else {
                 setIsOpen(false)
-            } else if (mode === 'range') {
-                if (!rangeStart || (rangeStart && date < rangeStart)) {
-                    setRangeStart(date)
-                } else {
-                    const newRange = { start: rangeStart, end: date }
-                    setSelectedRange(newRange)
-                    setRangeStart(null)
-                    setIsOpen(false)
-                }
             }
         },
-        [mode, rangeStart, setSelectedDate, setSelectedRange]
+        [currentView, views, setSelectedDate]
     )
 
     // Handle month navigation
-    const handlePreviousMonth = useCallback(() => {
-        setCurrentMonth((prev) => addMonths(prev, -1))
+    const handleMonthChange = useCallback((month: Date) => {
+        setCurrentMonth(month)
+        setCurrentYear(month.getFullYear())
     }, [])
 
-    const handleNextMonth = useCallback(() => {
-        setCurrentMonth((prev) => addMonths(prev, 1))
+    // Handle year navigation
+    const handleYearChange = useCallback(
+        (year: number) => {
+            setCurrentYear(year)
+            setCurrentMonth(new Date(year, currentMonth.getMonth(), 1))
+        },
+        [currentMonth]
+    )
+
+    // Handle decade navigation
+    const handleDecadeChange = useCallback((decade: number) => {
+        setCurrentDecade(decade)
     }, [])
 
-    // Reset to current month when opening
+    // Handle clear
+    const handleClear = useCallback(() => {
+        setSelectedDate(null)
+    }, [setSelectedDate])
+
+    // Reset view states when opening
     useEffect(() => {
-        if (isOpen) {
-            if (mode === 'single' && selectedDate) {
-                setCurrentMonth(selectedDate)
-            } else if (mode === 'range' && selectedRange?.start) {
-                setCurrentMonth(selectedRange.start)
-            } else {
-                setCurrentMonth(new Date())
-            }
+        if (isOpen && selectedDate) {
+            setCurrentMonth(selectedDate)
+            setCurrentYear(selectedDate.getFullYear())
+            setCurrentDecade(Math.floor(selectedDate.getFullYear() / 10) * 10)
+        } else if (isOpen) {
+            const now = new Date()
+            setCurrentMonth(now)
+            setCurrentYear(now.getFullYear())
+            setCurrentDecade(Math.floor(now.getFullYear() / 10) * 10)
         }
-    }, [isOpen, mode, selectedDate, selectedRange])
+    }, [isOpen, selectedDate])
 
     const classes = sizeClasses[size]
 
@@ -431,19 +760,21 @@ export function DatePicker({
                     ref={inputRef}
                     id={inputId}
                     type="text"
+                    name={name}
                     value={displayValue}
                     placeholder={placeholder}
                     disabled={disabled}
-                    readOnly
-                    onClick={() => !disabled && setIsOpen(!isOpen)}
+                    readOnly={readOnly}
+                    onClick={() => !disabled && !readOnly && setIsOpen(!isOpen)}
                     className={[
                         'w-full rounded-md border bg-input-bg text-foreground placeholder:text-muted-foreground',
                         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                         'transition-colors duration-fast',
                         error ? 'border-error' : 'border-input-border',
-                        disabled
+                        disabled || readOnly
                             ? 'cursor-not-allowed opacity-50'
                             : 'cursor-pointer',
+                        selectedDate ? 'font-medium' : '',
                         classes.input,
                     ]
                         .filter(Boolean)
@@ -473,6 +804,30 @@ export function DatePicker({
                         />
                     </svg>
                 </div>
+
+                {/* Clear button */}
+                {clearable && selectedDate && !disabled && !readOnly && (
+                    <button
+                        type="button"
+                        onClick={handleClear}
+                        className="absolute right-8 top-1/2 -translate-y-1/2 p-1 rounded-md hover:bg-surface-elevated transition-colors"
+                        aria-label="Clear date"
+                    >
+                        <svg
+                            className="w-3 h-3 text-muted-foreground"
+                            fill="none"
+                            stroke="currentColor"
+                            viewBox="0 0 24 24"
+                        >
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M6 18L18 6M6 6l12 12"
+                            />
+                        </svg>
+                    </button>
+                )}
             </div>
 
             {(helperText || error) && (
@@ -484,21 +839,14 @@ export function DatePicker({
                 </div>
             )}
 
-            {/* Age display */}
-            {mode === 'age' && selectedDate && (
-                <div className="mt-2 text-sm text-muted-foreground">
-                    Age: {calculateAge(selectedDate)}
-                </div>
-            )}
-
             {/* Calendar popup */}
             {isOpen && (
                 <div
                     ref={calendarRef}
                     style={{
                         position: 'fixed',
-                        left: x,
-                        top: y,
+                        left: position.x,
+                        top: position.y,
                         zIndex: 50,
                     }}
                 >
@@ -507,83 +855,68 @@ export function DatePicker({
                         role="dialog"
                         aria-modal="true"
                         aria-label="Choose date"
-                        className="rounded-lg border bg-surface shadow-lg border-input-border"
+                        className={`rounded-lg border bg-surface shadow-lg border-input-border ${
+                            orientation === 'landscape' ? 'flex' : ''
+                        }`}
                     >
-                        {/* Calendar header */}
-                        <div className="flex items-center justify-between p-3 border-b border-input-border">
-                            <button
-                                type="button"
-                                onClick={handlePreviousMonth}
-                                className="p-1 rounded-md hover:bg-surface-elevated transition-colors"
-                                aria-label="Previous month"
-                            >
-                                <svg
-                                    className="w-4 h-4"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M15 19l-7-7 7-7"
-                                    />
-                                </svg>
-                            </button>
+                        {currentView === 'day' && (
+                            <DayView
+                                currentMonth={currentMonth}
+                                selectedDate={selectedDate}
+                                minDate={minDate}
+                                maxDate={maxDate}
+                                shouldDisableDate={shouldDisableDate}
+                                locale={locale}
+                                onDateSelect={handleDateSelect}
+                                onMonthChange={handleMonthChange}
+                                size={size}
+                            />
+                        )}
 
-                            <div className="font-medium text-foreground">
-                                {new Intl.DateTimeFormat(locale, {
-                                    year: 'numeric',
-                                    month: 'long',
-                                }).format(currentMonth)}
-                            </div>
+                        {currentView === 'month' && (
+                            <MonthView
+                                currentYear={currentYear}
+                                selectedDate={selectedDate}
+                                minDate={minDate}
+                                maxDate={maxDate}
+                                locale={locale}
+                                onDateSelect={handleDateSelect}
+                                onYearChange={handleYearChange}
+                                size={size}
+                            />
+                        )}
 
-                            <button
-                                type="button"
-                                onClick={handleNextMonth}
-                                className="p-1 rounded-md hover:bg-surface-elevated transition-colors"
-                                aria-label="Next month"
-                            >
-                                <svg
-                                    className="w-4 h-4"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth={2}
-                                        d="M9 5l7 7-7 7"
-                                    />
-                                </svg>
-                            </button>
-                        </div>
+                        {currentView === 'year' && (
+                            <YearView
+                                currentDecade={currentDecade}
+                                selectedDate={selectedDate}
+                                minDate={minDate}
+                                maxDate={maxDate}
+                                yearsOrder={yearsOrder}
+                                onDateSelect={handleDateSelect}
+                                onDecadeChange={handleDecadeChange}
+                                size={size}
+                            />
+                        )}
 
-                        {/* Calendar grid */}
-                        <CalendarGrid
-                            currentMonth={currentMonth}
-                            selectedDate={
-                                mode === 'single' || mode === 'age'
-                                    ? selectedDate
-                                    : undefined
-                            }
-                            selectedRange={
-                                mode === 'range' ? selectedRange : undefined
-                            }
-                            minDate={minDate}
-                            maxDate={maxDate}
-                            disabledDates={disabledDates}
-                            locale={locale}
-                            onDateSelect={handleDateSelect}
-                            size={size}
-                        />
-
-                        {/* Range selection hint */}
-                        {mode === 'range' && rangeStart && !selectedRange && (
-                            <div className="px-3 py-2 border-t border-input-border text-sm text-muted-foreground">
-                                Select end date
+                        {/* View navigation */}
+                        {views.length > 1 && (
+                            <div className="flex justify-center p-2 border-t border-input-border gap-1">
+                                {views.map((view) => (
+                                    <button
+                                        key={view}
+                                        type="button"
+                                        onClick={() => setCurrentView(view)}
+                                        className={`px-3 py-1 text-xs rounded-md transition-all duration-fast font-medium ${
+                                            currentView === view
+                                                ? 'bg-primary text-primary-foreground shadow-sm'
+                                                : 'hover:bg-surface-elevated text-muted-foreground hover:text-foreground'
+                                        }`}
+                                    >
+                                        {view.charAt(0).toUpperCase() +
+                                            view.slice(1)}
+                                    </button>
+                                ))}
                             </div>
                         )}
                     </div>
@@ -592,3 +925,5 @@ export function DatePicker({
         </div>
     )
 }
+
+export { DATE_PICKER_VIEWS, DATE_PICKER_SIZES, DATE_PICKER_ORIENTATIONS }
