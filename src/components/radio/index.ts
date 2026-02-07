@@ -4,5 +4,6 @@ export type {
     RadioOption,
     RadioSize,
     RadioOrientation,
+    RadioVariant,
 } from './radio'
-export { RADIO_SIZES, RADIO_ORIENTATIONS } from './radio'
+export { RADIO_SIZES, RADIO_ORIENTATIONS, RADIO_VARIANTS } from './radio'

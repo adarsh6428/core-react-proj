@@ -32,11 +32,31 @@ export interface DropdownProps {
 
     size?: 'sm' | 'md' | 'lg'
 
+    variant?: 'outlined' | 'filled' | 'contained'
+
     disabled?: boolean
 
     fullWidth?: boolean
 
     className?: string
+}
+
+const triggerVariantClasses: Record<string, string> = {
+    outlined: 'border border-input-border bg-input-bg',
+    filled: 'border-2 border-transparent bg-surface',
+    contained: 'border-2 border-transparent bg-primary/10',
+}
+
+const triggerVariantFocusClasses: Record<string, string> = {
+    outlined: 'focus-visible:border-ring focus-visible:bg-input-bg',
+    filled: 'focus-visible:border-ring focus-visible:bg-surface',
+    contained: 'focus-visible:border-ring focus-visible:bg-primary/15',
+}
+
+const triggerVariantHoverClasses: Record<string, string> = {
+    outlined: 'hover:border-foreground/30',
+    filled: 'hover:bg-surface-elevated',
+    contained: 'hover:bg-primary/20',
 }
 
 const triggerSizeClasses: Record<string, string> = {
@@ -61,6 +81,7 @@ export function Dropdown({
     helperText,
     error,
     size = 'md',
+    variant = 'outlined',
     disabled = false,
     fullWidth = false,
     className = '',
@@ -269,12 +290,13 @@ export function Dropdown({
                 aria-controls={open ? listboxId : undefined}
                 disabled={disabled}
                 className={[
-                    'flex w-full items-center justify-between rounded-md border',
-                    'bg-input-bg text-left transition-colors',
+                    'flex w-full items-center justify-between rounded-md transition-colors',
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                    triggerVariantClasses[variant],
+                    triggerVariantFocusClasses[variant],
                     error
                         ? 'border-error'
-                        : 'border-input-border hover:border-foreground/30',
+                        : triggerVariantHoverClasses[variant],
                     disabled
                         ? 'cursor-not-allowed opacity-50'
                         : 'cursor-pointer',

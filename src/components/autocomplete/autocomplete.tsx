@@ -29,6 +29,8 @@ export interface AutocompleteProps {
 
     size?: 'sm' | 'md' | 'lg'
 
+    variant?: 'outlined' | 'filled' | 'contained'
+
     disabled?: boolean
 
     fullWidth?: boolean
@@ -36,6 +38,24 @@ export interface AutocompleteProps {
     noResultsText?: string
 
     className?: string
+}
+
+const inputVariantClasses: Record<string, string> = {
+    outlined: 'border border-input-border bg-input-bg',
+    filled: 'border-2 border-transparent bg-surface',
+    contained: 'border-2 border-transparent bg-primary/10',
+}
+
+const inputVariantFocusClasses: Record<string, string> = {
+    outlined: 'focus:border-ring focus:bg-input-bg',
+    filled: 'focus:border-ring focus:bg-surface',
+    contained: 'focus:border-ring focus:bg-primary/15',
+}
+
+const inputVariantHoverClasses: Record<string, string> = {
+    outlined: 'hover:border-foreground/30',
+    filled: 'hover:bg-surface-elevated',
+    contained: 'hover:bg-primary/20',
 }
 
 const inputSizeClasses: Record<string, string> = {
@@ -81,6 +101,7 @@ export function Autocomplete({
     helperText,
     error,
     size = 'md',
+    variant = 'outlined',
     disabled = false,
     fullWidth = false,
     noResultsText = 'No results found',
@@ -290,12 +311,13 @@ export function Autocomplete({
                     placeholder={placeholder}
                     disabled={disabled}
                     className={[
-                        'w-full rounded-md border',
-                        'bg-input-bg text-foreground transition-colors',
+                        'w-full rounded-md transition-colors',
                         'focus:outline-2 focus:outline-offset-2 focus:outline-ring',
+                        inputVariantClasses[variant],
+                        inputVariantFocusClasses[variant],
                         error
                             ? 'border-error'
-                            : 'border-input-border hover:border-foreground/30',
+                            : inputVariantHoverClasses[variant],
                         disabled ? 'cursor-not-allowed opacity-50' : '',
                         inputSizeClasses[size],
                     ]

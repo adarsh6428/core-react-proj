@@ -11,11 +11,16 @@ import { useId } from '@/hooks/use-id'
 export const TEXTAREA_SIZES = ['sm', 'md', 'lg'] as const
 export type TextareaSize = (typeof TEXTAREA_SIZES)[number]
 
+export const TEXTAREA_VARIANTS = ['outlined', 'filled', 'contained'] as const
+export type TextareaVariant = (typeof TEXTAREA_VARIANTS)[number]
+
 export interface TextareaProps extends Omit<
     TextareaHTMLAttributes<HTMLTextAreaElement>,
     'size'
 > {
     size?: TextareaSize
+
+    variant?: TextareaVariant
 
     label?: string
 
@@ -30,6 +35,24 @@ export interface TextareaProps extends Omit<
     showCount?: boolean
 
     fullWidth?: boolean
+}
+
+const variantClasses: Record<TextareaVariant, string> = {
+    outlined: 'border border-input-border bg-input-bg',
+    filled: 'border-2 border-transparent bg-surface',
+    contained: 'border-2 border-transparent bg-primary/10',
+}
+
+const variantFocusClasses: Record<TextareaVariant, string> = {
+    outlined: 'focus-within:border-ring focus-within:bg-input-bg',
+    filled: 'focus-within:border-ring focus-within:bg-surface',
+    contained: 'focus-within:border-ring focus-within:bg-primary/15',
+}
+
+const variantHoverClasses: Record<TextareaVariant, string> = {
+    outlined: 'hover:border-foreground/30',
+    filled: 'hover:bg-surface-elevated',
+    contained: 'hover:bg-primary/20',
 }
 
 const sizeClasses: Record<TextareaSize, string> = {
@@ -59,6 +82,7 @@ const paddingYMap: Record<TextareaSize, number> = {
 
 export function Textarea({
     size = 'md',
+    variant = 'outlined',
     label,
     helperText,
     error,
@@ -133,12 +157,13 @@ export function Textarea({
     ].join(' ')
 
     const containerClasses = [
-        'flex flex-col rounded-md border bg-input-bg',
-        'transition-colors duration-normal',
+        'flex flex-col rounded-md transition-colors duration-normal',
         'focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-1',
+        variantClasses[variant],
+        variantFocusClasses[variant],
         hasError
             ? 'border-error focus-within:ring-error'
-            : 'border-input-border',
+            : variantHoverClasses[variant],
         disabled ? 'opacity-50 cursor-not-allowed' : '',
         sizeClasses[size],
     ]

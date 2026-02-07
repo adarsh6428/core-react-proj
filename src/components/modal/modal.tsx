@@ -26,7 +26,7 @@ const sizeClasses: Record<string, string> = {
     sm: 'max-w-sm',
     md: 'max-w-lg',
     lg: 'max-w-3xl',
-    fullscreen: 'max-w-none m-0 h-screen w-screen rounded-none',
+    fullscreen: '', // Handled separately in conditional logic
 }
 
 export function Modal({
@@ -106,7 +106,9 @@ export function Modal({
                 className={[
                     'relative w-full bg-surface shadow-xl',
                     'flex flex-col',
-                    size !== 'fullscreen' && 'mx-4 max-h-[85vh] rounded-lg',
+                    size === 'fullscreen'
+                        ? 'm-0 h-screen w-screen rounded-none'
+                        : 'mx-4 max-h-[85vh] rounded-lg',
                     sizeClasses[size],
                 ]
                     .filter(Boolean)
