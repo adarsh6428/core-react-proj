@@ -1,12 +1,12 @@
-import axios, { type AxiosError, type AxiosResponse, type InternalAxiosRequestConfig } from 'axios'
+import axios, {
+    type AxiosError,
+    type AxiosResponse,
+    type InternalAxiosRequestConfig,
+} from 'axios'
 
 // Create axios instance with base configuration
 export const api = axios.create({
     baseURL: 'https://fakestoreapi.com',
-    timeout: 10000,
-    headers: {
-        'Content-Type': 'application/json',
-    },
 })
 
 // Request interceptor

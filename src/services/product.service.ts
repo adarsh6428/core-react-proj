@@ -1,4 +1,4 @@
-import { api } from './api'
+import { api } from './http-client'
 
 // Product type based on Fake Store API response
 export interface Product {
