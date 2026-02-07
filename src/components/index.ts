@@ -61,6 +61,9 @@ export type { AutocompleteProps } from './autocomplete'
 export { Dropdown } from './dropdown'
 export type { DropdownOption, DropdownProps } from './dropdown'
 
+export { FormControl } from './form-control'
+export type { FormControlProps, FormControlSize } from './form-control'
+
 export { TextField } from './text-field'
 export type {
     TextFieldProps,

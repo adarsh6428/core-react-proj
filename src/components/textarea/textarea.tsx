@@ -22,19 +22,11 @@ export interface TextareaProps extends Omit<
 
     variant?: TextareaVariant
 
-    label?: string
-
-    helperText?: string
-
-    error?: string
-
     autoResize?: boolean
 
     maxRows?: number
 
     showCount?: boolean
-
-    fullWidth?: boolean
 }
 
 const variantClasses: Record<TextareaVariant, string> = {
@@ -61,12 +53,6 @@ const sizeClasses: Record<TextareaSize, string> = {
     lg: 'text-base px-4 py-3 min-h-[100px]',
 }
 
-const labelSizeClasses: Record<TextareaSize, string> = {
-    sm: 'text-xs',
-    md: 'text-sm',
-    lg: 'text-base',
-}
-
 // Approximate line height for calculating max height
 const lineHeightMap: Record<TextareaSize, number> = {
     sm: 20,
@@ -83,13 +69,9 @@ const paddingYMap: Record<TextareaSize, number> = {
 export function Textarea({
     size = 'md',
     variant = 'outlined',
-    label,
-    helperText,
-    error,
     autoResize = false,
     maxRows,
     showCount = false,
-    fullWidth = false,
     className = '',
     disabled,
     required,
@@ -98,11 +80,10 @@ export function Textarea({
     value,
     defaultValue,
     onChange,
+    'aria-invalid': ariaInvalid,
     ...rest
 }: TextareaProps) {
     const id = useId(explicitId, 'textarea')
-    const helperId = `${id}-helper`
-    const errorId = `${id}-error`
 
     const textareaRef = useRef<HTMLTextAreaElement>(null)
 
@@ -112,7 +93,8 @@ export function Textarea({
         undefined
     )
 
-    const hasError = Boolean(error)
+    const hasError =
+        ariaInvalid != null && ariaInvalid !== false && ariaInvalid !== 'false'
     const charCount = internalValue?.length ?? 0
 
     const adjustHeight = useCallback(() => {
@@ -166,34 +148,13 @@ export function Textarea({
             : variantHoverClasses[variant],
         disabled ? 'opacity-50 cursor-not-allowed' : '',
         sizeClasses[size],
-    ]
-        .filter(Boolean)
-        .join(' ')
-
-    const wrapperClasses = [
-        'flex flex-col gap-1.5',
-        fullWidth ? 'w-full' : '',
         className,
     ]
         .filter(Boolean)
         .join(' ')
 
     return (
-        <div className={wrapperClasses}>
-            {label && (
-                <label
-                    htmlFor={id}
-                    className={`font-medium text-foreground ${labelSizeClasses[size]}`}
-                >
-                    {label}
-                    {required && (
-                        <span className="text-error ml-0.5" aria-hidden="true">
-                            *
-                        </span>
-                    )}
-                </label>
-            )}
-
+        <>
             <div className={containerClasses}>
                 <textarea
                     ref={textareaRef}
@@ -202,10 +163,7 @@ export function Textarea({
                     disabled={disabled}
                     required={required}
                     maxLength={maxLength}
-                    aria-invalid={hasError || undefined}
-                    aria-describedby={
-                        hasError ? errorId : helperText ? helperId : undefined
-                    }
+                    aria-invalid={ariaInvalid}
                     aria-required={required || undefined}
                     value={value !== undefined ? value : internalValue}
                     onChange={handleChange}
@@ -213,29 +171,16 @@ export function Textarea({
                 />
             </div>
 
-            <div className="flex justify-between gap-2">
-                {(helperText || error) && (
-                    <p
-                        id={hasError ? errorId : helperId}
-                        className={`text-xs ${hasError ? 'text-error' : 'text-muted-foreground'}`}
-                    >
-                        {error || helperText}
-                    </p>
-                )}
-
-                {showCount && (
-                    <p
-                        className={`text-xs text-muted-foreground ml-auto ${
-                            maxLength && charCount > maxLength
-                                ? 'text-error'
-                                : ''
-                        }`}
-                    >
-                        {charCount}
-                        {maxLength && `/${maxLength}`}
-                    </p>
-                )}
-            </div>
-        </div>
+            {showCount && (
+                <p
+                    className={`text-xs text-muted-foreground text-right ${
+                        maxLength && charCount > maxLength ? 'text-error' : ''
+                    }`}
+                >
+                    {charCount}
+                    {maxLength && `/${maxLength}`}
+                </p>
+            )}
+        </>
     )
 }

@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
+import { FormControl } from '../form-control'
+
 import {
     TextField,
     TEXT_FIELD_TYPES,
@@ -73,12 +75,7 @@ const meta = {
         fieldType: { control: 'select', options: [...TEXT_FIELD_TYPES] },
         size: { control: 'select', options: [...TEXT_FIELD_SIZES] },
         variant: { control: 'radio', options: [...TEXT_FIELD_VARIANTS] },
-        fullWidth: { control: 'boolean' },
         disabled: { control: 'boolean' },
-        required: { control: 'boolean' },
-        label: { control: 'text' },
-        helperText: { control: 'text' },
-        error: { control: 'text' },
         startAdornment: { table: { disable: true } },
         endAdornment: { table: { disable: true } },
     },
@@ -94,161 +91,229 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
     args: {
-        label: 'Username',
         placeholder: 'Enter your username',
     },
+    render: (args) => (
+        <FormControl label="Username">
+            <TextField {...args} />
+        </FormControl>
+    ),
 }
 
 export const WithHelperText: Story = {
     args: {
-        label: 'Email',
         fieldType: 'email',
         placeholder: 'you@example.com',
-        helperText: 'We will never share your email.',
     },
+    render: (args) => (
+        <FormControl label="Email" helperText="We will never share your email.">
+            <TextField {...args} />
+        </FormControl>
+    ),
 }
 
 export const WithError: Story = {
     args: {
-        label: 'Email',
         fieldType: 'email',
         placeholder: 'you@example.com',
-        error: 'Please enter a valid email address.',
         defaultValue: 'invalid-email',
     },
+    render: (args) => (
+        <FormControl label="Email" error="Please enter a valid email address.">
+            <TextField {...args} aria-invalid={true} />
+        </FormControl>
+    ),
 }
 
 export const Required: Story = {
     args: {
-        label: 'Full Name',
         placeholder: 'John Doe',
-        required: true,
     },
+    render: (args) => (
+        <FormControl label="Full Name" required>
+            <TextField {...args} />
+        </FormControl>
+    ),
 }
 
 export const Disabled: Story = {
     args: {
-        label: 'Disabled Field',
         placeholder: 'Cannot edit this',
         disabled: true,
         defaultValue: 'Disabled value',
     },
+    render: (args) => (
+        <FormControl label="Disabled Field" disabled>
+            <TextField {...args} />
+        </FormControl>
+    ),
 }
 
 export const Password: Story = {
     args: {
-        label: 'Password',
         fieldType: 'password',
         placeholder: 'Enter your password',
     },
+    render: (args) => (
+        <FormControl label="Password">
+            <TextField {...args} />
+        </FormControl>
+    ),
 }
 
 export const Outlined: Story = {
     args: {
-        label: 'Outlined Field',
         variant: 'outlined',
         placeholder: 'Outlined variant',
     },
+    render: (args) => (
+        <FormControl label="Outlined Field">
+            <TextField {...args} />
+        </FormControl>
+    ),
 }
 
 export const Filled: Story = {
     args: {
-        label: 'Filled Field',
         variant: 'filled',
         placeholder: 'Filled variant',
     },
+    render: (args) => (
+        <FormControl label="Filled Field">
+            <TextField {...args} />
+        </FormControl>
+    ),
 }
 
 export const Contained: Story = {
     args: {
-        label: 'Contained Field',
         variant: 'contained',
         placeholder: 'Contained variant',
     },
+    render: (args) => (
+        <FormControl label="Contained Field">
+            <TextField {...args} />
+        </FormControl>
+    ),
 }
 
 export const Email: Story = {
     args: {
-        label: 'Email Address',
         fieldType: 'email',
         placeholder: 'you@example.com',
         startAdornment: <MailIcon />,
     },
+    render: (args) => (
+        <FormControl label="Email Address">
+            <TextField {...args} />
+        </FormControl>
+    ),
 }
 
 export const Phone: Story = {
     args: {
-        label: 'Phone Number',
         fieldType: 'phone',
         placeholder: '+1 (555) 000-0000',
         startAdornment: <PhoneIcon />,
     },
+    render: (args) => (
+        <FormControl label="Phone Number">
+            <TextField {...args} />
+        </FormControl>
+    ),
 }
 
 export const Number: Story = {
     args: {
-        label: 'Age',
         fieldType: 'number',
         placeholder: '25',
-        helperText: 'Only numeric input allowed.',
     },
+    render: (args) => (
+        <FormControl label="Age" helperText="Only numeric input allowed.">
+            <TextField {...args} />
+        </FormControl>
+    ),
 }
 
 export const Amount: Story = {
     args: {
-        label: 'Price',
         fieldType: 'amount',
         placeholder: '0.00',
         startAdornment: <DollarIcon />,
-        helperText: 'Formats with thousand separators on blur.',
     },
+    render: (args) => (
+        <FormControl
+            label="Price"
+            helperText="Formats with thousand separators on blur."
+        >
+            <TextField {...args} />
+        </FormControl>
+    ),
 }
 
 export const WithStartAdornment: Story = {
     args: {
-        label: 'Search',
         placeholder: 'Search...',
         startAdornment: <SearchIcon />,
     },
+    render: (args) => (
+        <FormControl label="Search">
+            <TextField {...args} />
+        </FormControl>
+    ),
 }
 
 export const Small: Story = {
     args: {
-        label: 'Small Field',
         size: 'sm',
         placeholder: 'Small size',
     },
+    render: (args) => (
+        <FormControl label="Small Field" size="sm">
+            <TextField {...args} />
+        </FormControl>
+    ),
 }
 
 export const Large: Story = {
     args: {
-        label: 'Large Field',
         size: 'lg',
         placeholder: 'Large size',
     },
+    render: (args) => (
+        <FormControl label="Large Field" size="lg">
+            <TextField {...args} />
+        </FormControl>
+    ),
 }
 
 export const FullWidth: Story = {
     args: {
-        label: 'Full Width',
-        fullWidth: true,
         placeholder: 'This field takes full width',
     },
+    render: (args) => (
+        <FormControl label="Full Width" fullWidth>
+            <TextField {...args} />
+        </FormControl>
+    ),
 }
 
 export const AllFieldTypes: Story = {
     render: () => (
         <div className="flex flex-col gap-6">
             {TEXT_FIELD_TYPES.map((fieldType) => (
-                <TextField
+                <FormControl
                     key={fieldType}
-                    fieldType={fieldType}
                     label={
                         fieldType.charAt(0).toUpperCase() + fieldType.slice(1)
                     }
-                    placeholder={`Enter ${fieldType}...`}
                     fullWidth
-                />
+                >
+                    <TextField
+                        fieldType={fieldType}
+                        placeholder={`Enter ${fieldType}...`}
+                    />
+                </FormControl>
             ))}
         </div>
     ),
@@ -258,13 +323,14 @@ export const AllSizes: Story = {
     render: () => (
         <div className="flex flex-col gap-6">
             {TEXT_FIELD_SIZES.map((size) => (
-                <TextField
+                <FormControl
                     key={size}
-                    size={size}
                     label={`Size: ${size}`}
-                    placeholder={`${size} size field`}
+                    size={size}
                     fullWidth
-                />
+                >
+                    <TextField size={size} placeholder={`${size} size field`} />
+                </FormControl>
             ))}
         </div>
     ),
@@ -273,41 +339,36 @@ export const AllSizes: Story = {
 export const FormExample: Story = {
     render: () => (
         <form className="flex flex-col gap-4 max-w-md">
-            <TextField
-                label="Full Name"
-                placeholder="John Doe"
-                required
-                fullWidth
-            />
-            <TextField
-                label="Email"
-                fieldType="email"
-                placeholder="you@example.com"
-                startAdornment={<MailIcon />}
-                required
-                fullWidth
-            />
-            <TextField
-                label="Phone"
-                fieldType="phone"
-                placeholder="+1 (555) 000-0000"
-                startAdornment={<PhoneIcon />}
-                fullWidth
-            />
-            <TextField
-                label="Password"
-                fieldType="password"
-                placeholder="Create a password"
-                required
-                fullWidth
-            />
-            <TextField
-                label="Annual Income"
-                fieldType="amount"
-                placeholder="0.00"
-                startAdornment={<DollarIcon />}
-                fullWidth
-            />
+            <FormControl label="Full Name" required fullWidth>
+                <TextField placeholder="John Doe" />
+            </FormControl>
+            <FormControl label="Email" required fullWidth>
+                <TextField
+                    fieldType="email"
+                    placeholder="you@example.com"
+                    startAdornment={<MailIcon />}
+                />
+            </FormControl>
+            <FormControl label="Phone" fullWidth>
+                <TextField
+                    fieldType="phone"
+                    placeholder="+1 (555) 000-0000"
+                    startAdornment={<PhoneIcon />}
+                />
+            </FormControl>
+            <FormControl label="Password" required fullWidth>
+                <TextField
+                    fieldType="password"
+                    placeholder="Create a password"
+                />
+            </FormControl>
+            <FormControl label="Annual Income" fullWidth>
+                <TextField
+                    fieldType="amount"
+                    placeholder="0.00"
+                    startAdornment={<DollarIcon />}
+                />
+            </FormControl>
         </form>
     ),
 }

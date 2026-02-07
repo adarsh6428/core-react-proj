@@ -21,23 +21,17 @@ export interface AutocompleteProps {
 
     placeholder?: string
 
-    label?: string
-
-    helperText?: string
-
-    error?: string
-
     size?: 'sm' | 'md' | 'lg'
 
     variant?: 'outlined' | 'filled' | 'contained'
 
     disabled?: boolean
 
-    fullWidth?: boolean
-
     noResultsText?: string
 
     className?: string
+
+    id?: string
 }
 
 const inputVariantClasses: Record<string, string> = {
@@ -97,16 +91,19 @@ export function Autocomplete({
     onChange,
     filterFn = defaultFilterFn,
     placeholder = 'Type to search...',
-    label,
-    helperText,
-    error,
     size = 'md',
     variant = 'outlined',
     disabled = false,
-    fullWidth = false,
     noResultsText = 'No results found',
     className = '',
-}: AutocompleteProps) {
+    id: explicitId,
+    'aria-invalid': ariaInvalid,
+    'aria-labelledby': ariaLabelledBy,
+    ...rest
+}: AutocompleteProps & {
+    'aria-invalid'?: boolean | 'true' | 'false'
+    'aria-labelledby'?: string
+}) {
     // Selected value — controlled / uncontrolled
     const [current, setCurrent] = useControllable(value, defaultValue, onChange)
 
@@ -131,9 +128,12 @@ export function Autocomplete({
     const inputRef = useRef<HTMLInputElement | null>(null)
     const listboxRef = useRef<HTMLDivElement | null>(null)
 
-    const labelId = useId(undefined, 'autocomplete-label')
+    const inputId = useId(explicitId, 'autocomplete')
     const listboxId = useId(undefined, 'autocomplete-listbox')
     const liveRegionId = useId(undefined, 'autocomplete-live')
+
+    const hasError =
+        ariaInvalid != null && ariaInvalid !== false && ariaInvalid !== 'false'
 
     const { x, y, update } = useFloating(inputRef, listboxRef, {
         placement: 'bottom-start',
@@ -275,25 +275,11 @@ export function Autocomplete({
     }
 
     return (
-        <div
-            className={[fullWidth ? 'w-full' : 'inline-block', className]
-                .filter(Boolean)
-                .join(' ')}
-        >
-            {label && (
-                <label
-                    id={labelId}
-                    htmlFor={`${listboxId}-input`}
-                    className="block mb-1.5 text-sm font-medium text-foreground"
-                >
-                    {label}
-                </label>
-            )}
-
+        <div className={className}>
             <div className="relative">
                 <input
                     ref={inputRef}
-                    id={`${listboxId}-input`}
+                    id={inputId}
                     type="text"
                     role="combobox"
                     aria-autocomplete="list"
@@ -305,8 +291,9 @@ export function Autocomplete({
                             ? `${listboxId}-option-${highlightedIndex}`
                             : undefined
                     }
-                    aria-labelledby={label ? labelId : undefined}
+                    aria-labelledby={ariaLabelledBy}
                     aria-describedby={liveRegionId}
+                    aria-invalid={ariaInvalid}
                     value={inputValue}
                     placeholder={placeholder}
                     disabled={disabled}
@@ -315,7 +302,7 @@ export function Autocomplete({
                         'focus:outline-2 focus:outline-offset-2 focus:outline-ring',
                         inputVariantClasses[variant],
                         inputVariantFocusClasses[variant],
-                        error
+                        hasError
                             ? 'border-error'
                             : inputVariantHoverClasses[variant],
                         disabled ? 'cursor-not-allowed opacity-50' : '',
@@ -327,6 +314,7 @@ export function Autocomplete({
                     onFocus={() => setOpen(true)}
                     onBlur={() => setOpen(false)}
                     onKeyDown={handleKeyDown}
+                    {...rest}
                 />
 
                 {/* Clear button */}
@@ -367,24 +355,13 @@ export function Autocomplete({
                     : ''}
             </div>
 
-            {(helperText || error) && (
-                <p
-                    className={[
-                        'mt-1.5 text-xs',
-                        error ? 'text-error' : 'text-muted-foreground',
-                    ].join(' ')}
-                >
-                    {error ?? helperText}
-                </p>
-            )}
-
             {open &&
                 createPortal(
                     <div
                         ref={listboxRef}
                         id={listboxId}
                         role="listbox"
-                        aria-labelledby={label ? labelId : undefined}
+                        aria-labelledby={ariaLabelledBy}
                         className="fixed z-50 overflow-hidden rounded-md border border-border bg-background shadow-lg"
                         style={{ left: x, top: y, width: inputWidth }}
                     >

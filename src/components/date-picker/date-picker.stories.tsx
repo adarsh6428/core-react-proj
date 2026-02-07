@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
+import { FormControl } from '../form-control'
+
 import { DatePicker, DATE_PICKER_VIEWS, DATE_PICKER_SIZES } from './date-picker'
 
 const meta: Meta<typeof DatePicker> = {
@@ -38,10 +40,6 @@ const meta: Meta<typeof DatePicker> = {
             control: 'boolean',
             description: 'Show clear button',
         },
-        fullWidth: {
-            control: 'boolean',
-            description: 'Make the DatePicker full width',
-        },
         yearsOrder: {
             control: 'select',
             options: ['asc', 'desc'],
@@ -52,21 +50,9 @@ const meta: Meta<typeof DatePicker> = {
             options: ['portrait', 'landscape'],
             description: 'Calendar orientation',
         },
-        error: {
-            control: 'text',
-            description: 'Error message to display',
-        },
         placeholder: {
             control: 'text',
             description: 'Placeholder text',
-        },
-        label: {
-            control: 'text',
-            description: 'Label text',
-        },
-        helperText: {
-            control: 'text',
-            description: 'Helper text below the input',
         },
     },
 }
@@ -77,10 +63,16 @@ type Story = StoryObj<typeof meta>
 // Basic usage
 export const Basic: Story = {
     args: {
-        label: 'Basic date picker',
         placeholder: 'MM/DD/YYYY',
-        helperText: 'Select your preferred date',
     },
+    render: (args) => (
+        <FormControl
+            label="Basic date picker"
+            helperText="Select your preferred date"
+        >
+            <DatePicker {...args} />
+        </FormControl>
+    ),
 }
 
 // Controlled picker
@@ -90,7 +82,9 @@ export const Controlled: Story = {
 
         return (
             <div className="space-y-4">
-                <DatePicker {...args} value={value} onChange={setValue} />
+                <FormControl label="Controlled picker">
+                    <DatePicker {...args} value={value} onChange={setValue} />
+                </FormControl>
                 <div className="p-4 bg-surface-elevated rounded-md">
                     <p className="text-sm font-medium">Selected date:</p>
                     <p className="text-lg">
@@ -101,7 +95,6 @@ export const Controlled: Story = {
         )
     },
     args: {
-        label: 'Controlled picker',
         placeholder: 'Select date',
     },
 }
@@ -109,74 +102,106 @@ export const Controlled: Story = {
 // Uncontrolled picker
 export const Uncontrolled: Story = {
     args: {
-        label: 'Uncontrolled picker',
         defaultValue: new Date(2024, 0, 15),
         placeholder: 'Select date',
     },
+    render: (args) => (
+        <FormControl label="Uncontrolled picker">
+            <DatePicker {...args} />
+        </FormControl>
+    ),
 }
 
 // Different views
 export const DayMonthYear: Story = {
     args: {
-        label: 'Day, Month, Year views',
         views: ['day', 'month', 'year'],
         placeholder: 'Select date',
     },
+    render: (args) => (
+        <FormControl label="Day, Month, Year views">
+            <DatePicker {...args} />
+        </FormControl>
+    ),
 }
 
 export const MonthYearOnly: Story = {
     args: {
-        label: 'Month and Year only',
         views: ['month', 'year'],
         placeholder: 'Select month and year',
     },
+    render: (args) => (
+        <FormControl label="Month and Year only">
+            <DatePicker {...args} />
+        </FormControl>
+    ),
 }
 
 export const YearOnly: Story = {
     args: {
-        label: 'Year only',
         views: ['year'],
         placeholder: 'Select year',
     },
+    render: (args) => (
+        <FormControl label="Year only">
+            <DatePicker {...args} />
+        </FormControl>
+    ),
 }
 
 // Open to specific view
 export const OpenToYear: Story = {
     args: {
-        label: 'Open to year view',
         openTo: 'year',
         views: ['year', 'month', 'day'],
         placeholder: 'Select date',
     },
+    render: (args) => (
+        <FormControl label="Open to year view">
+            <DatePicker {...args} />
+        </FormControl>
+    ),
 }
 
 export const OpenToMonth: Story = {
     args: {
-        label: 'Open to month view',
         openTo: 'month',
         views: ['month', 'day'],
         placeholder: 'Select date',
     },
+    render: (args) => (
+        <FormControl label="Open to month view">
+            <DatePicker {...args} />
+        </FormControl>
+    ),
 }
 
 // Years order
 export const YearsDescending: Story = {
     args: {
-        label: 'Years in descending order',
         openTo: 'year',
         views: ['year', 'month', 'day'],
         yearsOrder: 'desc',
         placeholder: 'Select date',
     },
+    render: (args) => (
+        <FormControl label="Years in descending order">
+            <DatePicker {...args} />
+        </FormControl>
+    ),
 }
 
 // Landscape orientation
 export const Landscape: Story = {
     args: {
-        label: 'Landscape orientation',
         orientation: 'landscape',
         placeholder: 'Select date',
     },
+    render: (args) => (
+        <FormControl label="Landscape orientation">
+            <DatePicker {...args} />
+        </FormControl>
+    ),
     parameters: {
         layout: 'padded',
     },
@@ -185,68 +210,106 @@ export const Landscape: Story = {
 // With constraints
 export const WithMinDate: Story = {
     args: {
-        label: 'Minimum date',
         minDate: new Date(),
         placeholder: 'Select date from today',
-        helperText: 'Cannot select past dates',
     },
+    render: (args) => (
+        <FormControl label="Minimum date" helperText="Cannot select past dates">
+            <DatePicker {...args} />
+        </FormControl>
+    ),
 }
 
 export const WithMaxDate: Story = {
     args: {
-        label: 'Maximum date',
         maxDate: new Date(2024, 11, 31),
         placeholder: 'Select date before end of year',
-        helperText: 'Cannot select dates after Dec 31, 2024',
     },
+    render: (args) => (
+        <FormControl
+            label="Maximum date"
+            helperText="Cannot select dates after Dec 31, 2024"
+        >
+            <DatePicker {...args} />
+        </FormControl>
+    ),
 }
 
 export const WithDateRange: Story = {
     args: {
-        label: 'Date range',
         minDate: new Date(2024, 0, 1),
         maxDate: new Date(2024, 11, 31),
         placeholder: 'Select date in 2024',
-        helperText: 'Select any date in 2024',
     },
+    render: (args) => (
+        <FormControl label="Date range" helperText="Select any date in 2024">
+            <DatePicker {...args} />
+        </FormControl>
+    ),
 }
 
 // Disabled dates
 export const DisabledWeekends: Story = {
     args: {
-        label: 'Weekends disabled',
-        shouldDisableDate: (date) => date.getDay() === 0 || date.getDay() === 6,
+        shouldDisableDate: (date: Date) =>
+            date.getDay() === 0 || date.getDay() === 6,
         placeholder: 'Select a weekday',
-        helperText: 'Weekends are not available',
     },
+    render: (args) => (
+        <FormControl
+            label="Weekends disabled"
+            helperText="Weekends are not available"
+        >
+            <DatePicker {...args} />
+        </FormControl>
+    ),
 }
 
 export const DisabledPastDates: Story = {
     args: {
-        label: 'Past dates disabled',
-        shouldDisableDate: (date) => date < new Date(),
+        shouldDisableDate: (date: Date) => date < new Date(),
         placeholder: 'Select future date',
-        helperText: 'Cannot select past dates',
     },
+    render: (args) => (
+        <FormControl
+            label="Past dates disabled"
+            helperText="Cannot select past dates"
+        >
+            <DatePicker {...args} />
+        </FormControl>
+    ),
 }
 
 // Form states
 export const Disabled: Story = {
     args: {
-        label: 'Disabled picker',
         value: new Date(),
         disabled: true,
-        helperText: 'This field is disabled',
     },
+    render: (args) => (
+        <FormControl
+            label="Disabled picker"
+            helperText="This field is disabled"
+            disabled
+        >
+            <DatePicker {...args} />
+        </FormControl>
+    ),
 }
 
 export const ReadOnly: Story = {
     args: {
-        label: 'Read-only picker',
         value: new Date(),
         readOnly: true,
-        helperText: 'This field is read-only',
     },
+    render: (args) => (
+        <FormControl
+            label="Read-only picker"
+            helperText="This field is read-only"
+        >
+            <DatePicker {...args} />
+        </FormControl>
+    ),
 }
 
 export const Clearable: Story = {
@@ -255,7 +318,9 @@ export const Clearable: Story = {
 
         return (
             <div className="space-y-4">
-                <DatePicker {...args} value={value} onChange={setValue} />
+                <FormControl label="Clearable picker">
+                    <DatePicker {...args} value={value} onChange={setValue} />
+                </FormControl>
                 <div className="p-4 bg-surface-elevated rounded-md">
                     <p className="text-sm font-medium">Selected date:</p>
                     <p className="text-lg">
@@ -266,7 +331,6 @@ export const Clearable: Story = {
         )
     },
     args: {
-        label: 'Clearable picker',
         clearable: true,
         placeholder: 'Select date or clear',
     },
@@ -274,37 +338,57 @@ export const Clearable: Story = {
 
 export const Error: Story = {
     args: {
-        label: 'Date of birth',
-        error: 'You must be at least 18 years old',
         placeholder: 'MM/DD/YYYY',
     },
+    render: (args) => (
+        <FormControl
+            label="Date of birth"
+            error="You must be at least 18 years old"
+        >
+            <DatePicker {...args} aria-invalid={true} />
+        </FormControl>
+    ),
 }
 
 // Different sizes
 export const Small: Story = {
     args: {
-        label: 'Small picker',
         size: 'sm',
         placeholder: 'MM/DD/YYYY',
     },
+    render: (args) => (
+        <FormControl label="Small picker" size="sm">
+            <DatePicker {...args} />
+        </FormControl>
+    ),
 }
 
 export const Large: Story = {
     args: {
-        label: 'Large picker',
         size: 'lg',
         placeholder: 'MM/DD/YYYY',
     },
+    render: (args) => (
+        <FormControl label="Large picker" size="lg">
+            <DatePicker {...args} />
+        </FormControl>
+    ),
 }
 
 // Full width
 export const FullWidth: Story = {
     args: {
-        label: 'Full width picker',
-        fullWidth: true,
         placeholder: 'MM/DD/YYYY',
-        helperText: 'This picker takes full width',
     },
+    render: (args) => (
+        <FormControl
+            label="Full width picker"
+            helperText="This picker takes full width"
+            fullWidth
+        >
+            <DatePicker {...args} />
+        </FormControl>
+    ),
     parameters: {
         layout: 'padded',
     },
@@ -313,11 +397,14 @@ export const FullWidth: Story = {
 // Localization
 export const FrenchLocale: Story = {
     args: {
-        label: 'French locale',
         locale: 'fr-FR',
         placeholder: 'JJ/MM/AAAA',
-        helperText: 'Format français',
     },
+    render: (args) => (
+        <FormControl label="French locale" helperText="Format fran\u00e7ais">
+            <DatePicker {...args} />
+        </FormControl>
+    ),
 }
 
 // Form integration example
@@ -365,39 +452,60 @@ export const FormExample: Story = {
             <div className="w-full max-w-md space-y-6 p-6 bg-surface rounded-lg border">
                 <h3 className="text-lg font-medium">Event Registration</h3>
 
-                <DatePicker
+                <FormControl
                     label="Start Date"
-                    value={formData.startDate}
-                    onChange={(date) =>
-                        setFormData((prev) => ({ ...prev, startDate: date }))
-                    }
-                    error={errors.startDate}
                     helperText="When does your event start?"
-                />
+                    error={errors.startDate}
+                >
+                    <DatePicker
+                        value={formData.startDate}
+                        onChange={(date) =>
+                            setFormData((prev) => ({
+                                ...prev,
+                                startDate: date,
+                            }))
+                        }
+                        aria-invalid={Boolean(errors.startDate)}
+                    />
+                </FormControl>
 
-                <DatePicker
+                <FormControl
                     label="End Date"
-                    value={formData.endDate}
-                    onChange={(date) =>
-                        setFormData((prev) => ({ ...prev, endDate: date }))
-                    }
-                    error={errors.endDate}
                     helperText="When does your event end?"
-                    minDate={formData.startDate || undefined}
-                />
+                    error={errors.endDate}
+                >
+                    <DatePicker
+                        value={formData.endDate}
+                        onChange={(date) =>
+                            setFormData((prev) => ({
+                                ...prev,
+                                endDate: date,
+                            }))
+                        }
+                        minDate={formData.startDate || undefined}
+                        aria-invalid={Boolean(errors.endDate)}
+                    />
+                </FormControl>
 
-                <DatePicker
+                <FormControl
                     label="Date of Birth"
-                    value={formData.birthDate}
-                    onChange={(date) =>
-                        setFormData((prev) => ({ ...prev, birthDate: date }))
-                    }
-                    error={errors.birthDate}
                     helperText="You must be at least 18 years old"
-                    maxDate={new Date()}
-                    openTo="year"
-                    views={['year', 'month', 'day']}
-                />
+                    error={errors.birthDate}
+                >
+                    <DatePicker
+                        value={formData.birthDate}
+                        onChange={(date) =>
+                            setFormData((prev) => ({
+                                ...prev,
+                                birthDate: date,
+                            }))
+                        }
+                        maxDate={new Date()}
+                        openTo="year"
+                        views={['year', 'month', 'day']}
+                        aria-invalid={Boolean(errors.birthDate)}
+                    />
+                </FormControl>
 
                 <button
                     onClick={validateForm}

@@ -24,21 +24,15 @@ export interface DropdownProps {
 
     placeholder?: string
 
-    label?: string
-
-    helperText?: string
-
-    error?: string
-
     size?: 'sm' | 'md' | 'lg'
 
     variant?: 'outlined' | 'filled' | 'contained'
 
     disabled?: boolean
 
-    fullWidth?: boolean
-
     className?: string
+
+    id?: string
 }
 
 const triggerVariantClasses: Record<string, string> = {
@@ -77,15 +71,18 @@ export function Dropdown({
     defaultValue = '',
     onChange,
     placeholder = 'Select...',
-    label,
-    helperText,
-    error,
     size = 'md',
     variant = 'outlined',
     disabled = false,
-    fullWidth = false,
     className = '',
-}: DropdownProps) {
+    id: explicitId,
+    'aria-invalid': ariaInvalid,
+    'aria-labelledby': ariaLabelledBy,
+    ...rest
+}: DropdownProps & {
+    'aria-invalid'?: boolean | 'true' | 'false'
+    'aria-labelledby'?: string
+}) {
     const [current, setCurrent] = useControllable(value, defaultValue, onChange)
     const [open, setOpen] = useState(false)
     const [highlightedIndex, setHighlightedIndex] = useState(-1)
@@ -95,8 +92,11 @@ export function Dropdown({
     const triggerRef = useRef<HTMLButtonElement | null>(null)
     const listboxRef = useRef<HTMLDivElement | null>(null)
 
-    const labelId = useId(undefined, 'dropdown-label')
+    const triggerId = useId(explicitId, 'dropdown')
     const listboxId = useId(undefined, 'dropdown-listbox')
+
+    const hasError =
+        ariaInvalid != null && ariaInvalid !== false && ariaInvalid !== 'false'
 
     const { x, y, update } = useFloating(triggerRef, listboxRef, {
         placement: 'bottom-start',
@@ -261,27 +261,16 @@ export function Dropdown({
     }
 
     return (
-        <div
-            className={[fullWidth ? 'w-full' : 'inline-block', className]
-                .filter(Boolean)
-                .join(' ')}
-        >
-            {label && (
-                <label
-                    id={labelId}
-                    className="block mb-1.5 text-sm font-medium text-foreground"
-                >
-                    {label}
-                </label>
-            )}
-
+        <div className={className}>
             <button
                 ref={triggerRef}
+                id={triggerId}
                 type="button"
                 role="combobox"
                 aria-expanded={open}
                 aria-haspopup="listbox"
-                aria-labelledby={label ? labelId : undefined}
+                aria-labelledby={ariaLabelledBy}
+                aria-invalid={ariaInvalid}
                 aria-activedescendant={
                     open && highlightedIndex !== -1
                         ? `${listboxId}-option-${highlightedIndex}`
@@ -294,7 +283,7 @@ export function Dropdown({
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                     triggerVariantClasses[variant],
                     triggerVariantFocusClasses[variant],
-                    error
+                    hasError
                         ? 'border-error'
                         : triggerVariantHoverClasses[variant],
                     disabled
@@ -306,6 +295,7 @@ export function Dropdown({
                     .join(' ')}
                 onClick={() => setOpen((prev) => !prev)}
                 onKeyDown={handleKeyDown}
+                {...rest}
             >
                 <span
                     className={
@@ -332,24 +322,13 @@ export function Dropdown({
                 </svg>
             </button>
 
-            {(helperText || error) && (
-                <p
-                    className={[
-                        'mt-1.5 text-xs',
-                        error ? 'text-error' : 'text-muted-foreground',
-                    ].join(' ')}
-                >
-                    {error ?? helperText}
-                </p>
-            )}
-
             {open &&
                 createPortal(
                     <div
                         ref={listboxRef}
                         id={listboxId}
                         role="listbox"
-                        aria-labelledby={label ? labelId : undefined}
+                        aria-labelledby={ariaLabelledBy}
                         className="fixed z-50 overflow-hidden rounded-md border border-border bg-background shadow-lg"
                         style={{ left: x, top: y, width: triggerWidth }}
                     >

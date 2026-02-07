@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/button'
 import { Checkbox } from '@/components/checkbox'
+import { FormControl } from '@/components/form-control'
 import { InfoBox } from '@/components/info-box'
 import { Radio } from '@/components/radio'
 import { TextField } from '@/components/text-field'
@@ -105,50 +106,57 @@ export default function ProfilePage() {
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <TextField
-                            label={t('First Name')}
-                            name="firstName"
-                            value={formData.firstName}
-                            onChange={handleInputChange}
-                            placeholder={t('Enter your first name')}
-                        />
+                        <FormControl label={t('First Name')}>
+                            <TextField
+                                name="firstName"
+                                value={formData.firstName}
+                                onChange={handleInputChange}
+                                placeholder={t('Enter your first name')}
+                            />
+                        </FormControl>
 
-                        <TextField
-                            label={t('Last Name')}
-                            name="lastName"
-                            value={formData.lastName}
-                            onChange={handleInputChange}
-                            placeholder={t('Enter your last name')}
-                        />
+                        <FormControl label={t('Last Name')}>
+                            <TextField
+                                name="lastName"
+                                value={formData.lastName}
+                                onChange={handleInputChange}
+                                placeholder={t('Enter your last name')}
+                            />
+                        </FormControl>
                     </div>
 
-                    <TextField
-                        label={t('Email Address')}
-                        name="email"
-                        fieldType="email"
-                        value={formData.email}
-                        onChange={handleInputChange}
-                        placeholder={t('your.email@example.com')}
-                    />
+                    <FormControl label={t('Email Address')}>
+                        <TextField
+                            name="email"
+                            fieldType="email"
+                            value={formData.email}
+                            onChange={handleInputChange}
+                            placeholder={t('your.email@example.com')}
+                        />
+                    </FormControl>
 
-                    <TextField
-                        label={t('Phone Number')}
-                        name="phone"
-                        fieldType="phone"
-                        value={formData.phone}
-                        onChange={handleInputChange}
-                        placeholder={t('+1 (555) 123-4567')}
-                    />
+                    <FormControl label={t('Phone Number')}>
+                        <TextField
+                            name="phone"
+                            fieldType="phone"
+                            value={formData.phone}
+                            onChange={handleInputChange}
+                            placeholder={t('+1 (555) 123-4567')}
+                        />
+                    </FormControl>
 
-                    <Textarea
+                    <FormControl
                         label={t('Bio')}
-                        name="bio"
-                        value={formData.bio}
-                        onChange={handleInputChange}
-                        placeholder={t('Tell us about yourself...')}
-                        rows={4}
                         helperText={t('Brief description for your profile')}
-                    />
+                    >
+                        <Textarea
+                            name="bio"
+                            value={formData.bio}
+                            onChange={handleInputChange}
+                            placeholder={t('Tell us about yourself...')}
+                            rows={4}
+                        />
+                    </FormControl>
                 </section>
 
                 {/* Account Type Section */}

@@ -15,7 +15,12 @@
       "Bash(npm run build:*)",
       "Bash(gh api:*)",
       "Bash(where:*)",
-      "Bash(curl:*)"
+      "Bash(curl:*)",
+      "Bash(npx tsc:*)",
+      "Bash(del \"f:\\\\NVest\\\\Github\\\\mock-proj\\\\src\\\\hooks\\\\use-axios-interceptors.ts\")",
+      "Bash(git reset:*)",
+      "Bash(npx vite build)",
+      "Bash(node -e:*)"
     ]
   }
 }

@@ -8,18 +8,12 @@ export type DatePickerView = 'day' | 'month' | 'year'
 export type DatePickerOrientation = 'portrait' | 'landscape'
 
 export interface DatePickerProps {
-    /** The label for the date picker */
-    label?: string
     /** The selected date value */
     value?: Date | null
     /** The default selected date when uncontrolled */
     defaultValue?: Date | null
     /** Callback when date changes */
     onChange?: (date: Date | null) => void
-    /** Helper text to display below the input */
-    helperText?: string
-    /** Error message to display */
-    error?: string
     /** Whether the date picker is disabled */
     disabled?: boolean
     /** Whether the date picker is read-only */
@@ -36,8 +30,6 @@ export interface DatePickerProps {
     locale?: string
     /** Input placeholder */
     placeholder?: string
-    /** Whether the input takes full width */
-    fullWidth?: boolean
     /** Size variant */
     size?: 'sm' | 'md' | 'lg'
     /** Available views */
@@ -52,6 +44,8 @@ export interface DatePickerProps {
     clearable?: boolean
     /** Additional CSS classes */
     className?: string
+    /** Base ID for aria associations */
+    id?: string
 }
 
 const DATE_PICKER_VIEWS = ['day', 'month', 'year'] as const
@@ -570,12 +564,9 @@ function YearView({
 }
 
 export function DatePicker({
-    label,
     value,
     defaultValue,
     onChange,
-    helperText,
-    error,
     disabled = false,
     readOnly = false,
     name,
@@ -584,7 +575,6 @@ export function DatePicker({
     shouldDisableDate,
     locale = typeof navigator !== 'undefined' ? navigator.language : 'en-US',
     placeholder = 'MM/DD/YYYY',
-    fullWidth = false,
     size = 'md',
     views = ['day', 'month', 'year'],
     openTo = 'day',
@@ -592,7 +582,10 @@ export function DatePicker({
     orientation = 'portrait',
     clearable = false,
     className = '',
-}: DatePickerProps) {
+    id: explicitId,
+    'aria-invalid': ariaInvalid,
+    ...rest
+}: DatePickerProps & { 'aria-invalid'?: boolean | 'true' | 'false' }) {
     const [isOpen, setIsOpen] = useState(false)
     const [currentView, setCurrentView] = useState<DatePickerView>(openTo)
     const [currentMonth, setCurrentMonth] = useState(new Date())
@@ -608,9 +601,11 @@ export function DatePicker({
         onChange
     )
 
-    const inputId = useId(undefined, 'date-picker-input')
+    const inputId = useId(explicitId, 'date-picker')
     const calendarId = useId(undefined, 'date-picker-calendar')
-    const labelId = useId(undefined, 'date-picker-label')
+
+    const hasError =
+        ariaInvalid != null && ariaInvalid !== false && ariaInvalid !== 'false'
 
     const inputRef = useRef<HTMLInputElement>(null)
     const calendarRef = useRef<HTMLDivElement>(null)
@@ -744,17 +739,7 @@ export function DatePicker({
     const classes = sizeClasses[size]
 
     return (
-        <div className={`relative ${fullWidth ? 'w-full' : ''} ${className}`}>
-            {label && (
-                <label
-                    id={labelId}
-                    htmlFor={inputId}
-                    className="block mb-2 text-sm font-medium text-foreground"
-                >
-                    {label}
-                </label>
-            )}
-
+        <div className={`relative ${className}`}>
             <div className="relative">
                 <input
                     ref={inputRef}
@@ -770,7 +755,7 @@ export function DatePicker({
                         'w-full rounded-md border bg-input-bg text-foreground placeholder:text-muted-foreground',
                         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
                         'transition-colors duration-fast',
-                        error ? 'border-error' : 'border-input-border',
+                        hasError ? 'border-error' : 'border-input-border',
                         disabled || readOnly
                             ? 'cursor-not-allowed opacity-50'
                             : 'cursor-pointer',
@@ -780,12 +765,8 @@ export function DatePicker({
                         .filter(Boolean)
                         .join(' ')}
                     aria-haspopup="dialog"
-                    aria-describedby={
-                        helperText || error
-                            ? `${inputId}-description`
-                            : undefined
-                    }
-                    aria-invalid={error ? 'true' : undefined}
+                    aria-invalid={ariaInvalid}
+                    {...rest}
                 />
 
                 {/* Calendar icon */}
@@ -829,15 +810,6 @@ export function DatePicker({
                     </button>
                 )}
             </div>
-
-            {(helperText || error) && (
-                <div
-                    id={`${inputId}-description`}
-                    className={`mt-1 text-sm ${error ? 'text-error' : 'text-muted-foreground'}`}
-                >
-                    {error || helperText}
-                </div>
-            )}
 
             {/* Calendar popup */}
             {isOpen && (

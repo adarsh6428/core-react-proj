@@ -33,17 +33,9 @@ export interface TextFieldProps extends Omit<
 
     variant?: TextFieldVariant
 
-    label?: string
-
-    helperText?: string
-
-    error?: string
-
     startAdornment?: ReactNode
 
     endAdornment?: ReactNode
-
-    fullWidth?: boolean
 }
 
 const variantClasses: Record<TextFieldVariant, string> = {
@@ -68,12 +60,6 @@ const sizeClasses: Record<TextFieldSize, string> = {
     sm: 'h-8 text-sm px-2.5',
     md: 'h-10 text-sm px-3',
     lg: 'h-12 text-base px-4',
-}
-
-const labelSizeClasses: Record<TextFieldSize, string> = {
-    sm: 'text-xs',
-    md: 'text-sm',
-    lg: 'text-base',
 }
 
 const iconSizeClasses: Record<TextFieldSize, string> = {
@@ -159,12 +145,8 @@ export function TextField({
     fieldType = 'text',
     size = 'md',
     variant = 'outlined',
-    label,
-    helperText,
-    error,
     startAdornment,
     endAdornment,
-    fullWidth = false,
     className = '',
     disabled,
     required,
@@ -174,11 +156,10 @@ export function TextField({
     onChange,
     onBlur,
     onFocus,
+    'aria-invalid': ariaInvalid,
     ...rest
 }: TextFieldProps) {
     const id = useId(explicitId, 'text-field')
-    const helperId = `${id}-helper`
-    const errorId = `${id}-error`
 
     const [showPassword, setShowPassword] = useState(false)
     const [displayValue, setDisplayValue] = useState(
@@ -187,7 +168,8 @@ export function TextField({
 
     const { type, inputMode } = getInputTypeAndMode(fieldType, showPassword)
 
-    const hasError = Boolean(error)
+    const hasError =
+        ariaInvalid != null && ariaInvalid !== false && ariaInvalid !== 'false'
     const isPassword = fieldType === 'password'
     const isAmount = fieldType === 'amount'
     const isNumber = fieldType === 'number'
@@ -252,13 +234,6 @@ export function TextField({
         disabled ? 'opacity-50 cursor-not-allowed' : '',
         sizeClasses[size],
         iconSizeClasses[size],
-    ]
-        .filter(Boolean)
-        .join(' ')
-
-    const wrapperClasses = [
-        'flex flex-col gap-1.5',
-        fullWidth ? 'w-full' : '',
         className,
     ]
         .filter(Boolean)
@@ -285,62 +260,34 @@ export function TextField({
     const inputDefaultValue = value !== undefined ? undefined : defaultValue
 
     return (
-        <div className={wrapperClasses}>
-            {label && (
-                <label
-                    htmlFor={id}
-                    className={`font-medium text-foreground ${labelSizeClasses[size]}`}
-                >
-                    {label}
-                    {required && (
-                        <span className="text-error ml-0.5" aria-hidden="true">
-                            *
-                        </span>
-                    )}
-                </label>
+        <div className={containerClasses}>
+            {startAdornment && (
+                <span className="text-muted-foreground shrink-0">
+                    {startAdornment}
+                </span>
             )}
 
-            <div className={containerClasses}>
-                {startAdornment && (
-                    <span className="text-muted-foreground shrink-0">
-                        {startAdornment}
-                    </span>
-                )}
+            <input
+                id={id}
+                type={type}
+                inputMode={inputMode}
+                className={inputClasses}
+                disabled={disabled}
+                required={required}
+                aria-invalid={ariaInvalid}
+                aria-required={required || undefined}
+                value={inputValue}
+                defaultValue={inputDefaultValue}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                onFocus={handleFocus}
+                {...rest}
+            />
 
-                <input
-                    id={id}
-                    type={type}
-                    inputMode={inputMode}
-                    className={inputClasses}
-                    disabled={disabled}
-                    required={required}
-                    aria-invalid={hasError || undefined}
-                    aria-describedby={
-                        hasError ? errorId : helperText ? helperId : undefined
-                    }
-                    aria-required={required || undefined}
-                    value={inputValue}
-                    defaultValue={inputDefaultValue}
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    onFocus={handleFocus}
-                    {...rest}
-                />
-
-                {actualEndAdornment && (
-                    <span className="text-muted-foreground shrink-0">
-                        {actualEndAdornment}
-                    </span>
-                )}
-            </div>
-
-            {(helperText || error) && (
-                <p
-                    id={hasError ? errorId : helperId}
-                    className={`text-xs ${hasError ? 'text-error' : 'text-muted-foreground'}`}
-                >
-                    {error || helperText}
-                </p>
+            {actualEndAdornment && (
+                <span className="text-muted-foreground shrink-0">
+                    {actualEndAdornment}
+                </span>
             )}
         </div>
     )

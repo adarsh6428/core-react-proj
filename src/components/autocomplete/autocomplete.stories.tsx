@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
 import type { DropdownOption } from '../dropdown'
+import { FormControl } from '../form-control'
 
 import { Autocomplete } from './autocomplete'
 
@@ -41,33 +42,45 @@ const countries = [
 
 export const Default: Story = {
     args: {
-        label: 'Country',
         options: countries,
         placeholder: 'Type to search...',
     },
+    render: (args) => (
+        <FormControl label="Country">
+            <Autocomplete {...args} />
+        </FormControl>
+    ),
 }
 
 export const WithHelperText: Story = {
     args: {
-        label: 'Country',
         options: countries,
         placeholder: 'Type to search...',
-        helperText: 'Start typing to filter the list.',
     },
+    render: (args) => (
+        <FormControl
+            label="Country"
+            helperText="Start typing to filter the list."
+        >
+            <Autocomplete {...args} />
+        </FormControl>
+    ),
 }
 
 export const WithError: Story = {
     args: {
-        label: 'Country',
         options: countries,
         placeholder: 'Type to search...',
-        error: 'Please select a valid country.',
     },
+    render: (args) => (
+        <FormControl label="Country" error="Please select a valid country.">
+            <Autocomplete {...args} aria-invalid={true} />
+        </FormControl>
+    ),
 }
 
 export const WithDisabledOptions: Story = {
     args: {
-        label: 'Country',
         options: [
             { value: 'us', label: 'United States' },
             { value: 'uk', label: 'United Kingdom', disabled: true },
@@ -77,74 +90,104 @@ export const WithDisabledOptions: Story = {
         ],
         placeholder: 'Type to search...',
     },
+    render: (args) => (
+        <FormControl label="Country">
+            <Autocomplete {...args} />
+        </FormControl>
+    ),
 }
 
 export const Disabled: Story = {
     args: {
-        label: 'Country',
         options: countries,
         placeholder: 'Type to search...',
         disabled: true,
     },
+    render: (args) => (
+        <FormControl label="Country" disabled>
+            <Autocomplete {...args} />
+        </FormControl>
+    ),
 }
 
 export const Outlined: Story = {
     args: {
-        label: 'Country',
         options: countries,
         placeholder: 'Outlined variant',
         variant: 'outlined',
     },
+    render: (args) => (
+        <FormControl label="Country">
+            <Autocomplete {...args} />
+        </FormControl>
+    ),
 }
 
 export const Filled: Story = {
     args: {
-        label: 'Country',
         options: countries,
         placeholder: 'Filled variant',
         variant: 'filled',
     },
+    render: (args) => (
+        <FormControl label="Country">
+            <Autocomplete {...args} />
+        </FormControl>
+    ),
 }
 
 export const Contained: Story = {
     args: {
-        label: 'Country',
         options: countries,
         placeholder: 'Contained variant',
         variant: 'contained',
     },
+    render: (args) => (
+        <FormControl label="Country">
+            <Autocomplete {...args} />
+        </FormControl>
+    ),
 }
 
 export const Small: Story = {
     args: {
-        label: 'Country',
         options: countries,
         placeholder: 'Search...',
         size: 'sm',
     },
+    render: (args) => (
+        <FormControl label="Country" size="sm">
+            <Autocomplete {...args} />
+        </FormControl>
+    ),
 }
 
 export const Large: Story = {
     args: {
-        label: 'Country',
         options: countries,
         placeholder: 'Type to search...',
         size: 'lg',
     },
+    render: (args) => (
+        <FormControl label="Country" size="lg">
+            <Autocomplete {...args} />
+        </FormControl>
+    ),
 }
 
 function ControlledAutocompleteStory() {
     const [value, setValue] = useState('us')
     return (
         <div className="w-64">
-            <Autocomplete
-                label="Country"
-                options={countries}
-                value={value}
-                onChange={setValue}
-            />
+            <FormControl label="Country">
+                <Autocomplete
+                    options={countries}
+                    value={value}
+                    onChange={setValue}
+                />
+            </FormControl>
             <p className="mt-4 text-sm text-muted-foreground">
-                Selected: <strong>{value || '—'}</strong>
+                Selected: <strong>{value || '\u2014'}</strong>
             </p>
         </div>
     )
@@ -157,7 +200,7 @@ export const Controlled: Story = {
     render: ControlledAutocompleteStory,
 }
 
-// Matches on both label and value-code — typing "us" finds "United States"
+// Matches on both label and value-code -- typing "us" finds "United States"
 function valueOrLabelFilter(option: DropdownOption, search: string): boolean {
     const lower = search.toLowerCase()
     return (
@@ -171,23 +214,30 @@ export const CustomFilter: Story = {
         options: countries,
     },
     render: () => (
-        <Autocomplete
+        <FormControl
             label="Country"
-            options={countries}
-            placeholder="Search by name or code..."
             helperText='Try typing a country code like "us" or "jp".'
-            filterFn={valueOrLabelFilter}
-        />
+        >
+            <Autocomplete
+                options={countries}
+                placeholder="Search by name or code..."
+                filterFn={valueOrLabelFilter}
+            />
+        </FormControl>
     ),
 }
 
 export const ManyOptions: Story = {
     args: {
-        label: 'Timezone',
         options: Array.from({ length: 30 }, (_, i) => ({
             value: `tz-${i}`,
             label: `(UTC${i - 12 >= 0 ? '+' : ''}${i - 12}) Timezone ${i + 1}`,
         })),
         placeholder: 'Type to search...',
     },
+    render: (args) => (
+        <FormControl label="Timezone">
+            <Autocomplete {...args} />
+        </FormControl>
+    ),
 }

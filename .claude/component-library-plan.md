@@ -257,6 +257,12 @@ const colorMap = {
 
 Organized by category:
 
+#### Form Layout
+
+| #   | Component       | Notes                                                  |
+| --- | --------------- | ------------------------------------------------------ |
+| 0   | **FormControl** | Shared label/helperText/error wrapper for naked inputs |
+
 #### Form Inputs
 
 | #   | Component        | Variants / Sub-types                                     |
@@ -317,9 +323,62 @@ These are not included in the initial build:
 
 ## 7. Component Specifications
 
+### 7.0 FormControl
+
+**Purpose**: Shared layout wrapper that renders label, helper text, and error message around any naked form input. Extracted so that core inputs stay "naked" — just the interactive control — enabling flexible form layouts (horizontal labels, grouped fields, no labels).
+
+**File**: `src/components/form-control/form-control.tsx`
+
+**Props**:
+
+```typescript
+interface FormControlProps {
+    label?: string
+    helperText?: string
+    /** Error message — overrides helperText when present */
+    error?: string
+    required?: boolean
+    disabled?: boolean
+    size?: 'sm' | 'md' | 'lg'
+    fullWidth?: boolean
+    /** Base ID for aria associations (auto-generated if not provided) */
+    id?: string
+    className?: string
+    children: ReactNode
+}
+```
+
+**Derived IDs** (from base `id`):
+
+- `${id}` → `htmlFor` on `<label>` (consumer passes same ID to child input)
+- `${id}-label` → `id` attribute on `<label>`
+- `${id}-error` → `id` on error `<p>` element
+- `${id}-helper` → `id` on helper `<p>` element
+
+**Structure**:
+
+```
+<div class="flex flex-col gap-1.5">
+  <label htmlFor={id}>{label} {required && *}</label>
+  {children}                    ← naked input goes here
+  <p>{error || helperText}</p>
+</div>
+```
+
+**Components that use FormControl**: TextField, Textarea, Dropdown, Autocomplete, DatePicker.
+
+**Components that don't use FormControl** (label is structurally part of the control):
+
+- Checkbox — label wraps/beside the checkbox, it's a click target
+- Toggle — label beside the switch
+- Radio — group label + per-option labels are integral to the radiogroup pattern
+- Slider — label is aria-label for the thumb
+
+---
+
 ### 7.1 TextField
 
-**Purpose**: Single-line text input with built-in validation UX for common field types.
+**Purpose**: Naked single-line text input with built-in validation UX for common field types. Label/helperText/error are handled by `FormControl` wrapper.
 
 **File**: `src/components/text-field/text-field.tsx`
 
@@ -334,20 +393,16 @@ interface TextFieldProps extends Omit<
     fieldType?: 'text' | 'number' | 'amount' | 'email' | 'phone' | 'password'
     /** Size of the input */
     size?: 'sm' | 'md' | 'lg'
-    /** Label text (rendered as <label>) */
-    label?: string
-    /** Helper text below the input */
-    helperText?: string
-    /** Error message — when present, input enters error state */
-    error?: string
+    /** Visual style variant */
+    variant?: 'outlined' | 'filled' | 'contained'
     /** Left icon/element */
     startAdornment?: ReactNode
     /** Right icon/element */
     endAdornment?: ReactNode
-    /** Full width of parent */
-    fullWidth?: boolean
 }
 ```
+
+> **Note**: Error border styling is driven by `aria-invalid` prop, not an `error` string. This is more semantically correct — the visual state derives from the accessibility state.
 
 **Field Type Behaviors**:
 
@@ -370,15 +425,11 @@ interface TextFieldProps extends Omit<
 - `aria-required` mirrors `required` prop.
 - Password toggle button has `aria-label="Show password"` / `"Hide password"`.
 
-**Structure**:
+**Structure** (naked — wrapped by FormControl for label/error):
 
 ```
-┌─────────────────────────────────┐
-│ Label                           │
-│ ┌─[icon]─[input text]─[icon]─┐ │
-│ └─────────────────────────────┘ │
-│ Helper text or Error message    │
-└─────────────────────────────────┘
+┌─[icon]─[input text]─[icon]─┐
+└─────────────────────────────┘
 ```
 
 ---
@@ -390,24 +441,25 @@ interface TextFieldProps extends Omit<
 **Props**:
 
 ```typescript
-interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+interface TextareaProps extends Omit<
+    TextareaHTMLAttributes<HTMLTextAreaElement>,
+    'size'
+> {
     size?: 'sm' | 'md' | 'lg'
-    label?: string
-    helperText?: string
-    error?: string
+    /** Visual style variant */
+    variant?: 'outlined' | 'filled' | 'contained'
     /** Enable auto-resize based on content */
     autoResize?: boolean
     /** Max rows before scrolling (only with autoResize) */
     maxRows?: number
-    /** Show character count */
+    /** Show character count (renders below textarea) */
     showCount?: boolean
-    fullWidth?: boolean
 }
 ```
 
-**Auto-resize**: Uses a hidden mirror `<div>` or `scrollHeight` measurement on input to dynamically set height. Capped at `maxRows` if specified. Uses `field-sizing: content` CSS property where supported, with JS fallback.
+> **Note**: Naked component — label/helperText/error handled by `FormControl`. Error border driven by `aria-invalid`. Character count (`showCount`) stays inside the component as it's structurally part of the textarea.
 
-**Accessibility**: Same label/error pattern as TextField.
+**Auto-resize**: Uses `scrollHeight` measurement on input to dynamically set height. Capped at `maxRows` if specified.
 
 ---
 
@@ -521,14 +573,16 @@ interface DropdownProps {
     defaultValue?: string
     onChange?: (value: string) => void
     placeholder?: string
-    label?: string
-    helperText?: string
-    error?: string
     size?: 'sm' | 'md' | 'lg'
+    variant?: 'outlined' | 'filled' | 'contained'
     disabled?: boolean
-    fullWidth?: boolean
+    id?: string
+    'aria-invalid'?: boolean | 'true' | 'false'
+    'aria-labelledby'?: string
 }
 ```
+
+> **Note**: Naked component — label/helperText/error handled by `FormControl`. Use `aria-labelledby` to associate with FormControl's label.
 
 **Implementation**:
 
@@ -561,16 +615,18 @@ interface AutocompleteProps<T extends DropdownOption = DropdownOption> {
     /** Custom filter function. Default: case-insensitive label match */
     filterFn?: (option: T, inputValue: string) => boolean
     placeholder?: string
-    label?: string
-    helperText?: string
-    error?: string
     size?: 'sm' | 'md' | 'lg'
+    variant?: 'outlined' | 'filled' | 'contained'
     disabled?: boolean
-    fullWidth?: boolean
+    id?: string
+    'aria-invalid'?: boolean | 'true' | 'false'
+    'aria-labelledby'?: string
     /** Text shown when no options match */
     noResultsText?: string
 }
 ```
+
+> **Note**: Naked component — label/helperText/error handled by `FormControl`. Live region for result count stays inside the component.
 
 **Implementation**:
 
@@ -597,28 +653,32 @@ interface AutocompleteProps<T extends DropdownOption = DropdownOption> {
 
 ```typescript
 interface DatePickerProps {
-    mode?: 'single' | 'range' | 'age'
-    value?: Date | null // single/age
-    rangeValue?: { start: Date; end: Date } | null // range
+    value?: Date | null
+    defaultValue?: Date | null
     onChange?: (date: Date | null) => void
-    onRangeChange?: (range: { start: Date; end: Date } | null) => void
-    label?: string
-    helperText?: string
-    error?: string
     size?: 'sm' | 'md' | 'lg'
     /** Min selectable date */
     minDate?: Date
     /** Max selectable date */
     maxDate?: Date
     /** Disable specific dates */
-    disabledDates?: (date: Date) => boolean
+    shouldDisableDate?: (date: Date) => boolean
     /** Locale for formatting (default: browser locale) */
     locale?: string
     placeholder?: string
     disabled?: boolean
-    fullWidth?: boolean
+    readOnly?: boolean
+    clearable?: boolean
+    id?: string
+    views?: ('day' | 'month' | 'year')[]
+    openTo?: 'day' | 'month' | 'year'
+    yearsOrder?: 'asc' | 'desc'
+    orientation?: 'portrait' | 'landscape'
+    className?: string
 }
 ```
+
+> **Note**: Naked component — label/helperText/error handled by `FormControl`. Error border driven by `aria-invalid`.
 
 **Implementation**:
 
@@ -1221,12 +1281,16 @@ Pure UI components                    RHF wrappers + app conventions
 No form library dependency            Imports from core layer
 Controlled/uncontrolled via           Always controlled (by RHF)
   useControllable hook
+FormControl + naked inputs            RHF wrappers compose
+                                        FormControl + naked input
 Used directly in Storybook,           Used in application forms
   tests, non-form contexts
 ```
 
 - **Core components** are framework-agnostic. They accept standard props (`value`, `onChange`, `ref`, `className`) and know nothing about React Hook Form or any form library.
-- **Client layer** consumes core components through thin RHF wrappers for form inputs. Non-form components (Modal, Tabs, Accordion, InfoBox, Tooltip, etc.) are used directly from core with no wrapper.
+- **Core form inputs are "naked"** — they render just the interactive control (input, textarea, button trigger), with no label, helper text, or error message. Error border styling is driven by `aria-invalid`, not an `error` string prop.
+- **FormControl** is a core layout component that wraps any naked input to add label, helperText, error message, and fullWidth layout.
+- **Client layer** consumes core components through thin RHF wrappers for form inputs. RHF wrappers compose `FormControl` + naked input + aria wiring. Non-form components (Modal, Tabs, Accordion, InfoBox, Tooltip, etc.) are used directly from core with no wrapper.
 
 ### React Hook Form Integration
 
@@ -1237,17 +1301,50 @@ RHF wrappers live in the client layer (e.g., `src/lib/rhf.tsx` or equivalent). E
 3. Maps `fieldState.error?.message` to the core component's `error` prop.
 
 ```tsx
-// Client layer — RHF wrapper example
+// Client layer — RHF wrapper composes FormControl + naked input
 export function RHFTextField<T extends FieldValues>({
     control,
     name,
+    label,
+    helperText,
+    required,
+    fullWidth,
+    size,
     ...rest
 }: { control: Control<T>; name: Path<T> } & Omit<
     TextFieldProps,
     'value' | 'onChange'
->) {
+> &
+    Pick<FormControlProps, 'label' | 'helperText' | 'required' | 'fullWidth'>) {
     const { field, fieldState } = useController({ control, name })
-    return <TextField {...rest} {...field} error={fieldState.error?.message} />
+    const id = useId(undefined, 'rhf-text-field')
+    return (
+        <FormControl
+            id={id}
+            label={label}
+            helperText={helperText}
+            error={fieldState.error?.message}
+            required={required}
+            fullWidth={fullWidth}
+            size={size}
+            disabled={rest.disabled}
+        >
+            <TextField
+                {...rest}
+                {...field}
+                id={id}
+                size={size}
+                aria-invalid={!!fieldState.error}
+                aria-describedby={
+                    fieldState.error
+                        ? `${id}-error`
+                        : helperText
+                          ? `${id}-helper`
+                          : undefined
+                }
+            />
+        </FormControl>
+    )
 }
 ```
 
@@ -1258,7 +1355,7 @@ const { control, handleSubmit } = useForm<MyFormSchema>()
 
 <RHFTextField control={control} name="email" label="Email" fieldType="email" />
 <RHFDropdown control={control} name="country" label="Country" options={countries} />
-<RHFDatePicker control={control} name="dob" label="Date of Birth" mode="age" />
+<RHFDatePicker control={control} name="dob" label="Date of Birth" />
 ```
 
 Components that need RHF wrappers (form inputs): TextField, Textarea, Checkbox, Radio, Dropdown, Autocomplete, DatePicker, Slider.
@@ -1296,19 +1393,21 @@ Core components own their default styles. The client layer can customize them th
 
 ## Appendix: Key Technical Decisions Log
 
-| Decision                    | Chosen                                 | Alternative Considered           | Rationale                                                                                   |
-| --------------------------- | -------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------- |
-| No Radix/Headless UI        | Build from scratch                     | Use Radix primitives             | Full control, no dependency churn, team learns the internals                                |
-| No date library             | `Intl.DateTimeFormat` + native `Date`  | date-fns / dayjs                 | Zero bundle cost, sufficient for our date picker needs                                      |
-| CSS variables for theming   | OKLch tokens in `:root`                | Tailwind config theme            | Already established, runtime switchable, OKLch is perceptually uniform                      |
-| Portal for popups           | `createPortal` to `body`               | Inline with overflow visible     | Avoids stacking context and overflow clipping issues                                        |
-| Custom floating positioning | Lightweight hook                       | `@floating-ui/react`             | Avoid dependency for simple positioning logic; can upgrade later if edge cases arise        |
-| `type="text"` for numbers   | `inputMode="numeric"`                  | `type="number"`                  | Better UX, no scroll-to-change, allows formatting                                           |
-| Multi-part components       | Flat API (items array) initially       | Compound pattern (Component.Sub) | Flat API ships faster; compound pattern will be defined later once usage patterns are clear |
-| Ref handling                | React 19 native ref prop               | `React.forwardRef`               | React 19 passes ref as a regular prop — `forwardRef` wrapper is no longer needed            |
-| Animation approach          | CSS transitions + `grid-template-rows` | Framer Motion / JS animation     | Zero-dependency, performant, `prefers-reduced-motion` trivial to support                    |
-| RHF integration             | Thin wrappers in client layer          | RHF props baked into core        | Core stays framework-agnostic; wrappers are trivial glue; no dead weight outside forms      |
-| Style overrides             | Default className in RHF wrappers      | Theme provider / config object   | No extra abstraction; wrappers are already the single point of contact between layers       |
+| Decision                    | Chosen                                 | Alternative Considered            | Rationale                                                                                   |
+| --------------------------- | -------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------- |
+| No Radix/Headless UI        | Build from scratch                     | Use Radix primitives              | Full control, no dependency churn, team learns the internals                                |
+| No date library             | `Intl.DateTimeFormat` + native `Date`  | date-fns / dayjs                  | Zero bundle cost, sufficient for our date picker needs                                      |
+| CSS variables for theming   | OKLch tokens in `:root`                | Tailwind config theme             | Already established, runtime switchable, OKLch is perceptually uniform                      |
+| Portal for popups           | `createPortal` to `body`               | Inline with overflow visible      | Avoids stacking context and overflow clipping issues                                        |
+| Custom floating positioning | Lightweight hook                       | `@floating-ui/react`              | Avoid dependency for simple positioning logic; can upgrade later if edge cases arise        |
+| `type="text"` for numbers   | `inputMode="numeric"`                  | `type="number"`                   | Better UX, no scroll-to-change, allows formatting                                           |
+| Multi-part components       | Flat API (items array) initially       | Compound pattern (Component.Sub)  | Flat API ships faster; compound pattern will be defined later once usage patterns are clear |
+| Ref handling                | React 19 native ref prop               | `React.forwardRef`                | React 19 passes ref as a regular prop — `forwardRef` wrapper is no longer needed            |
+| Animation approach          | CSS transitions + `grid-template-rows` | Framer Motion / JS animation      | Zero-dependency, performant, `prefers-reduced-motion` trivial to support                    |
+| RHF integration             | Thin wrappers in client layer          | RHF props baked into core         | Core stays framework-agnostic; wrappers are trivial glue; no dead weight outside forms      |
+| Style overrides             | Default className in RHF wrappers      | Theme provider / config object    | No extra abstraction; wrappers are already the single point of contact between layers       |
+| FormControl extraction      | Core layout component, naked inputs    | Label/error baked into each input | Enables flexible form layouts; RHF wrappers compose FormControl + naked input + aria wiring |
+| Error border styling        | `aria-invalid` prop                    | `error` string prop               | Visual state derives from accessibility state; more semantically correct                    |
 
 ---
 

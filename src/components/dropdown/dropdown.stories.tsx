@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { useState } from 'react'
 
+import { FormControl } from '../form-control'
+
 import { Dropdown } from './dropdown'
 
 const meta = {
@@ -39,33 +41,48 @@ const countries = [
 
 export const Default: Story = {
     args: {
-        label: 'Country',
         options: countries,
         placeholder: 'Select a country...',
     },
+    render: (args) => (
+        <FormControl label="Country">
+            <Dropdown {...args} />
+        </FormControl>
+    ),
 }
 
 export const WithHelperText: Story = {
     args: {
-        label: 'Country',
         options: countries,
         placeholder: 'Select a country...',
-        helperText: 'Choose the country you currently reside in.',
     },
+    render: (args) => (
+        <FormControl
+            label="Country"
+            helperText="Choose the country you currently reside in."
+        >
+            <Dropdown {...args} />
+        </FormControl>
+    ),
 }
 
 export const WithError: Story = {
     args: {
-        label: 'Country',
         options: countries,
         placeholder: 'Select a country...',
-        error: 'Please select a country to continue.',
     },
+    render: (args) => (
+        <FormControl
+            label="Country"
+            error="Please select a country to continue."
+        >
+            <Dropdown {...args} aria-invalid={true} />
+        </FormControl>
+    ),
 }
 
 export const WithDisabledOptions: Story = {
     args: {
-        label: 'Country',
         options: [
             { value: 'us', label: 'United States' },
             { value: 'uk', label: 'United Kingdom', disabled: true },
@@ -75,74 +92,104 @@ export const WithDisabledOptions: Story = {
         ],
         placeholder: 'Select a country...',
     },
+    render: (args) => (
+        <FormControl label="Country">
+            <Dropdown {...args} />
+        </FormControl>
+    ),
 }
 
 export const Disabled: Story = {
     args: {
-        label: 'Country',
         options: countries,
         placeholder: 'Select a country...',
         disabled: true,
     },
+    render: (args) => (
+        <FormControl label="Country" disabled>
+            <Dropdown {...args} />
+        </FormControl>
+    ),
 }
 
 export const Outlined: Story = {
     args: {
-        label: 'Country',
         options: countries,
         placeholder: 'Outlined variant',
         variant: 'outlined',
     },
+    render: (args) => (
+        <FormControl label="Country">
+            <Dropdown {...args} />
+        </FormControl>
+    ),
 }
 
 export const Filled: Story = {
     args: {
-        label: 'Country',
         options: countries,
         placeholder: 'Filled variant',
         variant: 'filled',
     },
+    render: (args) => (
+        <FormControl label="Country">
+            <Dropdown {...args} />
+        </FormControl>
+    ),
 }
 
 export const Contained: Story = {
     args: {
-        label: 'Country',
         options: countries,
         placeholder: 'Contained variant',
         variant: 'contained',
     },
+    render: (args) => (
+        <FormControl label="Country">
+            <Dropdown {...args} />
+        </FormControl>
+    ),
 }
 
 export const Small: Story = {
     args: {
-        label: 'Country',
         options: countries,
         placeholder: 'Select...',
         size: 'sm',
     },
+    render: (args) => (
+        <FormControl label="Country" size="sm">
+            <Dropdown {...args} />
+        </FormControl>
+    ),
 }
 
 export const Large: Story = {
     args: {
-        label: 'Country',
         options: countries,
         placeholder: 'Select a country...',
         size: 'lg',
     },
+    render: (args) => (
+        <FormControl label="Country" size="lg">
+            <Dropdown {...args} />
+        </FormControl>
+    ),
 }
 
 function ControlledDropdownStory() {
     const [value, setValue] = useState('us')
     return (
         <div className="w-64">
-            <Dropdown
-                label="Country"
-                options={countries}
-                value={value}
-                onChange={setValue}
-            />
+            <FormControl label="Country">
+                <Dropdown
+                    options={countries}
+                    value={value}
+                    onChange={setValue}
+                />
+            </FormControl>
             <p className="mt-4 text-sm text-muted-foreground">
-                Selected: <strong>{value || '—'}</strong>
+                Selected: <strong>{value || '\u2014'}</strong>
             </p>
         </div>
     )
@@ -157,11 +204,15 @@ export const Controlled: Story = {
 
 export const ManyOptions: Story = {
     args: {
-        label: 'Timezone',
         options: Array.from({ length: 30 }, (_, i) => ({
             value: `tz-${i}`,
             label: `(UTC${i - 12 >= 0 ? '+' : ''}${i - 12}) Timezone ${i + 1}`,
         })),
         placeholder: 'Select timezone...',
     },
+    render: (args) => (
+        <FormControl label="Timezone">
+            <Dropdown {...args} />
+        </FormControl>
+    ),
 }
