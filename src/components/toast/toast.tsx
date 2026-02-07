@@ -159,12 +159,25 @@ const TOAST_KEYFRAMES = `
     from { opacity: 1; }
     to   { opacity: 0; }
 }
-/* Progress bar */
+/* Progress bar — uses scaleX (GPU-composited) instead of width */
 @keyframes toast-progress {
-    from { width: 100%; }
-    to   { width: 0%; }
+    from { transform: scaleX(1); }
+    to   { transform: scaleX(0); }
 }
 `
+
+// ---------------------------------------------------------------------------
+// One-time style injection
+// ---------------------------------------------------------------------------
+
+let stylesInjected = false
+function ensureStyles() {
+    if (stylesInjected) return
+    stylesInjected = true
+    const style = document.createElement('style')
+    style.textContent = TOAST_KEYFRAMES
+    document.head.appendChild(style)
+}
 
 // ---------------------------------------------------------------------------
 // Variant config
@@ -172,28 +185,24 @@ const TOAST_KEYFRAMES = `
 
 const variantStyles: Record<
     ToastVariant,
-    { accent: string; iconBg: string; icon: string; progress: string }
+    { iconBg: string; icon: string; progress: string }
 > = {
     success: {
-        accent: 'bg-emerald-500',
         iconBg: 'bg-emerald-50 dark:bg-emerald-500/15',
         icon: 'text-emerald-600 dark:text-emerald-400',
         progress: 'bg-emerald-500 dark:bg-emerald-400',
     },
     error: {
-        accent: 'bg-red-500',
         iconBg: 'bg-red-50 dark:bg-red-500/15',
         icon: 'text-red-600 dark:text-red-400',
         progress: 'bg-red-500 dark:bg-red-400',
     },
     warning: {
-        accent: 'bg-amber-500',
         iconBg: 'bg-amber-50 dark:bg-amber-500/15',
         icon: 'text-amber-600 dark:text-amber-400',
         progress: 'bg-amber-500 dark:bg-amber-400',
     },
     info: {
-        accent: 'bg-blue-500',
         iconBg: 'bg-blue-50 dark:bg-blue-500/15',
         icon: 'text-blue-600 dark:text-blue-400',
         progress: 'bg-blue-500 dark:bg-blue-400',
@@ -400,15 +409,10 @@ function ToastCard({
                     : 'status'
             }
             style={animationStyle}
-            className="pointer-events-auto relative w-95 overflow-hidden rounded-xl border border-border/60 shadow-sm bg-white dark:bg-[oklch(0.18_0_0)]"
+            className="pointer-events-auto relative w-95 overflow-hidden rounded-xl shadow-sm bg-white dark:bg-[oklch(0.18_0_0)]"
         >
-            {/* Left accent bar */}
-            <div
-                className={`absolute left-0 top-0 bottom-0 w-1 ${styles.accent}`}
-            />
-
             {/* Content */}
-            <div className="flex gap-3 py-3.5 pl-5 pr-3.5">
+            <div className="flex gap-3 py-3.5 px-3.5">
                 {/* Icon with tinted background */}
                 <div
                     className={[
@@ -449,7 +453,10 @@ function ToastCard({
             {data.duration > 0 && (
                 <div className="h-0.75 w-full bg-foreground/4">
                     <div
-                        className={['h-full', styles.progress].join(' ')}
+                        className={[
+                            'h-full w-full origin-left',
+                            styles.progress,
+                        ].join(' ')}
                         style={{
                             animation: `toast-progress ${data.duration}ms linear forwards`,
                             animationPlayState: paused ? 'paused' : 'running',
@@ -462,12 +469,37 @@ function ToastCard({
 }
 
 // ---------------------------------------------------------------------------
+// ToastSlot — collapses height smoothly when a toast exits
+// ---------------------------------------------------------------------------
+
+interface ToastSlotProps {
+    exiting: boolean
+    children: React.ReactNode
+}
+
+function ToastSlot({ exiting, children }: ToastSlotProps) {
+    return (
+        <div
+            className={[
+                'grid transition-[grid-template-rows,margin] duration-300 ease-out',
+                exiting ? 'grid-rows-[0fr] mb-0' : 'grid-rows-[1fr] mb-3',
+            ].join(' ')}
+        >
+            {children}
+        </div>
+    )
+}
+
+// ---------------------------------------------------------------------------
 // Toaster (mount once near root)
 // ---------------------------------------------------------------------------
 
 export function Toaster({ position = 'top-right' }: ToasterProps) {
     const allToasts = useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
     const [paused, setPaused] = useState(false)
+
+    // Inject keyframe styles once into <head>
+    useEffect(ensureStyles, [])
 
     const prefersReducedMotion = useMediaQuery(
         '(prefers-reduced-motion: reduce)'
@@ -483,30 +515,28 @@ export function Toaster({ position = 'top-right' }: ToasterProps) {
     const isBottom = position.startsWith('bottom')
 
     return createPortal(
-        <>
-            <style dangerouslySetInnerHTML={{ __html: TOAST_KEYFRAMES }} />
-            <div
-                aria-live="polite"
-                role="region"
-                aria-label="Notifications"
-                className={[
-                    'fixed z-9999 flex flex-col gap-3 pointer-events-none',
-                    positionClasses[position],
-                ].join(' ')}
-                onMouseEnter={handleMouseEnter}
-                onMouseLeave={handleMouseLeave}
-            >
-                {(isBottom ? [...visible].reverse() : visible).map((t) => (
+        <div
+            aria-live="polite"
+            role="region"
+            aria-label="Notifications"
+            className={[
+                'fixed z-9999 flex flex-col pointer-events-none',
+                positionClasses[position],
+            ].join(' ')}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+        >
+            {(isBottom ? [...visible].reverse() : visible).map((t) => (
+                <ToastSlot key={t.id} exiting={!!t.exiting}>
                     <ToastCard
-                        key={t.id}
                         data={t}
                         position={position}
                         paused={paused}
                         prefersReducedMotion={prefersReducedMotion}
                     />
-                ))}
-            </div>
-        </>,
+                </ToastSlot>
+            ))}
+        </div>,
         document.body
     )
 }

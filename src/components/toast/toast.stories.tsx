@@ -12,14 +12,6 @@ const meta = {
     parameters: {
         layout: 'centered',
     },
-    decorators: [
-        (Story) => (
-            <>
-                <Story />
-                <Toaster />
-            </>
-        ),
-    ],
 } satisfies Meta<typeof Toaster>
 
 export default meta

@@ -34,10 +34,17 @@ function nextId(): string {
     return `toast-${++idCounter}-${Date.now()}`
 }
 
+let pendingEmit = false
 function emitChange() {
-    // Create new array reference so useSyncExternalStore detects the change
-    toasts = [...toasts]
-    listeners.forEach((l) => l())
+    // Batch: multiple synchronous mutations (e.g. 10 addToast calls) produce
+    // a single notification → single React re-render.
+    if (!pendingEmit) {
+        pendingEmit = true
+        queueMicrotask(() => {
+            pendingEmit = false
+            listeners.forEach((l) => l())
+        })
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -57,6 +64,8 @@ export function getSnapshot(): ToastData[] {
 // Internal helpers
 // ---------------------------------------------------------------------------
 
+const MAX_VISIBLE_TOASTS = 5
+
 function addToast(
     variant: ToastVariant,
     message: string,
@@ -73,6 +82,17 @@ function addToast(
         createdAt: Date.now(),
     }
     toasts = [...toasts, data]
+
+    // Auto-dismiss oldest when over the visible limit
+    const active = toasts.filter((t) => !t.exiting)
+    if (active.length > MAX_VISIBLE_TOASTS) {
+        const oldest = active[0]
+        toasts = toasts.map((t) =>
+            t.id === oldest.id ? { ...t, exiting: true } : t
+        )
+        setTimeout(() => removeToast(oldest.id), EXIT_ANIMATION_MS)
+    }
+
     emitChange()
     return id
 }

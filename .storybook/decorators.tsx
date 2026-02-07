@@ -1,6 +1,7 @@
 import type { Decorator } from '@storybook/react-vite'
 import { useEffect } from 'react'
 
+import { Toaster } from '@/components/toast'
 import { LanguageProvider } from '@/context/language'
 import { ThemeProvider } from '@/context/theme'
 import i18n from '@/i18n'
@@ -24,7 +25,10 @@ function StoryProviderWrapper({
 
     return (
         <ThemeProvider>
-            <LanguageProvider>{children}</LanguageProvider>
+            <LanguageProvider>
+                {children}
+                <Toaster />
+            </LanguageProvider>
         </ThemeProvider>
     )
 }
