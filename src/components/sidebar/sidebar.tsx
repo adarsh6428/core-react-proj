@@ -1,5 +1,5 @@
-import { useCallback } from 'react'
 import type { ReactNode } from 'react'
+import { useCallback } from 'react'
 
 import { useControllable } from '@/hooks/use-controllable'
 
@@ -244,7 +244,7 @@ export function Sidebar({
                         className={[
                             'flex w-full items-center justify-center rounded-md p-2 text-muted-foreground transition-colors',
                             'hover:bg-foreground/5 hover:text-foreground',
-                            'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring',
+                            'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
                         ].join(' ')}
                         aria-label={
                             isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'

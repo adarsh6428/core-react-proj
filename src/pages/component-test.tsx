@@ -61,12 +61,16 @@ export default function ComponentTest() {
 
             {/* Test 2: Interactive Components */}
             <section className="space-y-4 border p-6 rounded-lg">
-                <h2 className="text-xl font-semibold">Interactive Components</h2>
+                <h2 className="text-xl font-semibold">
+                    Interactive Components
+                </h2>
 
                 <Slider
                     label="Volume"
                     value={volume}
-                    onChange={(v) => setVolume(typeof v === 'number' ? v : v[0])}
+                    onChange={(v) =>
+                        setVolume(typeof v === 'number' ? v : v[0])
+                    }
                     min={0}
                     max={100}
                     showValue
