@@ -33,6 +33,9 @@ export type { ReadMoreProps } from './read-more'
 export { Sidebar } from './sidebar'
 export type { SidebarItem, SidebarSection, SidebarProps } from './sidebar'
 
+export { SidebarDrawer } from './sidebar-drawer'
+export type { SidebarDrawerProps } from './sidebar-drawer'
+
 export { Stepper } from './stepper'
 export type { Step, StepperProps } from './stepper'
 
