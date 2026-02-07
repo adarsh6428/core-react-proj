@@ -1,102 +1,93 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 
 import { useControllable } from '@/hooks/use-controllable'
 import { useId } from '@/hooks/use-id'
 
 export interface SliderProps {
+    /** Ref to the root element */
+    ref?: React.Ref<HTMLDivElement>
     /** Single value or [min, max] for range */
     value?: number | [number, number]
     defaultValue?: number | [number, number]
     onChange?: (value: number | [number, number]) => void
+    /** Fires only on pointerup / keyboard commit */
+    onChangeCommitted?: (value: number | [number, number]) => void
     min?: number
     max?: number
     step?: number
     label?: string
-    /** Show current value label above thumb */
-    showValue?: boolean
     /** Format the displayed value */
     formatValue?: (value: number) => string
     size?: 'sm' | 'md' | 'lg'
     disabled?: boolean
     orientation?: 'horizontal' | 'vertical'
-    /** Show marks at regular intervals */
+    /** true = marks at every step, number[] = marks at specific values */
     marks?: boolean | number[]
     /** Custom mark labels */
     markLabels?: Record<number, string>
     /** Color variant */
     color?: 'primary' | 'secondary' | 'error' | 'success'
-    /** Always show value label */
+    /** Value label display mode */
     valueLabelDisplay?: 'auto' | 'on' | 'off'
+    /** Track mode: normal, inverted, or false (no track fill) */
+    track?: 'normal' | 'inverted' | false
+    /** Minimum distance between range thumbs */
+    minDistance?: number
+    /** Allow range thumbs to swap when crossing */
+    disableSwap?: boolean
     className?: string
 }
 
-const sizeClasses = {
-    horizontal: {
-        sm: {
-            track: 'h-1',
-            thumb: 'h-4 w-4 -translate-y-1/2',
-            valueLabel: 'text-xs -translate-y-8',
-            mark: 'w-1 h-1 -translate-y-1/2',
-        },
-        md: {
-            track: 'h-2',
-            thumb: 'h-5 w-5 -translate-y-1/2',
-            valueLabel: 'text-sm -translate-y-9',
-            mark: 'w-1 h-1 -translate-y-1/2',
-        },
-        lg: {
-            track: 'h-3',
-            thumb: 'h-6 w-6 -translate-y-1/2',
-            valueLabel: 'text-base -translate-y-10',
-            mark: 'w-1.5 h-1.5 -translate-y-1/2',
-        },
-    },
-    vertical: {
-        sm: {
-            track: 'w-1',
-            thumb: 'w-4 h-4 -translate-x-1/2',
-            valueLabel: 'text-xs translate-x-8',
-            mark: 'w-1 h-1 -translate-x-1/2',
-        },
-        md: {
-            track: 'w-2',
-            thumb: 'w-5 h-5 -translate-x-1/2',
-            valueLabel: 'text-sm translate-x-9',
-            mark: 'w-1 h-1 -translate-x-1/2',
-        },
-        lg: {
-            track: 'w-3',
-            thumb: 'w-6 h-6 -translate-x-1/2',
-            valueLabel: 'text-base translate-x-10',
-            mark: 'w-1.5 h-1.5 -translate-x-1/2',
-        },
-    },
-}
+const sizeConfig = {
+    sm: { track: 4, thumb: 16, halo: 40 },
+    md: { track: 6, thumb: 20, halo: 44 },
+    lg: { track: 8, thumb: 24, halo: 48 },
+} as const
 
 const colorClasses = {
     primary: {
         track: 'bg-primary/20',
         fill: 'bg-primary',
-        thumb: 'border-primary ring-primary/20',
-        mark: 'bg-primary/60',
+        thumb: 'bg-primary',
+        halo: 'bg-primary/10',
+        haloActive: 'bg-primary/20',
+        valueLabelBg: 'bg-primary',
+        valueLabelText: 'text-background',
+        mark: 'bg-primary/40',
+        markActive: 'bg-background',
     },
     secondary: {
-        track: 'bg-secondary/20',
-        fill: 'bg-secondary',
-        thumb: 'border-secondary ring-secondary/20',
-        mark: 'bg-secondary/60',
+        track: 'bg-muted-foreground/20',
+        fill: 'bg-muted-foreground',
+        thumb: 'bg-muted-foreground',
+        halo: 'bg-muted-foreground/10',
+        haloActive: 'bg-muted-foreground/20',
+        valueLabelBg: 'bg-muted-foreground',
+        valueLabelText: 'text-background',
+        mark: 'bg-muted-foreground/40',
+        markActive: 'bg-background',
     },
     error: {
         track: 'bg-error/20',
         fill: 'bg-error',
-        thumb: 'border-error ring-error/20',
-        mark: 'bg-error/60',
+        thumb: 'bg-error',
+        halo: 'bg-error/10',
+        haloActive: 'bg-error/20',
+        valueLabelBg: 'bg-error',
+        valueLabelText: 'text-error-foreground',
+        mark: 'bg-error/40',
+        markActive: 'bg-background',
     },
     success: {
         track: 'bg-success/20',
         fill: 'bg-success',
-        thumb: 'border-success ring-success/20',
-        mark: 'bg-success/60',
+        thumb: 'bg-success',
+        halo: 'bg-success/10',
+        haloActive: 'bg-success/20',
+        valueLabelBg: 'bg-success',
+        valueLabelText: 'text-success-foreground',
+        mark: 'bg-success/40',
+        markActive: 'bg-background',
     },
 }
 
@@ -106,36 +97,45 @@ function snapToStep(
     max: number,
     step: number
 ): number {
-    const steps = Math.round((value - min) / step)
-    const snapped = steps * step + min
-    return Math.min(max, Math.max(min, snapped))
+    const snapped = Math.round((value - min) / step) * step + min
+    // Fix floating-point precision
+    const decimals = (step.toString().split('.')[1] || '').length
+    const fixed = parseFloat(snapped.toFixed(decimals))
+    return Math.min(max, Math.max(min, fixed))
 }
 
-function getValueFromPosition(
-    position: number,
-    trackSize: number,
+function toPercent(value: number, min: number, max: number): number {
+    return ((value - min) / (max - min)) * 100
+}
+
+function valueFromPointer(
+    event: PointerEvent | React.PointerEvent,
+    trackEl: HTMLDivElement,
+    orientation: 'horizontal' | 'vertical',
     min: number,
     max: number,
     step: number
 ): number {
-    const percentage = Math.max(0, Math.min(1, position / trackSize))
-    const rawValue = min + percentage * (max - min)
-    return snapToStep(rawValue, min, max, step)
-}
-
-function getThumbPosition(value: number, min: number, max: number): number {
-    return ((value - min) / (max - min)) * 100
+    const rect = trackEl.getBoundingClientRect()
+    const trackSize = orientation === 'horizontal' ? rect.width : rect.height
+    const pos =
+        orientation === 'horizontal'
+            ? event.clientX - rect.left
+            : rect.bottom - event.clientY
+    const ratio = Math.max(0, Math.min(1, pos / trackSize))
+    return snapToStep(min + ratio * (max - min), min, max, step)
 }
 
 export function Slider({
+    ref,
     value,
     defaultValue = 50,
     onChange,
+    onChangeCommitted,
     min = 0,
     max = 100,
     step = 1,
     label,
-    showValue = false,
     formatValue = (v) => v.toString(),
     size = 'md',
     disabled = false,
@@ -143,344 +143,388 @@ export function Slider({
     marks = false,
     markLabels,
     color = 'primary',
-    valueLabelDisplay = 'auto',
+    valueLabelDisplay = 'off',
+    track = 'normal',
+    minDistance = 0,
+    disableSwap = false,
     className = '',
 }: SliderProps) {
     const [current, setCurrent] = useControllable(value, defaultValue, onChange)
-
     const isRange = Array.isArray(current)
     const [activeThumb, setActiveThumb] = useState<0 | 1 | null>(null)
-    const isDragging = activeThumb !== null
-
+    const [hoveredThumb, setHoveredThumb] = useState<0 | 1 | null>(null)
     const trackRef = useRef<HTMLDivElement>(null)
-    const thumbRefs = useRef<(HTMLDivElement | null)[]>([])
+    // Ref to read latest value inside pointer listeners without stale closures
+    const currentRef = useRef(current)
+    currentRef.current = current
 
     const labelId = useId(undefined, 'slider-label')
-    const valueIds = [
-        useId(undefined, 'slider-value-0'),
-        useId(undefined, 'slider-value-1'),
-    ]
+    const isHorizontal = orientation === 'horizontal'
 
-    const classes = sizeClasses[orientation][size]
+    const cfg = sizeConfig[size]
     const colors = colorClasses[color]
 
-    // Generate marks
-    const generateMarks = useCallback(() => {
+    // Generate mark positions
+    const marksArray = useMemo(() => {
         if (!marks) return []
-
         if (Array.isArray(marks)) {
-            return marks.map((value) => ({
-                value,
-                position: getThumbPosition(value, min, max),
-                label: markLabels?.[value],
+            return marks.map((v) => ({
+                value: v,
+                pct: toPercent(v, min, max),
+                label: markLabels?.[v],
             }))
         }
-
-        // Generate regular marks
-        const markCount = 5 // Default number of marks
-        const stepSize = (max - min) / (markCount - 1)
-        return Array.from({ length: markCount }, (_, i) => {
-            const value = min + i * stepSize
+        // marks === true: one mark per step
+        const count = Math.round((max - min) / step) + 1
+        // Cap at 100 marks to avoid DOM bloat
+        if (count > 100) return []
+        return Array.from({ length: count }, (_, i) => {
+            const v = snapToStep(min + i * step, min, max, step)
             return {
-                value,
-                position: getThumbPosition(value, min, max),
-                label: markLabels?.[value],
+                value: v,
+                pct: toPercent(v, min, max),
+                label: markLabels?.[v],
             }
         })
-    }, [marks, min, max, markLabels])
+    }, [marks, min, max, step, markLabels])
 
-    const marksArray = generateMarks()
+    // Is a mark inside the filled region?
+    const isMarkActive = useCallback(
+        (markValue: number) => {
+            if (track === false) return false
+            if (isRange) {
+                const [lo, hi] = current as [number, number]
+                return track === 'inverted'
+                    ? markValue < lo || markValue > hi
+                    : markValue >= lo && markValue <= hi
+            }
+            return track === 'inverted'
+                ? markValue > (current as number)
+                : markValue <= (current as number)
+        },
+        [current, isRange, track]
+    )
 
-    // Determine if value label should be shown
-    const shouldShowValue =
-        valueLabelDisplay === 'on' ||
-        (valueLabelDisplay === 'auto' && (showValue || isDragging))
+    // Resolve value update for range, enforcing minDistance and disableSwap
+    const updateRange = useCallback(
+        (thumbIdx: 0 | 1, newVal: number): [number, number] => {
+            const [lo, hi] = current as [number, number]
+            const next = [lo, hi] as [number, number]
+            next[thumbIdx] = newVal
 
-    // Handle keyboard navigation
+            if (minDistance > 0) {
+                if (thumbIdx === 0 && next[0] > next[1] - minDistance) {
+                    next[0] = next[1] - minDistance
+                } else if (thumbIdx === 1 && next[1] < next[0] + minDistance) {
+                    next[1] = next[0] + minDistance
+                }
+            }
+
+            if (disableSwap) {
+                if (thumbIdx === 0) next[0] = Math.min(next[0], next[1])
+                else next[1] = Math.max(next[0], next[1])
+            }
+
+            next[0] = Math.max(min, next[0])
+            next[1] = Math.min(max, next[1])
+            return next
+        },
+        [current, min, max, minDistance, disableSwap]
+    )
+
+    // Keyboard handler
     const handleKeyDown = useCallback(
-        (thumbIndex: 0 | 1) => (event: React.KeyboardEvent) => {
+        (thumbIdx: 0 | 1) => (e: React.KeyboardEvent) => {
             if (disabled) return
+            const val = isRange
+                ? (current as [number, number])[thumbIdx]
+                : (current as number)
+            let next: number
 
-            const currentValue = isRange ? current[thumbIndex] : current
-            let newValue: number | [number, number]
-
-            switch (event.key) {
-                case 'ArrowDown':
+            switch (e.key) {
                 case 'ArrowLeft':
-                    event.preventDefault()
-                    newValue = snapToStep(currentValue - step, min, max, step)
+                case 'ArrowDown':
+                    e.preventDefault()
+                    next = snapToStep(val - step, min, max, step)
                     break
-                case 'ArrowUp':
                 case 'ArrowRight':
-                    event.preventDefault()
-                    newValue = snapToStep(currentValue + step, min, max, step)
-                    break
-                case 'Home':
-                    event.preventDefault()
-                    newValue = min
-                    break
-                case 'End':
-                    event.preventDefault()
-                    newValue = max
+                case 'ArrowUp':
+                    e.preventDefault()
+                    next = snapToStep(val + step, min, max, step)
                     break
                 case 'PageDown':
-                    event.preventDefault()
-                    newValue = snapToStep(
-                        currentValue - step * 10,
-                        min,
-                        max,
-                        step
-                    )
+                    e.preventDefault()
+                    next = snapToStep(val - step * 10, min, max, step)
                     break
                 case 'PageUp':
-                    event.preventDefault()
-                    newValue = snapToStep(
-                        currentValue + step * 10,
-                        min,
-                        max,
-                        step
-                    )
+                    e.preventDefault()
+                    next = snapToStep(val + step * 10, min, max, step)
+                    break
+                case 'Home':
+                    e.preventDefault()
+                    next = min
+                    break
+                case 'End':
+                    e.preventDefault()
+                    next = max
                     break
                 default:
                     return
             }
 
-            if (isRange) {
-                const newRange = [...current] as [number, number]
-                newRange[thumbIndex] = newValue as number
-
-                // Ensure thumbs don't cross
-                if (thumbIndex === 0) {
-                    newRange[0] = Math.min(newRange[0], newRange[1])
-                } else {
-                    newRange[1] = Math.max(newRange[0], newRange[1])
-                }
-
-                setCurrent(newRange)
-            } else {
-                setCurrent(newValue)
-            }
+            const result = isRange ? updateRange(thumbIdx, next) : next
+            setCurrent(result)
+            onChangeCommitted?.(result)
         },
-        [current, disabled, isRange, min, max, step, setCurrent]
+        [
+            current,
+            disabled,
+            isRange,
+            min,
+            max,
+            step,
+            setCurrent,
+            updateRange,
+            onChangeCommitted,
+        ]
     )
 
-    // Handle pointer/touch interaction
+    // Pointer down on track or thumb — unified handler
     const handlePointerDown = useCallback(
-        (thumbIndex: 0 | 1 | null) => (event: React.PointerEvent) => {
-            if (disabled) return
-
-            event.preventDefault()
-            setActiveThumb(thumbIndex)
-
-            const thumb =
-                thumbIndex !== null
-                    ? thumbRefs.current[thumbIndex]
-                    : event.currentTarget
-            thumb?.setPointerCapture(event.pointerId)
-        },
-        [disabled]
-    )
-
-    // Handle dragging
-    useEffect(() => {
-        if (!isDragging || !trackRef.current) return
-
-        function handlePointerMove(event: PointerEvent) {
-            if (!trackRef.current) return
-
-            const rect = trackRef.current.getBoundingClientRect()
-            let position: number
-
-            if (orientation === 'horizontal') {
-                position = event.clientX - rect.left
-            } else {
-                position = rect.bottom - event.clientY
-            }
-
-            const newValue = getValueFromPosition(
-                position,
-                rect.width || rect.height,
-                min,
-                max,
-                step
-            )
-
-            if (isRange) {
-                if (activeThumb === 0) {
-                    const newRange = [
-                        newValue,
-                        (current as [number, number])[1],
-                    ] as [number, number]
-                    newRange[0] = Math.min(newRange[0], newRange[1])
-                    setCurrent(newRange)
-                } else {
-                    const newRange = [
-                        (current as [number, number])[0],
-                        newValue,
-                    ] as [number, number]
-                    newRange[1] = Math.max(newRange[0], newRange[1])
-                    setCurrent(newRange)
-                }
-            } else {
-                setCurrent(newValue)
-            }
-        }
-
-        function handlePointerUp() {
-            setActiveThumb(null)
-        }
-
-        document.addEventListener('pointermove', handlePointerMove)
-        document.addEventListener('pointerup', handlePointerUp)
-
-        return () => {
-            document.removeEventListener('pointermove', handlePointerMove)
-            document.removeEventListener('pointerup', handlePointerUp)
-        }
-    }, [
-        isDragging,
-        activeThumb,
-        orientation,
-        isRange,
-        current,
-        min,
-        max,
-        step,
-        setCurrent,
-    ])
-
-    // Handle track click (move nearest thumb)
-    const handleTrackClick = useCallback(
-        (event: React.MouseEvent) => {
+        (e: React.PointerEvent) => {
             if (disabled || !trackRef.current) return
+            e.preventDefault()
 
-            const rect = trackRef.current.getBoundingClientRect()
-            let position: number
-
-            if (orientation === 'horizontal') {
-                position = event.clientX - rect.left
-            } else {
-                position = rect.bottom - event.clientY
-            }
-
-            const clickedValue = getValueFromPosition(
-                position,
-                rect.width || rect.height,
+            const newVal = valueFromPointer(
+                e,
+                trackRef.current,
+                orientation,
                 min,
                 max,
                 step
             )
 
+            // Determine which thumb to move
+            let thumbIdx: 0 | 1 = 0
             if (isRange) {
-                const [minVal, maxVal] = current as [number, number]
-                const distanceToMin = Math.abs(clickedValue - minVal)
-                const distanceToMax = Math.abs(clickedValue - maxVal)
-
-                const thumbIndex = distanceToMin <= distanceToMax ? 0 : 1
-                const newRange = [...current] as [number, number]
-                newRange[thumbIndex] = clickedValue
-
-                if (thumbIndex === 0) {
-                    newRange[0] = Math.min(newRange[0], newRange[1])
-                } else {
-                    newRange[1] = Math.max(newRange[0], newRange[1])
-                }
-
-                setCurrent(newRange)
-                setActiveThumb(thumbIndex)
-            } else {
-                setCurrent(clickedValue)
-                setActiveThumb(0)
+                const [lo, hi] = current as [number, number]
+                const dLo = Math.abs(newVal - lo)
+                const dHi = Math.abs(newVal - hi)
+                thumbIdx = dLo <= dHi ? 0 : 1
             }
+
+            const result = isRange ? updateRange(thumbIdx, newVal) : newVal
+            setCurrent(result)
+            setActiveThumb(thumbIdx)
+
+            // Attach move/up on document for the drag
+            const onMove = (ev: PointerEvent) => {
+                if (!trackRef.current) return
+                const v = valueFromPointer(
+                    ev,
+                    trackRef.current,
+                    orientation,
+                    min,
+                    max,
+                    step
+                )
+                if (isRange) {
+                    const arr = currentRef.current as [number, number]
+                    const updated = [...arr] as [number, number]
+                    updated[thumbIdx] = v
+                    if (minDistance > 0) {
+                        if (
+                            thumbIdx === 0 &&
+                            updated[0] > updated[1] - minDistance
+                        )
+                            updated[0] = updated[1] - minDistance
+                        else if (
+                            thumbIdx === 1 &&
+                            updated[1] < updated[0] + minDistance
+                        )
+                            updated[1] = updated[0] + minDistance
+                    }
+                    if (disableSwap) {
+                        if (thumbIdx === 0)
+                            updated[0] = Math.min(updated[0], updated[1])
+                        else updated[1] = Math.max(updated[0], updated[1])
+                    }
+                    updated[0] = Math.max(min, updated[0])
+                    updated[1] = Math.min(max, updated[1])
+                    setCurrent(updated)
+                } else {
+                    setCurrent(v)
+                }
+            }
+
+            const onUp = () => {
+                document.removeEventListener('pointermove', onMove)
+                document.removeEventListener('pointerup', onUp)
+                setActiveThumb(null)
+                if (onChangeCommitted) {
+                    const latest = currentRef.current
+                    onChangeCommitted(latest)
+                }
+            }
+
+            document.addEventListener('pointermove', onMove)
+            document.addEventListener('pointerup', onUp)
         },
-        [current, disabled, isRange, min, max, step, orientation, setCurrent]
+        [
+            disabled,
+            orientation,
+            min,
+            max,
+            step,
+            isRange,
+            current,
+            setCurrent,
+            updateRange,
+            minDistance,
+            disableSwap,
+            onChangeCommitted,
+        ]
     )
 
-    // Calculate positions
-    const getFillStyle = (): React.CSSProperties => {
-        if (orientation === 'horizontal') {
+    // Fill style
+    const fillStyle = useMemo((): React.CSSProperties => {
+        if (track === false) return { display: 'none' }
+        if (isHorizontal) {
             if (isRange) {
-                const [minVal, maxVal] = current as [number, number]
-                const left = getThumbPosition(minVal, min, max)
-                const width = getThumbPosition(maxVal, min, max) - left
+                const [lo, hi] = current as [number, number]
+                if (track === 'inverted') {
+                    // Two fills: 0→lo and hi→100 — we approximate with a gradient
+                    return { left: '0%', width: '100%', opacity: 0 }
+                }
+                const left = toPercent(lo, min, max)
+                const width = toPercent(hi, min, max) - left
                 return { left: `${left}%`, width: `${width}%` }
-            } else {
-                const width = getThumbPosition(current as number, min, max)
-                return { width: `${width}%` }
             }
-        } else {
-            if (isRange) {
-                const [minVal, maxVal] = current as [number, number]
-                const bottom = getThumbPosition(minVal, min, max)
-                const height = getThumbPosition(maxVal, min, max) - bottom
-                return { bottom: `${bottom}%`, height: `${height}%` }
-            } else {
-                const height = getThumbPosition(current as number, min, max)
-                return { height: `${height}%` }
+            const pct = toPercent(current as number, min, max)
+            if (track === 'inverted') {
+                return { left: `${pct}%`, width: `${100 - pct}%` }
             }
+            return { left: '0%', width: `${pct}%` }
         }
-    }
+        // Vertical
+        if (isRange) {
+            const [lo, hi] = current as [number, number]
+            if (track === 'inverted') {
+                return { bottom: '0%', height: '100%', opacity: 0 }
+            }
+            const bottom = toPercent(lo, min, max)
+            const height = toPercent(hi, min, max) - bottom
+            return { bottom: `${bottom}%`, height: `${height}%` }
+        }
+        const pct = toPercent(current as number, min, max)
+        if (track === 'inverted') {
+            return { bottom: `${pct}%`, height: `${100 - pct}%` }
+        }
+        return { bottom: '0%', height: `${pct}%` }
+    }, [current, isRange, isHorizontal, min, max, track])
 
-    const renderThumb = (
-        thumbIndex: 0 | 1,
-        value: number,
-        position: number
-    ) => {
-        const isActive = activeThumb === thumbIndex
-        const positionStyle =
-            orientation === 'horizontal'
-                ? { left: `${position}%` }
-                : { bottom: `${position}%` }
+    // Should show value label for a thumb?
+    const showLabel = (thumbIdx: 0 | 1) =>
+        valueLabelDisplay === 'on' ||
+        (valueLabelDisplay === 'auto' &&
+            (activeThumb === thumbIdx || hoveredThumb === thumbIdx))
+
+    // Render a single thumb
+    const renderThumb = (thumbIdx: 0 | 1, val: number) => {
+        const pct = toPercent(val, min, max)
+        const isActive = activeThumb === thumbIdx
+        const isHovered = hoveredThumb === thumbIdx
+
+        const posStyle: React.CSSProperties = isHorizontal
+            ? {
+                  left: `${pct}%`,
+                  top: '50%',
+                  transform: 'translate(-50%, -50%)',
+              }
+            : {
+                  bottom: `${pct}%`,
+                  left: '50%',
+                  transform: 'translate(-50%, 50%)',
+              }
 
         return (
             <div
-                key={thumbIndex}
-                ref={(el) => {
-                    thumbRefs.current[thumbIndex] = el
-                }}
-                id={valueIds[thumbIndex]}
+                key={thumbIdx}
                 role="slider"
                 aria-valuemin={min}
                 aria-valuemax={max}
-                aria-valuenow={value}
-                aria-valuetext={formatValue(value)}
+                aria-valuenow={val}
+                aria-valuetext={formatValue(val)}
                 aria-orientation={orientation}
                 aria-disabled={disabled || undefined}
                 aria-label={
                     isRange
-                        ? thumbIndex === 0
+                        ? thumbIdx === 0
                             ? 'Minimum value'
                             : 'Maximum value'
                         : label
                 }
                 tabIndex={disabled ? -1 : 0}
                 className={[
-                    'absolute rounded-full border-2 bg-background shadow-sm',
-                    'transition-all duration-fast',
+                    'absolute z-10 rounded-full shadow-md',
+                    'motion-safe:transition-shadow motion-safe:duration-150',
                     'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                    'hover:scale-110',
                     disabled
                         ? 'cursor-not-allowed opacity-50'
                         : 'cursor-grab active:cursor-grabbing',
-                    isActive ? 'scale-125' : '',
                     colors.thumb,
-                    classes.thumb,
                 ].join(' ')}
-                style={positionStyle}
-                onKeyDown={handleKeyDown(thumbIndex)}
-                onPointerDown={handlePointerDown(thumbIndex)}
+                style={{
+                    ...posStyle,
+                    width: cfg.thumb,
+                    height: cfg.thumb,
+                }}
+                onKeyDown={handleKeyDown(thumbIdx)}
+                onMouseEnter={() => !disabled && setHoveredThumb(thumbIdx)}
+                onMouseLeave={() => setHoveredThumb(null)}
             >
-                {shouldShowValue && (
+                {/* Hover/active halo */}
+                {!disabled && (isActive || isHovered) && (
                     <div
                         className={[
-                            'absolute whitespace-nowrap text-foreground font-medium',
-                            classes.valueLabel,
-                            orientation === 'horizontal'
-                                ? 'left-1/2 -translate-x-1/2'
-                                : 'top-1/2 -translate-y-1/2',
+                            'absolute rounded-full -translate-x-1/2 -translate-y-1/2',
+                            'left-1/2 top-1/2',
+                            'motion-safe:transition-all motion-safe:duration-150',
+                            isActive ? colors.haloActive : colors.halo,
+                        ].join(' ')}
+                        style={{ width: cfg.halo, height: cfg.halo }}
+                    />
+                )}
+
+                {/* Value label tooltip */}
+                {showLabel(thumbIdx) && (
+                    <div
+                        className={[
+                            'absolute pointer-events-none',
+                            isHorizontal
+                                ? 'bottom-full left-1/2 -translate-x-1/2 mb-2'
+                                : 'right-full top-1/2 -translate-y-1/2 mr-2',
                         ].join(' ')}
                     >
-                        {formatValue(value)}
+                        <div
+                            className={[
+                                'relative px-2 py-1 rounded-sm text-xs font-medium whitespace-nowrap',
+                                colors.valueLabelBg,
+                                colors.valueLabelText,
+                            ].join(' ')}
+                        >
+                            {formatValue(val)}
+                            {/* Arrow */}
+                            <div
+                                className={[
+                                    'absolute w-2 h-2 rotate-45',
+                                    colors.valueLabelBg,
+                                    isHorizontal
+                                        ? 'left-1/2 -translate-x-1/2 -bottom-1'
+                                        : 'top-1/2 -translate-y-1/2 -right-1',
+                                ].join(' ')}
+                            />
+                        </div>
                     </div>
                 )}
             </div>
@@ -489,9 +533,11 @@ export function Slider({
 
     return (
         <div
+            ref={ref}
             className={[
-                'relative',
-                orientation === 'horizontal' ? 'w-full' : 'h-full',
+                'relative select-none',
+                isHorizontal ? 'w-full' : 'h-full',
+                disabled ? 'opacity-60' : '',
                 className,
             ]
                 .filter(Boolean)
@@ -506,95 +552,160 @@ export function Slider({
                 </label>
             )}
 
+            {/* Track container — adds padding so thumbs don't clip */}
             <div
-                ref={trackRef}
                 className={[
-                    'relative rounded-full',
-                    orientation === 'horizontal' ? 'w-full' : 'h-full',
-                    colors.track,
-                    classes.track,
-                    disabled
-                        ? 'cursor-not-allowed opacity-50'
-                        : 'cursor-pointer',
+                    'relative',
+                    isHorizontal ? `w-full py-2` : `h-full px-2`,
                 ].join(' ')}
-                onClick={handleTrackClick}
-                aria-hidden="true"
+                style={
+                    isHorizontal
+                        ? {
+                              paddingTop: cfg.halo / 2,
+                              paddingBottom: cfg.halo / 2,
+                          }
+                        : {
+                              paddingLeft: cfg.halo / 2,
+                              paddingRight: cfg.halo / 2,
+                          }
+                }
             >
-                {/* Fill/progress */}
+                {/* Track rail */}
                 <div
+                    ref={trackRef}
                     className={[
-                        'absolute rounded-full',
-                        orientation === 'horizontal'
-                            ? 'top-1/2 -translate-y-1/2'
-                            : 'left-1/2 -translate-x-1/2',
-                        orientation === 'horizontal' ? 'h-full' : 'w-full',
-                        colors.fill,
+                        'relative rounded-full',
+                        colors.track,
+                        disabled ? 'cursor-not-allowed' : 'cursor-pointer',
                     ].join(' ')}
-                    style={getFillStyle()}
-                />
+                    style={
+                        isHorizontal
+                            ? { width: '100%', height: cfg.track }
+                            : { height: '100%', width: cfg.track }
+                    }
+                    onPointerDown={handlePointerDown}
+                >
+                    {/* Fill */}
+                    {track !== false && (
+                        <div
+                            className={[
+                                'absolute rounded-full',
+                                isHorizontal ? 'top-0 h-full' : 'left-0 w-full',
+                                colors.fill,
+                            ].join(' ')}
+                            style={fillStyle}
+                        />
+                    )}
 
-                {/* Thumbs */}
-                {isRange ? (
-                    <>
-                        {renderThumb(
-                            0,
-                            (current as [number, number])[0],
-                            getThumbPosition(
-                                (current as [number, number])[0],
-                                min,
-                                max
+                    {/* Inverted range: two fill segments */}
+                    {track === 'inverted' &&
+                        isRange &&
+                        (() => {
+                            const [lo, hi] = current as [number, number]
+                            const pLo = toPercent(lo, min, max)
+                            const pHi = toPercent(hi, min, max)
+                            return (
+                                <>
+                                    <div
+                                        className={[
+                                            'absolute rounded-full',
+                                            isHorizontal
+                                                ? 'top-0 h-full'
+                                                : 'left-0 w-full',
+                                            colors.fill,
+                                        ].join(' ')}
+                                        style={
+                                            isHorizontal
+                                                ? {
+                                                      left: '0%',
+                                                      width: `${pLo}%`,
+                                                  }
+                                                : {
+                                                      bottom: '0%',
+                                                      height: `${pLo}%`,
+                                                  }
+                                        }
+                                    />
+                                    <div
+                                        className={[
+                                            'absolute rounded-full',
+                                            isHorizontal
+                                                ? 'top-0 h-full'
+                                                : 'left-0 w-full',
+                                            colors.fill,
+                                        ].join(' ')}
+                                        style={
+                                            isHorizontal
+                                                ? {
+                                                      left: `${pHi}%`,
+                                                      width: `${100 - pHi}%`,
+                                                  }
+                                                : {
+                                                      bottom: `${pHi}%`,
+                                                      height: `${100 - pHi}%`,
+                                                  }
+                                        }
+                                    />
+                                </>
                             )
-                        )}
-                        {renderThumb(
-                            1,
-                            (current as [number, number])[1],
-                            getThumbPosition(
-                                (current as [number, number])[1],
-                                min,
-                                max
-                            )
-                        )}
-                    </>
-                ) : (
-                    renderThumb(
-                        0,
-                        current as number,
-                        getThumbPosition(current as number, min, max)
-                    )
-                )}
+                        })()}
 
-                {/* Marks */}
-                {marksArray.map((mark, index) => (
-                    <div
-                        key={index}
-                        className={[
-                            'absolute rounded-full',
-                            colors.mark,
-                            classes.mark,
-                            orientation === 'horizontal'
-                                ? 'top-1/2 -translate-y-1/2'
-                                : 'left-1/2 -translate-x-1/2',
-                        ].join(' ')}
-                        style={
-                            orientation === 'horizontal'
-                                ? { left: `${mark.position}%` }
-                                : { bottom: `${mark.position}%` }
-                        }
-                    >
-                        {mark.label && (
+                    {/* Marks */}
+                    {marksArray.map((mark, i) => (
+                        <div
+                            key={i}
+                            className="absolute"
+                            style={
+                                isHorizontal
+                                    ? {
+                                          left: `${mark.pct}%`,
+                                          top: '50%',
+                                          transform: 'translate(-50%, -50%)',
+                                      }
+                                    : {
+                                          bottom: `${mark.pct}%`,
+                                          left: '50%',
+                                          transform: 'translate(-50%, 50%)',
+                                      }
+                            }
+                        >
                             <div
                                 className={[
-                                    'absolute text-xs text-muted-foreground whitespace-nowrap',
-                                    orientation === 'horizontal'
-                                        ? 'top-full mt-1 left-1/2 -translate-x-1/2'
-                                        : 'right-full mr-1 top-1/2 -translate-y-1/2',
+                                    'rounded-full',
+                                    isMarkActive(mark.value)
+                                        ? colors.markActive
+                                        : colors.mark,
                                 ].join(' ')}
-                            >
-                                {mark.label}
-                            </div>
-                        )}
-                    </div>
-                ))}
+                                style={{
+                                    width: size === 'lg' ? 6 : 4,
+                                    height: size === 'lg' ? 6 : 4,
+                                }}
+                            />
+                            {mark.label && (
+                                <div
+                                    className={[
+                                        'absolute text-xs text-muted-foreground whitespace-nowrap',
+                                        isHorizontal
+                                            ? 'top-full mt-1 left-1/2 -translate-x-1/2'
+                                            : 'left-full ml-2 top-1/2 -translate-y-1/2',
+                                    ].join(' ')}
+                                >
+                                    {mark.label}
+                                </div>
+                            )}
+                        </div>
+                    ))}
+
+                    {/* Thumbs */}
+                    {isRange ? (
+                        <>
+                            {renderThumb(0, (current as [number, number])[0])}
+                            {renderThumb(1, (current as [number, number])[1])}
+                        </>
+                    ) : (
+                        renderThumb(0, current as number)
+                    )}
+                </div>
             </div>
         </div>
     )

@@ -10,9 +10,9 @@ const meta = {
     argTypes: {
         size: { control: 'select', options: ['sm', 'md', 'lg'] },
         orientation: { control: 'select', options: ['horizontal', 'vertical'] },
-        min: { control: 'number', min: 0, max: 100 },
-        max: { control: 'number', min: 1, max: 200 },
-        step: { control: 'number', min: 0.1, max: 10, step: 0.1 },
+        min: { control: 'number' },
+        max: { control: 'number' },
+        step: { control: 'number' },
         color: {
             control: 'select',
             options: ['primary', 'secondary', 'error', 'success'],
@@ -22,7 +22,10 @@ const meta = {
             control: 'select',
             options: ['auto', 'on', 'off'],
         },
-        showValue: { control: 'boolean' },
+        track: {
+            control: 'select',
+            options: ['normal', 'inverted', false],
+        },
         disabled: { control: 'boolean' },
     },
     decorators: [
@@ -39,13 +42,12 @@ const meta = {
 export default meta
 type Story = StoryObj<typeof meta>
 
+// --- Basic ---
+
 export const Default: Story = {
     args: {
         label: 'Volume',
         defaultValue: 50,
-        min: 0,
-        max: 100,
-        step: 1,
     },
 }
 
@@ -53,10 +55,27 @@ export const WithValueLabel: Story = {
     args: {
         label: 'Brightness',
         defaultValue: 75,
-        min: 0,
-        max: 100,
-        step: 5,
         valueLabelDisplay: 'on',
+    },
+}
+
+export const AutoValueLabel: Story = {
+    args: {
+        label: 'Hover or drag to see label',
+        defaultValue: 40,
+        valueLabelDisplay: 'auto',
+    },
+}
+
+// --- Discrete / Marks ---
+
+export const DiscreteSlider: Story = {
+    args: {
+        label: 'Discrete Steps',
+        defaultValue: 40,
+        step: 10,
+        marks: true,
+        valueLabelDisplay: 'auto',
     },
 }
 
@@ -64,8 +83,6 @@ export const WithMarks: Story = {
     args: {
         label: 'Temperature',
         defaultValue: 30,
-        min: 0,
-        max: 100,
         step: 10,
         marks: true,
         valueLabelDisplay: 'auto',
@@ -79,55 +96,9 @@ export const WithMarks: Story = {
     },
 }
 
-export const DiscreteSlider: Story = {
-    args: {
-        label: 'Discrete Steps',
-        defaultValue: 40,
-        min: 0,
-        max: 100,
-        step: 20,
-        marks: true,
-        valueLabelDisplay: 'auto',
-    },
-}
-
-export const ColorVariants: Story = {
-    args: {
-        label: 'Color Variants',
-        defaultValue: 60,
-        min: 0,
-        max: 100,
-        valueLabelDisplay: 'on',
-    },
-}
-
-export const ErrorSlider: Story = {
-    args: {
-        label: 'Error Threshold',
-        defaultValue: 85,
-        min: 0,
-        max: 100,
-        color: 'error',
-        valueLabelDisplay: 'on',
-        formatValue: (value) => `${value}% (Critical)`,
-    },
-}
-
-export const SuccessSlider: Story = {
-    args: {
-        label: 'Completion',
-        defaultValue: 75,
-        min: 0,
-        max: 100,
-        color: 'success',
-        valueLabelDisplay: 'on',
-        formatValue: (value) => `${value}% Complete`,
-    },
-}
-
 export const CustomMarks: Story = {
     args: {
-        label: 'Custom Scale',
+        label: 'Rating',
         defaultValue: 3,
         min: 0,
         max: 5,
@@ -145,12 +116,12 @@ export const CustomMarks: Story = {
     },
 }
 
+// --- Sizes ---
+
 export const Small: Story = {
     args: {
         label: 'Opacity',
         defaultValue: 80,
-        min: 0,
-        max: 100,
         size: 'sm',
         valueLabelDisplay: 'on',
     },
@@ -164,21 +135,122 @@ export const Large: Story = {
         max: 200,
         size: 'lg',
         valueLabelDisplay: 'on',
-        formatValue: (value) => `${value}%`,
+        formatValue: (v) => `${v}%`,
     },
 }
 
-export const Disabled: Story = {
+// --- Colors ---
+
+export const ErrorColor: Story = {
     args: {
-        label: 'Disabled Slider',
-        defaultValue: 30,
-        disabled: true,
+        label: 'Error Threshold',
+        defaultValue: 85,
+        color: 'error',
+        valueLabelDisplay: 'on',
+        formatValue: (v) => `${v}%`,
     },
 }
+
+export const SuccessColor: Story = {
+    args: {
+        label: 'Completion',
+        defaultValue: 75,
+        color: 'success',
+        valueLabelDisplay: 'on',
+        formatValue: (v) => `${v}% Done`,
+    },
+}
+
+function AllColorsStory() {
+    return (
+        <div className="space-y-6 w-full">
+            <Slider
+                label="Primary"
+                defaultValue={60}
+                color="primary"
+                valueLabelDisplay="on"
+            />
+            <Slider
+                label="Secondary"
+                defaultValue={45}
+                color="secondary"
+                valueLabelDisplay="on"
+            />
+            <Slider
+                label="Error"
+                defaultValue={80}
+                color="error"
+                valueLabelDisplay="on"
+            />
+            <Slider
+                label="Success"
+                defaultValue={70}
+                color="success"
+                valueLabelDisplay="on"
+            />
+        </div>
+    )
+}
+
+export const AllColors: Story = {
+    render: AllColorsStory,
+}
+
+// --- Track Variants ---
+
+export const InvertedTrack: Story = {
+    args: {
+        label: 'Inverted Track',
+        defaultValue: 30,
+        track: 'inverted',
+        valueLabelDisplay: 'on',
+    },
+}
+
+export const NoTrack: Story = {
+    args: {
+        label: 'No Track Fill',
+        defaultValue: 50,
+        track: false,
+        valueLabelDisplay: 'on',
+    },
+}
+
+// --- Range ---
+
+export const RangeSlider: Story = {
+    args: {
+        label: 'Price Range',
+        defaultValue: [25, 75],
+        step: 5,
+        valueLabelDisplay: 'on',
+        formatValue: (v) => `$${v}`,
+    },
+}
+
+export const RangeWithMinDistance: Story = {
+    args: {
+        label: 'Distance (min 20 apart)',
+        defaultValue: [30, 70],
+        minDistance: 20,
+        valueLabelDisplay: 'on',
+    },
+}
+
+export const RangeDisableSwap: Story = {
+    args: {
+        label: 'No Swap Range',
+        defaultValue: [20, 80],
+        disableSwap: true,
+        valueLabelDisplay: 'on',
+    },
+}
+
+// --- Vertical ---
 
 export const Vertical: Story = {
     args: {
-        label: 'Vertical Slider',
+        label: 'Vertical',
         defaultValue: 60,
         orientation: 'vertical',
         valueLabelDisplay: 'on',
@@ -194,49 +266,49 @@ export const Vertical: Story = {
     ],
 }
 
-export const RangeSlider: Story = {
+export const VerticalRange: Story = {
     args: {
-        label: 'Price Range',
+        label: 'Vertical Range',
         defaultValue: [25, 75],
-        min: 0,
-        max: 100,
-        step: 5,
+        orientation: 'vertical',
         valueLabelDisplay: 'on',
-        formatValue: (value) => `$${value}`,
+    },
+    decorators: [
+        (Story) => (
+            <div className="flex min-h-[300px] items-center justify-center p-8">
+                <div className="h-64">
+                    <Story />
+                </div>
+            </div>
+        ),
+    ],
+}
+
+// --- Disabled ---
+
+export const Disabled: Story = {
+    args: {
+        label: 'Disabled',
+        defaultValue: 30,
+        disabled: true,
     },
 }
 
-export const RangeWithoutLabel: Story = {
-    args: {
-        defaultValue: [20, 80],
-        min: 0,
-        max: 100,
-        step: 10,
-    },
-}
+// --- Custom Step ---
 
 export const CustomStep: Story = {
     args: {
-        label: 'Custom Step',
+        label: 'Fine Control',
         defaultValue: 0.5,
         min: 0,
         max: 2,
         step: 0.1,
-        showValue: true,
-        formatValue: (value) => value.toFixed(1),
+        valueLabelDisplay: 'on',
+        formatValue: (v) => v.toFixed(1),
     },
 }
 
-export const LargeRange: Story = {
-    args: {
-        label: 'Year Range',
-        defaultValue: [2000, 2024],
-        min: 1990,
-        max: 2030,
-        step: 1,
-        showValue: true,
-    },
-}
+// --- Controlled ---
 
 function ControlledSliderStory() {
     const [value, setValue] = useState(50)
@@ -246,26 +318,24 @@ function ControlledSliderStory() {
             <Slider
                 label="Controlled Slider"
                 value={value}
-                onChange={(newValue) => setValue(newValue as number)}
-                min={0}
-                max={100}
-                showValue
+                onChange={(v) => setValue(v as number)}
+                valueLabelDisplay="on"
             />
             <div className="flex items-center gap-4">
                 <button
                     className="px-3 py-1 text-sm border rounded-md hover:bg-foreground/5"
                     onClick={() => setValue(25)}
                 >
-                    Set to 25
+                    Set 25
                 </button>
                 <button
                     className="px-3 py-1 text-sm border rounded-md hover:bg-foreground/5"
                     onClick={() => setValue(75)}
                 >
-                    Set to 75
+                    Set 75
                 </button>
                 <span className="text-sm text-muted-foreground">
-                    Current: <strong>{value}</strong>
+                    Value: <strong>{value}</strong>
                 </span>
             </div>
         </div>
@@ -284,28 +354,26 @@ function ControlledRangeStory() {
             <Slider
                 label="Controlled Range"
                 value={value}
-                onChange={(newValue) => setValue(newValue as [number, number])}
-                min={0}
-                max={100}
-                showValue
+                onChange={(v) => setValue(v as [number, number])}
+                valueLabelDisplay="on"
             />
             <div className="flex items-center gap-4">
                 <button
                     className="px-3 py-1 text-sm border rounded-md hover:bg-foreground/5"
                     onClick={() => setValue([10, 50])}
                 >
-                    Set to 10-50
+                    10–50
                 </button>
                 <button
                     className="px-3 py-1 text-sm border rounded-md hover:bg-foreground/5"
                     onClick={() => setValue([50, 90])}
                 >
-                    Set to 50-90
+                    50–90
                 </button>
                 <span className="text-sm text-muted-foreground">
                     Range:{' '}
                     <strong>
-                        {value[0]} - {value[1]}
+                        {value[0]}–{value[1]}
                     </strong>
                 </span>
             </div>
@@ -317,22 +385,33 @@ export const ControlledRange: Story = {
     render: ControlledRangeStory,
 }
 
-export const VerticalRange: Story = {
-    args: {
-        label: 'Vertical Range',
-        defaultValue: [25, 75],
-        min: 0,
-        max: 100,
-        orientation: 'vertical',
-        showValue: true,
-    },
-    decorators: [
-        (Story) => (
-            <div className="flex min-h-[300px] items-center justify-center p-8">
-                <div className="h-64">
-                    <Story />
-                </div>
+// --- onChangeCommitted demo ---
+
+function CommittedStory() {
+    const [committed, setCommitted] = useState(50)
+    const [live, setLive] = useState(50)
+
+    return (
+        <div className="space-y-4">
+            <Slider
+                label="Drag and release"
+                value={live}
+                onChange={(v) => setLive(v as number)}
+                onChangeCommitted={(v) => setCommitted(v as number)}
+                valueLabelDisplay="auto"
+            />
+            <div className="text-sm text-muted-foreground space-y-1">
+                <p>
+                    Live: <strong>{live}</strong>
+                </p>
+                <p>
+                    Committed (on release): <strong>{committed}</strong>
+                </p>
             </div>
-        ),
-    ],
+        </div>
+    )
+}
+
+export const OnChangeCommitted: Story = {
+    render: CommittedStory,
 }

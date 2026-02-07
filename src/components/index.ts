@@ -19,6 +19,9 @@ export type { MenuItemConfig, MenuProps } from './menu'
 export { Modal } from './modal'
 export type { ModalProps } from './modal'
 
+export { Progress } from './progress'
+export type { ProgressProps } from './progress'
+
 export { Radio } from './radio'
 export type {
     RadioProps,
