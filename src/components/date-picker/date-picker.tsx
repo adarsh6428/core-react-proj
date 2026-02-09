@@ -99,15 +99,19 @@ function startOfMonth(date: Date): Date {
     return new Date(date.getFullYear(), date.getMonth(), 1)
 }
 
+/** Returns 0 for Sunday-start locales (en-US), 1 for Monday-start */
+function getFirstDayOfWeek(locale: string): number {
+    return new Intl.DateTimeFormat(locale, { weekday: 'long' })
+        .format(new Date(2021, 0, 3)) // Jan 3, 2021 = Sunday
+        .toLowerCase() === 'sunday'
+        ? 0
+        : 1
+}
+
 function startOfWeek(date: Date, locale: string): Date {
     const result = new Date(date)
     const day = result.getDay()
-    const firstDayOfWeek =
-        new Intl.DateTimeFormat(locale, { weekday: 'long' })
-            .format(new Date(2021, 0, 3))
-            .toLowerCase() === 'sunday'
-            ? 0
-            : 1
+    const firstDayOfWeek = getFirstDayOfWeek(locale)
     const diff = (day - firstDayOfWeek + 7) % 7
     result.setDate(result.getDate() - diff)
     return result
@@ -158,8 +162,10 @@ function DayView({
     const weekDays = useMemo(() => {
         const days = []
         const formatter = new Intl.DateTimeFormat(locale, { weekday: 'short' })
+        const firstDay = getFirstDayOfWeek(locale)
         for (let i = 0; i < 7; i++) {
-            const date = new Date(2021, 0, 3 + i)
+            // Jan 3, 2021 = Sunday; offset by firstDay so headers match calendar grid
+            const date = new Date(2021, 0, 3 + firstDay + i)
             days.push(formatter.format(date))
         }
         return days
@@ -178,17 +184,17 @@ function DayView({
     const classes = sizeClasses[size]
 
     return (
-        <div className={`p-3 ${classes.calendar}`}>
+        <div className={`p-4 ${classes.calendar}`}>
             {/* Month header */}
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between mb-5">
                 <button
                     type="button"
                     onClick={() => onMonthChange(addMonths(currentMonth, -1))}
-                    className="p-2 rounded-md hover:bg-surface-elevated transition-all duration-fast hover:shadow-sm"
+                    className="p-2 rounded-md hover:bg-surface-elevated transition-all duration-fast hover:shadow-sm border border-transparent hover:border-input-border/30"
                     aria-label="Previous month"
                 >
                     <svg
-                        className="w-4 h-4"
+                        className="w-5 h-5 text-foreground"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -202,18 +208,18 @@ function DayView({
                     </svg>
                 </button>
 
-                <div className="font-medium text-foreground">
+                <div className="font-semibold text-foreground text-center flex-1">
                     {formatMonth(currentMonth, locale)}
                 </div>
 
                 <button
                     type="button"
                     onClick={() => onMonthChange(addMonths(currentMonth, 1))}
-                    className="p-2 rounded-md hover:bg-surface-elevated transition-all duration-fast hover:shadow-sm"
+                    className="p-2 rounded-md hover:bg-surface-elevated transition-all duration-fast hover:shadow-sm border border-transparent hover:border-input-border/30"
                     aria-label="Next month"
                 >
                     <svg
-                        className="w-4 h-4"
+                        className="w-5 h-5 text-foreground"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -229,11 +235,11 @@ function DayView({
             </div>
 
             {/* Week day headers */}
-            <div className="grid grid-cols-7 gap-1 mb-2">
+            <div className="grid grid-cols-7 gap-2 mb-2">
                 {weekDays.map((day) => (
                     <div
                         key={day}
-                        className="text-center text-xs font-medium text-muted-foreground p-1"
+                        className="text-center text-xs font-semibold text-muted-foreground p-2"
                     >
                         {day}
                     </div>
@@ -241,7 +247,7 @@ function DayView({
             </div>
 
             {/* Calendar days */}
-            <div className="grid grid-cols-7 gap-1">
+            <div className="grid grid-cols-7 gap-2">
                 {Array.from({ length: 42 }, (_, i) => {
                     const date = new Date(calendarStart)
                     date.setDate(calendarStart.getDate() + i)
@@ -259,20 +265,21 @@ function DayView({
                             disabled={isDisabled}
                             className={[
                                 classes.dayButton,
-                                'rounded-md border transition-all duration-fast',
+                                'rounded-md border transition-all duration-fast font-medium',
                                 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
                                 isCurrentMonth
                                     ? 'text-foreground'
-                                    : 'text-muted-foreground/50',
+                                    : 'text-muted-foreground/40',
                                 isSelected
-                                    ? 'bg-primary/10 border-2 border-primary text-primary font-bold rounded-full'
-                                    : 'border-transparent',
-                                isToday && !isSelected
-                                    ? 'border-2 border-input-border bg-surface font-medium'
-                                    : '',
+                                    ? 'bg-primary text-primary-foreground border-primary font-bold shadow-sm'
+                                    : isToday && !isSelected
+                                      ? 'border-primary/50 bg-primary/5 font-semibold'
+                                      : 'border-transparent hover:bg-surface-elevated hover:border-input-border/30',
                                 isDisabled
-                                    ? 'cursor-not-allowed opacity-50'
-                                    : 'hover:bg-surface-elevated hover:border-surface-border hover:shadow-sm cursor-pointer',
+                                    ? 'cursor-not-allowed opacity-40'
+                                    : isCurrentMonth
+                                      ? 'cursor-pointer'
+                                      : 'cursor-default',
                             ]
                                 .filter(Boolean)
                                 .join(' ')}
@@ -336,17 +343,17 @@ function MonthView({
     const classes = sizeClasses[size]
 
     return (
-        <div className={`p-3 ${classes.calendar}`}>
+        <div className={`p-4 ${classes.calendar}`}>
             {/* Year header */}
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between mb-5">
                 <button
                     type="button"
                     onClick={() => onYearChange(currentYear - 1)}
-                    className="p-2 rounded-md hover:bg-surface-elevated transition-all duration-fast hover:shadow-sm"
+                    className="p-2 rounded-md hover:bg-surface-elevated transition-all duration-fast hover:shadow-sm border border-transparent hover:border-input-border/30"
                     aria-label="Previous year"
                 >
                     <svg
-                        className="w-4 h-4"
+                        className="w-5 h-5 text-foreground"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -360,16 +367,18 @@ function MonthView({
                     </svg>
                 </button>
 
-                <div className="font-medium text-foreground">{currentYear}</div>
+                <div className="font-semibold text-foreground text-center flex-1">
+                    {currentYear}
+                </div>
 
                 <button
                     type="button"
                     onClick={() => onYearChange(currentYear + 1)}
-                    className="p-2 rounded-md hover:bg-surface-elevated transition-all duration-fast hover:shadow-sm"
+                    className="p-2 rounded-md hover:bg-surface-elevated transition-all duration-fast hover:shadow-sm border border-transparent hover:border-input-border/30"
                     aria-label="Next year"
                 >
                     <svg
-                        className="w-4 h-4"
+                        className="w-5 h-5 text-foreground"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -385,7 +394,7 @@ function MonthView({
             </div>
 
             {/* Months grid */}
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-3">
                 {months.map((month) => {
                     const isSelected =
                         selectedDate &&
@@ -400,14 +409,14 @@ function MonthView({
                             disabled={isDisabled}
                             className={[
                                 classes.monthButton,
-                                'rounded-md border transition-all duration-fast',
+                                'rounded-md border transition-all duration-fast font-medium',
                                 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
                                 isSelected
-                                    ? 'bg-primary/10 border-2 border-primary text-primary font-bold rounded-full'
-                                    : 'border-transparent',
+                                    ? 'bg-primary text-primary-foreground border-primary font-bold shadow-sm'
+                                    : 'border-transparent hover:bg-surface-elevated hover:border-input-border/30',
                                 isDisabled
-                                    ? 'cursor-not-allowed opacity-50'
-                                    : 'hover:bg-surface-elevated hover:border-surface-border hover:shadow-sm cursor-pointer',
+                                    ? 'cursor-not-allowed opacity-40'
+                                    : 'cursor-pointer',
                             ]
                                 .filter(Boolean)
                                 .join(' ')}
@@ -469,17 +478,17 @@ function YearView({
     const classes = sizeClasses[size]
 
     return (
-        <div className={`p-3 ${classes.calendar}`}>
+        <div className={`p-4 ${classes.calendar}`}>
             {/* Decade header */}
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center justify-between mb-5">
                 <button
                     type="button"
                     onClick={() => onDecadeChange(currentDecade - 10)}
-                    className="p-2 rounded-md hover:bg-surface-elevated transition-all duration-fast hover:shadow-sm"
+                    className="p-2 rounded-md hover:bg-surface-elevated transition-all duration-fast hover:shadow-sm border border-transparent hover:border-input-border/30"
                     aria-label="Previous decade"
                 >
                     <svg
-                        className="w-4 h-4"
+                        className="w-5 h-5 text-foreground"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -493,7 +502,7 @@ function YearView({
                     </svg>
                 </button>
 
-                <div className="font-medium text-foreground">
+                <div className="font-semibold text-foreground text-center flex-1">
                     {yearsOrder === 'desc' ? years[years.length - 1] : years[0]}{' '}
                     -{' '}
                     {yearsOrder === 'desc' ? years[0] : years[years.length - 1]}
@@ -502,11 +511,11 @@ function YearView({
                 <button
                     type="button"
                     onClick={() => onDecadeChange(currentDecade + 10)}
-                    className="p-2 rounded-md hover:bg-surface-elevated transition-all duration-fast hover:shadow-sm"
+                    className="p-2 rounded-md hover:bg-surface-elevated transition-all duration-fast hover:shadow-sm border border-transparent hover:border-input-border/30"
                     aria-label="Next decade"
                 >
                     <svg
-                        className="w-4 h-4"
+                        className="w-5 h-5 text-foreground"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -522,7 +531,7 @@ function YearView({
             </div>
 
             {/* Years grid */}
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid grid-cols-2 gap-3">
                 {years.map((year) => {
                     const isSelected =
                         selectedDate && selectedDate.getFullYear() === year
@@ -535,14 +544,14 @@ function YearView({
                             disabled={isDisabled}
                             className={[
                                 classes.yearButton,
-                                'rounded-md border transition-all duration-fast',
+                                'rounded-md border transition-all duration-fast font-medium',
                                 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
                                 isSelected
-                                    ? 'bg-primary/10 border-2 border-primary text-primary font-bold rounded-full'
-                                    : 'border-transparent',
+                                    ? 'bg-primary text-primary-foreground border-primary font-bold shadow-sm'
+                                    : 'border-transparent hover:bg-surface-elevated hover:border-input-border/30',
                                 isDisabled
-                                    ? 'cursor-not-allowed opacity-50'
-                                    : 'hover:bg-surface-elevated hover:border-surface-border hover:shadow-sm cursor-pointer',
+                                    ? 'cursor-not-allowed opacity-40'
+                                    : 'cursor-pointer',
                             ]
                                 .filter(Boolean)
                                 .join(' ')}
@@ -596,8 +605,8 @@ export function DatePicker({
 
     // Handle controlled/uncontrolled state
     const [selectedDate, setSelectedDate] = useControllable(
-        value || null,
-        defaultValue || null,
+        value,
+        defaultValue ?? null,
         onChange
     )
 
@@ -609,28 +618,6 @@ export function DatePicker({
 
     const inputRef = useRef<HTMLInputElement>(null)
     const calendarRef = useRef<HTMLDivElement>(null)
-    const [position, setPosition] = useState({ x: 0, y: 0 })
-
-    // Simple positioning function
-    const updatePosition = useCallback(() => {
-        if (!inputRef.current || !calendarRef.current) return
-
-        const inputRect = inputRef.current.getBoundingClientRect()
-        const calendarRect = calendarRef.current.getBoundingClientRect()
-
-        // Position calendar below the input
-        const x = inputRect.left
-        const y = inputRect.bottom + 4 // 4px offset
-
-        // Ensure calendar stays within viewport
-        const maxX = window.innerWidth - calendarRect.width - 8
-        const maxY = window.innerHeight - calendarRect.height - 8
-
-        setPosition({
-            x: Math.min(x, maxX),
-            y: Math.min(y, maxY),
-        })
-    }, [])
 
     // Focus trap for calendar
     useFocusTrap(calendarRef, isOpen)
@@ -650,28 +637,26 @@ export function DatePicker({
         return () => document.removeEventListener('keydown', handleEscape)
     }, [isOpen])
 
-    // Update floating position when opening
-    useEffect(() => {
-        if (isOpen) {
-            updatePosition()
-        }
-    }, [isOpen, updatePosition])
-
-    // Handle scroll/resize
+    // Handle click outside to close calendar
     useEffect(() => {
         if (!isOpen) return
 
-        function handleUpdate() {
-            updatePosition()
+        function handleClickOutside(event: MouseEvent) {
+            const target = event.target as Node
+            if (
+                calendarRef.current &&
+                !calendarRef.current.contains(target) &&
+                inputRef.current &&
+                !inputRef.current.contains(target)
+            ) {
+                setIsOpen(false)
+            }
         }
 
-        window.addEventListener('scroll', handleUpdate, true)
-        window.addEventListener('resize', handleUpdate)
-        return () => {
-            window.removeEventListener('scroll', handleUpdate, true)
-            window.removeEventListener('resize', handleUpdate)
-        }
-    }, [isOpen, updatePosition])
+        document.addEventListener('mousedown', handleClickOutside)
+        return () =>
+            document.removeEventListener('mousedown', handleClickOutside)
+    }, [isOpen])
 
     // Format display value
     const displayValue = useMemo(() => {
@@ -686,10 +671,19 @@ export function DatePicker({
         (date: Date) => {
             setSelectedDate(date)
 
-            // Navigate to next view if available
-            const viewIndex = views.indexOf(currentView)
-            if (viewIndex < views.length - 1) {
-                setCurrentView(views[viewIndex + 1])
+            // Update calendar navigation state for the next view
+            setCurrentMonth(date)
+            setCurrentYear(date.getFullYear())
+            setCurrentDecade(Math.floor(date.getFullYear() / 10) * 10)
+
+            // Navigate to next finer view in hierarchy: year → month → day → close
+            const hierarchy: DatePickerView[] = ['year', 'month', 'day']
+            const currentIdx = hierarchy.indexOf(currentView)
+            const finerViews = hierarchy.slice(currentIdx + 1)
+            const nextView = finerViews.find((v) => views.includes(v))
+
+            if (nextView) {
+                setCurrentView(nextView)
             } else {
                 setIsOpen(false)
             }
@@ -724,23 +718,21 @@ export function DatePicker({
 
     // Reset view states when opening
     useEffect(() => {
-        if (isOpen && selectedDate) {
-            setCurrentMonth(selectedDate)
-            setCurrentYear(selectedDate.getFullYear())
-            setCurrentDecade(Math.floor(selectedDate.getFullYear() / 10) * 10)
-        } else if (isOpen) {
-            const now = new Date()
-            setCurrentMonth(now)
-            setCurrentYear(now.getFullYear())
-            setCurrentDecade(Math.floor(now.getFullYear() / 10) * 10)
-        }
-    }, [isOpen, selectedDate])
+        if (!isOpen) return
+        setCurrentView(openTo)
+        const refDate = selectedDate ?? new Date()
+        setCurrentMonth(refDate)
+        setCurrentYear(refDate.getFullYear())
+        setCurrentDecade(Math.floor(refDate.getFullYear() / 10) * 10)
+        // Only reset when opening, not when selectedDate changes mid-interaction
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isOpen])
 
     const classes = sizeClasses[size]
 
     return (
-        <div className={`relative ${className}`}>
-            <div className="relative">
+        <div className={`relative w-full ${className}`}>
+            <div className="relative w-full">
                 <input
                     ref={inputRef}
                     id={inputId}
@@ -749,16 +741,16 @@ export function DatePicker({
                     value={displayValue}
                     placeholder={placeholder}
                     disabled={disabled}
-                    readOnly={readOnly}
+                    readOnly
                     onClick={() => !disabled && !readOnly && setIsOpen(!isOpen)}
                     className={[
                         'w-full rounded-md border bg-input-bg text-foreground placeholder:text-muted-foreground',
                         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                        'transition-colors duration-fast',
+                        'transition-all duration-fast',
                         hasError ? 'border-error' : 'border-input-border',
                         disabled || readOnly
                             ? 'cursor-not-allowed opacity-50'
-                            : 'cursor-pointer',
+                            : 'cursor-pointer hover:border-input-border/80',
                         selectedDate ? 'font-medium' : '',
                         classes.input,
                     ]
@@ -769,33 +761,16 @@ export function DatePicker({
                     {...rest}
                 />
 
-                {/* Calendar icon */}
-                <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                    <svg
-                        className="w-4 h-4 text-muted-foreground"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                    >
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                        />
-                    </svg>
-                </div>
-
                 {/* Clear button */}
                 {clearable && selectedDate && !disabled && !readOnly && (
                     <button
                         type="button"
                         onClick={handleClear}
-                        className="absolute right-8 top-1/2 -translate-y-1/2 p-1 rounded-md hover:bg-surface-elevated transition-colors"
+                        className="absolute right-8 top-1/2 -translate-y-1/2 p-1.5 rounded-md hover:bg-surface-elevated transition-colors hover:text-foreground"
                         aria-label="Clear date"
                     >
                         <svg
-                            className="w-3 h-3 text-muted-foreground"
+                            className="w-4 h-4 text-muted-foreground"
                             fill="none"
                             stroke="currentColor"
                             viewBox="0 0 24 24"
@@ -809,27 +784,55 @@ export function DatePicker({
                         </svg>
                     </button>
                 )}
+
+                {/* Calendar icon */}
+                <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted-foreground">
+                    <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                    >
+                        <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                        />
+                    </svg>
+                </div>
             </div>
 
             {/* Calendar popup */}
             {isOpen && (
                 <div
                     ref={calendarRef}
+                    id={calendarId}
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Choose date"
+                    className={[
+                        'absolute left-0 z-50 mt-2 rounded-lg border bg-surface shadow-lg border-input-border',
+                        'overflow-hidden',
+                        orientation === 'landscape'
+                            ? 'flex flex-row'
+                            : 'flex flex-col',
+                    ]
+                        .filter(Boolean)
+                        .join(' ')}
                     style={{
-                        position: 'fixed',
-                        left: position.x,
-                        top: position.y,
-                        zIndex: 50,
+                        top: '100%',
+                        minWidth: '320px',
+                        maxWidth: '500px',
                     }}
                 >
                     <div
-                        id={calendarId}
-                        role="dialog"
-                        aria-modal="true"
-                        aria-label="Choose date"
-                        className={`rounded-lg border bg-surface shadow-lg border-input-border ${
-                            orientation === 'landscape' ? 'flex' : ''
-                        }`}
+                        className={[
+                            'flex-1',
+                            orientation === 'landscape' ? 'min-w-[320px]' : '',
+                        ]
+                            .filter(Boolean)
+                            .join(' ')}
                     >
                         {currentView === 'day' && (
                             <DayView
@@ -870,28 +873,44 @@ export function DatePicker({
                                 size={size}
                             />
                         )}
-
-                        {/* View navigation */}
-                        {views.length > 1 && (
-                            <div className="flex justify-center p-2 border-t border-input-border gap-1">
-                                {views.map((view) => (
-                                    <button
-                                        key={view}
-                                        type="button"
-                                        onClick={() => setCurrentView(view)}
-                                        className={`px-3 py-1 text-xs rounded-md transition-all duration-fast font-medium ${
-                                            currentView === view
-                                                ? 'bg-primary text-primary-foreground shadow-sm'
-                                                : 'hover:bg-surface-elevated text-muted-foreground hover:text-foreground'
-                                        }`}
-                                    >
-                                        {view.charAt(0).toUpperCase() +
-                                            view.slice(1)}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
                     </div>
+
+                    {/* View navigation */}
+                    {views.length > 1 && (
+                        <div
+                            className={[
+                                'flex gap-2 p-3 border-input-border',
+                                orientation === 'landscape'
+                                    ? 'flex-col border-l'
+                                    : 'flex-row border-t',
+                            ]
+                                .filter(Boolean)
+                                .join(' ')}
+                        >
+                            {views.map((view) => (
+                                <button
+                                    key={view}
+                                    type="button"
+                                    onClick={() => setCurrentView(view)}
+                                    className={[
+                                        'px-3 py-2 text-xs font-medium rounded-md',
+                                        'transition-all duration-fast whitespace-nowrap',
+                                        orientation === 'landscape'
+                                            ? 'w-full text-center'
+                                            : '',
+                                        currentView === view
+                                            ? 'bg-primary text-primary-foreground shadow-sm'
+                                            : 'hover:bg-surface-elevated text-muted-foreground hover:text-foreground border border-input-border',
+                                    ]
+                                        .filter(Boolean)
+                                        .join(' ')}
+                                >
+                                    {view.charAt(0).toUpperCase() +
+                                        view.slice(1)}
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
             )}
         </div>
