@@ -1,0 +1,6 @@
+export { Table } from './table'
+export type { TableProps, TableSize, TableVariant, SortState } from './table'
+export type { Column } from './table-head'
+export type { PaginationConfig } from './table-pagination'
+export type { VirtualizationConfig } from '@/hooks/use-virtualizer'
+export type { TableRowData } from './table-row'
