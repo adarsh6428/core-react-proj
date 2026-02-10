@@ -26,6 +26,8 @@ interface TableHeadProps<T> {
     onSelectAll: () => void
     expandable: boolean
     hasDetailPanel: boolean
+    sticky?: boolean
+    mobileHidden?: boolean
 }
 
 const headerSizeClasses = {
@@ -75,9 +77,19 @@ export function TableHead<T>({
     onSelectAll,
     expandable,
     hasDetailPanel,
+    sticky = false,
+    mobileHidden = false,
 }: TableHeadProps<T>) {
+    const theadClasses = [
+        'border-b border-border bg-surface-elevated',
+        sticky ? 'sticky top-0 z-10' : '',
+        mobileHidden ? 'hidden sm:table-header-group' : '',
+    ]
+        .filter(Boolean)
+        .join(' ')
+
     return (
-        <thead className="border-b border-border bg-surface-elevated">
+        <thead className={theadClasses}>
             <tr>
                 {selectionMode === 'multiple' && (
                     <th className={['w-12', headerSizeClasses[size]].join(' ')}>

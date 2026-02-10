@@ -27,12 +27,19 @@ interface TableRowProps<T extends TableRowData> {
     hasDetailPanel: boolean
     depth: number
     style?: React.CSSProperties
+    cardOnMobile?: boolean
 }
 
 const rowSizeClasses = {
     sm: 'h-8',
     md: 'h-10',
     lg: 'h-12',
+} as const
+
+const mdRowSizeClasses = {
+    sm: 'md:h-8',
+    md: 'md:h-10',
+    lg: 'md:h-12',
 } as const
 
 function ChevronIcon({ expanded }: { expanded: boolean }) {
@@ -71,21 +78,43 @@ export const TableRow = memo(function TableRow<T extends TableRowData>({
     hasDetailPanel,
     depth,
     style,
+    cardOnMobile = false,
 }: TableRowProps<T>) {
     const hasChildren =
         expandable && Array.isArray(row.children) && row.children.length > 0
     const canExpand = hasChildren || (hasDetailPanel && renderDetail)
 
-    const rowClasses = [
-        'border-b border-border transition-colors duration-fast',
-        rowSizeClasses[size],
-        variant === 'striped' && index % 2 === 1 ? 'bg-surface-elevated' : '',
-        variant === 'bordered' ? 'border border-border' : '',
-        isSelected ? 'bg-primary/5' : 'hover:bg-foreground/5',
-        selectionMode === 'single' ? 'cursor-pointer' : '',
-    ]
-        .filter(Boolean)
-        .join(' ')
+    const rowClasses = cardOnMobile
+        ? [
+              // Mobile: card layout with better spacing
+              'block rounded-xl border border-border mb-4 p-4 shadow-sm',
+              // Tablet and Desktop: normal table row
+              'sm:table-row sm:rounded-none sm:border-x-0 sm:border-t-0 sm:border-b sm:mb-0 sm:p-0 sm:shadow-none',
+              mdRowSizeClasses[size],
+              'transition-colors duration-fast',
+              variant === 'striped' && index % 2 === 1
+                  ? 'bg-surface-elevated'
+                  : 'bg-surface',
+              variant === 'bordered' ? 'sm:border sm:border-border' : '',
+              isSelected
+                  ? 'bg-primary/5 ring-2 ring-primary/20'
+                  : 'hover:bg-foreground/5',
+              selectionMode === 'single' ? 'cursor-pointer' : '',
+          ]
+              .filter(Boolean)
+              .join(' ')
+        : [
+              'border-b border-border transition-colors duration-fast',
+              rowSizeClasses[size],
+              variant === 'striped' && index % 2 === 1
+                  ? 'bg-surface-elevated'
+                  : '',
+              variant === 'bordered' ? 'border border-border' : '',
+              isSelected ? 'bg-primary/5' : 'hover:bg-foreground/5',
+              selectionMode === 'single' ? 'cursor-pointer' : '',
+          ]
+              .filter(Boolean)
+              .join(' ')
 
     const handleRowClick = () => {
         if (selectionMode === 'single') {
@@ -109,6 +138,14 @@ export const TableRow = memo(function TableRow<T extends TableRowData>({
         (selectionMode === 'multiple' ? 1 : 0) +
         (expandable || hasDetailPanel ? 1 : 0)
 
+    const checkboxClasses = cardOnMobile
+        ? 'flex items-center justify-between gap-3 px-0 py-2 sm:table-cell sm:w-12 sm:px-4 sm:py-2'
+        : 'w-12 px-4 py-2'
+
+    const expandClasses = cardOnMobile
+        ? 'flex items-center px-0 py-2 sm:table-cell sm:w-10 sm:px-2 sm:py-2'
+        : 'w-10 px-2 py-2'
+
     return (
         <>
             <tr
@@ -124,7 +161,12 @@ export const TableRow = memo(function TableRow<T extends TableRowData>({
                 onKeyDown={handleKeyDown}
             >
                 {selectionMode === 'multiple' && (
-                    <td className="w-12 px-4 py-2">
+                    <td className={checkboxClasses}>
+                        {cardOnMobile && (
+                            <span className="w-24 text-xs font-semibold uppercase tracking-wider text-muted-foreground sm:hidden">
+                                Select
+                            </span>
+                        )}
                         <Checkbox
                             size="sm"
                             checked={isSelected}
@@ -134,7 +176,7 @@ export const TableRow = memo(function TableRow<T extends TableRowData>({
                     </td>
                 )}
                 {(expandable || hasDetailPanel) && (
-                    <td className="w-10 px-2 py-2">
+                    <td className={expandClasses}>
                         {canExpand && (
                             <button
                                 type="button"
@@ -160,7 +202,11 @@ export const TableRow = memo(function TableRow<T extends TableRowData>({
                     </td>
                 )}
                 {columns.map((column, colIndex) => (
-                    <TableCell key={column.key} align={column.align}>
+                    <TableCell
+                        key={column.key}
+                        align={column.align}
+                        mobileLabel={cardOnMobile ? column.header : undefined}
+                    >
                         <span
                             style={
                                 colIndex === 0 && depth > 0
@@ -181,10 +227,13 @@ export const TableRow = memo(function TableRow<T extends TableRowData>({
             </tr>
             {/* Detail panel */}
             {hasDetailPanel && renderDetail && isExpanded && !hasChildren && (
-                <tr>
+                <tr className={cardOnMobile ? 'block sm:table-row' : ''}>
                     <td
                         colSpan={totalCols}
-                        className="border-b border-border bg-surface-elevated px-4 py-3"
+                        className={[
+                            'border-b border-border bg-surface-elevated px-4 py-3',
+                            cardOnMobile ? 'block sm:table-cell' : '',
+                        ].join(' ')}
                     >
                         <div
                             className="grid grid-rows-[1fr] transition-[grid-template-rows] duration-normal motion-safe:transition-[grid-template-rows]"
