@@ -1,6 +1,13 @@
 export { Accordion } from './accordion'
 export type { AccordionItem, AccordionProps } from './accordion'
 
+export { Breadcrumb } from './breadcrumb'
+export type {
+    BreadcrumbProps,
+    BreadcrumbItem,
+    BreadcrumbSize,
+} from './breadcrumb'
+
 export { Button } from './button'
 export type { ButtonProps, ButtonSize, ButtonVariant } from './button'
 
@@ -49,6 +56,18 @@ export type { SidebarDrawerProps } from './sidebar-drawer'
 
 export { Stepper } from './stepper'
 export type { Step, StepperProps } from './stepper'
+
+export { Table } from './table'
+export type {
+    TableProps,
+    TableSize,
+    TableVariant,
+    SortState,
+    Column,
+    PaginationConfig,
+    VirtualizationConfig,
+    TableRowData,
+} from './table'
 
 export { Tabs } from './tabs'
 export type { TabItem, TabsProps } from './tabs'
