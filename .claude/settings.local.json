@@ -7,6 +7,7 @@
       "Bash(findstr:*)",
       "Bash(npm install:*)",
       "Bash(git add:*)",
+<<<<<<< HEAD
       "Bash(git commit:*)",
       "Bash(git push:*)",
       "Bash(git pull:*)",
@@ -21,6 +22,20 @@
       "Bash(git reset:*)",
       "Bash(npx vite build)",
       "Bash(node -e:*)"
+=======
+      "Bash(ls:*)",
+      "Bash(code:*)",
+      "Bash(git fetch:*)",
+      "Bash(git merge:*)",
+      "Bash(npm install:*)",
+      "Bash(git commit:*)",
+      "Bash(npm run dev:*)",
+      "Bash(curl:*)",
+      "Bash(npm run lint:*)",
+      "Bash(npm run preview:*)",
+      "Bash(dir:*)",
+      "Bash(del nul)"
+>>>>>>> 3d5f692d9c062ffcf8bb38f4edc9dcaabe62ce75
     ]
   }
 }
