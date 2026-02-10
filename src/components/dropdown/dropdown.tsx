@@ -54,9 +54,9 @@ const triggerVariantHoverClasses: Record<string, string> = {
 }
 
 const triggerSizeClasses: Record<string, string> = {
-    sm: 'h-8 px-3 text-xs',
-    md: 'h-10 px-3 text-sm',
-    lg: 'h-12 px-4 text-base',
+    sm: 'h-8 min-w-32 px-3 text-xs',
+    md: 'h-10 min-w-48 px-3 text-sm',
+    lg: 'h-12 min-w-52 px-4 text-base',
 }
 
 const optionSizeClasses: Record<string, string> = {
@@ -261,7 +261,7 @@ export function Dropdown({
     }
 
     return (
-        <div className={className}>
+        <div className={`w-full ${className}`}>
             <button
                 ref={triggerRef}
                 id={triggerId}
@@ -298,11 +298,12 @@ export function Dropdown({
                 {...rest}
             >
                 <span
-                    className={
+                    className={[
+                        'truncate',
                         selectedOption
                             ? 'text-foreground'
-                            : 'text-muted-foreground'
-                    }
+                            : 'text-muted-foreground',
+                    ].join(' ')}
                 >
                     {selectedOption?.label ?? placeholder}
                 </span>
