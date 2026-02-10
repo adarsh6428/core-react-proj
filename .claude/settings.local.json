@@ -10,17 +10,27 @@
       "Bash(git commit:*)",
       "Bash(git push:*)",
       "Bash(git pull:*)",
+      "Bash(git fetch:*)",
+      "Bash(git merge:*)",
       "Bash(git stash:*)",
       "Bash(git stash pop:*)",
+      "Bash(git reset:*)",
       "Bash(npm run build:*)",
+      "Bash(npm run dev:*)",
+      "Bash(npm run lint:*)",
+      "Bash(npm run preview:*)",
+      "Bash(npx vite build)",
+      "Bash(npx tsc:*)",
       "Bash(gh api:*)",
       "Bash(where:*)",
       "Bash(curl:*)",
-      "Bash(npx tsc:*)",
+      "Bash(ls:*)",
+      "Bash(dir:*)",
+      "Bash(code:*)",
+      "Bash(node -e:*)",
+      "Bash(del nul)",
       "Bash(del \"f:\\\\NVest\\\\Github\\\\mock-proj\\\\src\\\\hooks\\\\use-axios-interceptors.ts\")",
-      "Bash(git reset:*)",
-      "Bash(npx vite build)",
-      "Bash(node -e:*)"
+      "Bash(del:*)"
     ]
   }
 }
