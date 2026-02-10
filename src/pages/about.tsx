@@ -5,8 +5,8 @@ import { Button } from '@/components/button'
 import { Chip } from '@/components/chip'
 import { InfoBox } from '@/components/info-box'
 import { ReadMore } from '@/components/read-more'
+import { TECHNOLOGIES } from '@/config/constants'
 import { PATHS } from '@/routes/paths'
-import { TECHNOLOGIES } from '@/utils/constants'
 
 export default function AboutPage() {
     const { t } = useTranslation()
@@ -193,7 +193,7 @@ export default function AboutPage() {
             </section>
 
             {/* Call to Action */}
-            <section className="border rounded-lg p-8 bg-gradient-to-r from-blue-50 to-purple-50 text-center space-y-4">
+            <section className="border rounded-lg p-8 bg-linear-to-r from-blue-50 to-purple-50 text-center space-y-4">
                 <h3 className="text-2xl font-bold">{t('Ready to Explore?')}</h3>
                 <p className="text-muted-foreground">
                     {t('Check out the dashboard and component showcase')}

@@ -48,6 +48,13 @@ export type {
     StarRatingSize,
 } from './star-rating'
 
+export { Skeleton } from './skeleton'
+export type {
+    SkeletonProps,
+    SkeletonVariant,
+    SkeletonAnimation,
+} from './skeleton'
+
 export { Sidebar } from './sidebar'
 export type { SidebarItem, SidebarSection, SidebarProps } from './sidebar'
 

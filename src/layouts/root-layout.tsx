@@ -29,7 +29,11 @@ export default function RootLayout() {
                         >
                             {supportedLanguages.map((lang) => (
                                 <option key={lang} value={lang}>
-                                    {lang === 'en' ? 'English' : lang === 'hi' ? 'हिन्दी' : 'العربية'}
+                                    {lang === 'en'
+                                        ? 'English'
+                                        : lang === 'hi'
+                                          ? 'हिन्दी'
+                                          : 'العربية'}
                                 </option>
                             ))}
                         </select>

@@ -1,63 +1,26 @@
 import { createBrowserRouter } from 'react-router'
 
+import RootLayout from '@/layouts/root-layout'
+import Dashboard from '@/module/dashboard/dashboard'
+import Products from '@/module/products/products'
+import Profile from '@/module/profile/profile'
+import About from '@/pages/about'
+import Components from '@/pages/components'
+import Home from '@/pages/home'
+import NotFound from '@/pages/not-found'
 import { PATHS } from '@/routes/paths'
 
 export const router = createBrowserRouter([
     {
-        lazy: () =>
-            import('@/layouts/root-layout').then((m) => ({
-                Component: m.default,
-            })),
+        Component: RootLayout,
         children: [
-            {
-                path: PATHS.HOME,
-                lazy: () =>
-                    import('@/pages/home').then((m) => ({
-                        Component: m.default,
-                    })),
-            },
-            {
-                path: PATHS.DASHBOARD,
-                lazy: () =>
-                    import('@/pages/dashboard').then((m) => ({
-                        Component: m.default,
-                    })),
-            },
-            {
-                path: PATHS.COMPONENTS,
-                lazy: () =>
-                    import('@/pages/components').then((m) => ({
-                        Component: m.default,
-                    })),
-            },
-            {
-                path: PATHS.ABOUT,
-                lazy: () =>
-                    import('@/pages/about').then((m) => ({
-                        Component: m.default,
-                    })),
-            },
-            {
-                path: PATHS.PROFILE,
-                lazy: () =>
-                    import('@/pages/profile').then((m) => ({
-                        Component: m.default,
-                    })),
-            },
-            {
-                path: PATHS.PRODUCTS,
-                lazy: () =>
-                    import('@/pages/products').then((m) => ({
-                        Component: m.default,
-                    })),
-            },
-            {
-                path: '*',
-                lazy: () =>
-                    import('@/pages/not-found').then((m) => ({
-                        Component: m.default,
-                    })),
-            },
+            { path: PATHS.HOME, Component: Home },
+            { path: PATHS.DASHBOARD, Component: Dashboard },
+            { path: PATHS.COMPONENTS, Component: Components },
+            { path: PATHS.ABOUT, Component: About },
+            { path: PATHS.PROFILE, Component: Profile },
+            { path: PATHS.PRODUCTS, Component: Products },
+            { path: '*', Component: NotFound },
         ],
     },
 ])

@@ -9,8 +9,9 @@ import { Radio } from '@/components/radio'
 import { TextField } from '@/components/text-field'
 import { Textarea } from '@/components/textarea'
 import { Toggle } from '@/components/toggle'
-import { DEFAULT_PROFILE_FORM_DATA } from '@/utils/constants'
 import { validateRequiredFields, validateEmail } from '@/utils/form-helpers'
+
+import { DEFAULT_PROFILE_FORM_DATA } from './constants/profile.constants'
 
 export default function ProfilePage() {
     const { t } = useTranslation()
