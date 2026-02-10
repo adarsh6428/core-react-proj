@@ -29,7 +29,8 @@
       "Bash(code:*)",
       "Bash(node -e:*)",
       "Bash(del nul)",
-      "Bash(del \"f:\\\\NVest\\\\Github\\\\mock-proj\\\\src\\\\hooks\\\\use-axios-interceptors.ts\")"
+      "Bash(del \"f:\\\\NVest\\\\Github\\\\mock-proj\\\\src\\\\hooks\\\\use-axios-interceptors.ts\")",
+      "Bash(del:*)"
     ]
   }
 }
