@@ -131,6 +131,14 @@ const meta: Meta<TableProps<User>> = {
     title: 'Components/Table',
     component: Table as React.ComponentType<TableProps<User>>,
     tags: ['autodocs'],
+    parameters: {
+        docs: {
+            description: {
+                component:
+                    'A fully responsive table component that automatically adapts to mobile, tablet, and desktop layouts. All stories demonstrate responsive behavior - try resizing your browser to see the table transform between card and table layouts.',
+            },
+        },
+    },
     argTypes: {
         size: { control: 'select', options: ['sm', 'md', 'lg'] },
         variant: {

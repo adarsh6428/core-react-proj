@@ -7,6 +7,7 @@ import {
 
 import { useControllable } from '@/hooks/use-controllable'
 import { useId } from '@/hooks/use-id'
+import { useMediaQuery } from '@/hooks/use-media-query'
 import {
     useVirtualizer,
     type VirtualizationConfig,
@@ -70,6 +71,8 @@ export interface TableProps<T extends TableRowData> extends Omit<
     emptyState?: ReactNode
 
     className?: string
+    /** Enable responsive behavior (stacked cards on small screens) */
+    responsive?: boolean
 }
 
 // ── Helpers ───────────────────────────────────────────────────
@@ -136,6 +139,7 @@ export function Table<T extends TableRowData>({
     loading = false,
     emptyState,
     className = '',
+    responsive = true,
     ...rest
 }: TableProps<T>) {
     const tableId = useId(undefined, 'table')
@@ -302,15 +306,45 @@ export function Table<T extends TableRowData>({
 
     const hasDetailPanel = Boolean(renderDetail)
 
+    // ── Responsive breakpoints ────────────────────────────
+    // Always call hooks unconditionally (rules of hooks)
+    const isMobileQuery = useMediaQuery('(max-width: 767px)')
+    const isTabletQuery = useMediaQuery(
+        '(min-width: 768px) and (max-width: 1023px)'
+    )
+
+    // Apply responsive behavior only if enabled
+    const isMobile = responsive && isMobileQuery
+    const isTablet = responsive && isTabletQuery
+
+    const effectiveSize: TableSize = responsive
+        ? isMobile
+            ? 'sm'
+            : isTablet
+              ? 'md'
+              : 'lg'
+        : size
+
     // ── Table classes ─────────────────────────────────────
     const wrapperClasses = [
-        'overflow-hidden rounded-lg border border-border',
+        useVirtual
+            ? 'overflow-hidden rounded-lg border border-border'
+            : 'overflow-hidden rounded-lg border-0 sm:border sm:border-border',
         className,
     ]
         .filter(Boolean)
         .join(' ')
 
-    const tableClasses = 'w-full border-collapse'
+    const baseTableClasses = 'w-full border-collapse'
+    const tableVariantClass = variant === 'striped' ? 'divide-y' : ''
+    const responsiveTableClasses = 'min-w-[300px] sm:min-w-full'
+    const tableClasses = [
+        baseTableClasses,
+        tableVariantClass,
+        responsiveTableClasses,
+    ]
+        .filter(Boolean)
+        .join(' ')
 
     // ── Loading overlay ───────────────────────────────────
     const loadingOverlay = loading && (
@@ -358,40 +392,72 @@ export function Table<T extends TableRowData>({
         ) : null
 
     // ── Render rows ───────────────────────────────────────
+    const rowHeight = virtualization?.rowHeight ?? 40
+
     const renderRows = () => {
         if (useVirtual && virtualItems.length > 0) {
-            return virtualItems.map((vItem) => {
-                const { row, depth } = displayRows[vItem.index]
-                const key = getRowKey(row, rowKeyProp)
-                return (
-                    <TableRow
-                        key={key}
-                        row={row}
-                        rowKey={key}
-                        columns={columns}
-                        index={vItem.index}
-                        size={size}
-                        variant={variant}
-                        selectionMode={selectionMode}
-                        isSelected={selected.includes(key)}
-                        onSelect={handleSelect}
-                        expandable={expandable}
-                        isExpanded={expanded.includes(key)}
-                        onToggleExpand={handleToggleExpand}
-                        renderDetail={renderDetail}
-                        hasDetailPanel={hasDetailPanel}
-                        depth={depth}
-                        style={{
-                            position: 'absolute',
-                            top: 0,
-                            left: 0,
-                            right: 0,
-                            height: `${virtualization?.rowHeight ?? 40}px`,
-                            transform: `translateY(${vItem.offsetTop}px)`,
-                        }}
-                    />
-                )
-            })
+            const firstItem = virtualItems[0]
+            const lastItem = virtualItems[virtualItems.length - 1]
+            const topSpacerHeight = firstItem.offsetTop
+            const bottomSpacerHeight = Math.max(
+                0,
+                totalHeight - (lastItem.offsetTop + rowHeight)
+            )
+
+            return (
+                <>
+                    {topSpacerHeight > 0 && (
+                        <tr aria-hidden="true">
+                            <td
+                                colSpan={totalCols}
+                                style={{
+                                    height: topSpacerHeight,
+                                    padding: 0,
+                                    border: 'none',
+                                }}
+                            />
+                        </tr>
+                    )}
+                    {virtualItems.map((vItem) => {
+                        const { row, depth } = displayRows[vItem.index]
+                        const key = getRowKey(row, rowKeyProp)
+                        return (
+                            <TableRow
+                                key={key}
+                                row={row}
+                                rowKey={key}
+                                columns={columns}
+                                index={vItem.index}
+                                size={effectiveSize}
+                                variant={variant}
+                                selectionMode={selectionMode}
+                                isSelected={selected.includes(key)}
+                                onSelect={handleSelect}
+                                expandable={expandable}
+                                isExpanded={expanded.includes(key)}
+                                onToggleExpand={handleToggleExpand}
+                                renderDetail={renderDetail}
+                                hasDetailPanel={hasDetailPanel}
+                                depth={depth}
+                                style={{ height: rowHeight }}
+                                cardOnMobile={true}
+                            />
+                        )
+                    })}
+                    {bottomSpacerHeight > 0 && (
+                        <tr aria-hidden="true">
+                            <td
+                                colSpan={totalCols}
+                                style={{
+                                    height: bottomSpacerHeight,
+                                    padding: 0,
+                                    border: 'none',
+                                }}
+                            />
+                        </tr>
+                    )}
+                </>
+            )
         }
 
         return displayRows.map(({ row, depth }, index) => {
@@ -403,7 +469,7 @@ export function Table<T extends TableRowData>({
                     rowKey={key}
                     columns={columns}
                     index={index}
-                    size={size}
+                    size={effectiveSize}
                     variant={variant}
                     selectionMode={selectionMode}
                     isSelected={selected.includes(key)}
@@ -414,12 +480,13 @@ export function Table<T extends TableRowData>({
                     renderDetail={renderDetail}
                     hasDetailPanel={hasDetailPanel}
                     depth={depth}
+                    cardOnMobile={true}
                 />
             )
         })
     }
 
-    // ── Virtual wrapper ───────────────────────────────────
+    // ── Table body wrapper ─────────────────────────────────
     const tableBody = useVirtual ? (
         <div
             ref={containerRef}
@@ -430,7 +497,7 @@ export function Table<T extends TableRowData>({
         >
             <table
                 id={tableId}
-                className={tableClasses}
+                className={`${tableClasses} table-fixed`}
                 role={isInteractive ? 'grid' : undefined}
                 aria-busy={loading || undefined}
                 aria-rowcount={displayRows.length}
@@ -438,7 +505,7 @@ export function Table<T extends TableRowData>({
             >
                 <TableHead
                     columns={columns}
-                    size={size}
+                    size={effectiveSize}
                     sortState={sortState}
                     onSort={handleSort}
                     selectionMode={selectionMode}
@@ -447,8 +514,10 @@ export function Table<T extends TableRowData>({
                     onSelectAll={handleSelectAll}
                     expandable={expandable}
                     hasDetailPanel={hasDetailPanel}
+                    mobileHidden={true}
+                    sticky
                 />
-                <tbody className="relative" style={{ height: totalHeight }}>
+                <tbody>
                     {renderRows()}
                     {emptyRow}
                 </tbody>
@@ -464,7 +533,7 @@ export function Table<T extends TableRowData>({
         >
             <TableHead
                 columns={columns}
-                size={size}
+                size={effectiveSize}
                 sortState={sortState}
                 onSort={handleSort}
                 selectionMode={selectionMode}
@@ -483,7 +552,7 @@ export function Table<T extends TableRowData>({
 
     return (
         <div className={wrapperClasses}>
-            <div className="relative overflow-x-auto">
+            <div className="relative overflow-x-auto overflow-y-visible">
                 {loadingOverlay}
                 {tableBody}
             </div>
@@ -493,7 +562,7 @@ export function Table<T extends TableRowData>({
                     pageSize={paginationPageSize}
                     totalRows={totalRows}
                     pageSizeOptions={pagination?.pageSizeOptions}
-                    size={size}
+                    size={effectiveSize}
                     onPageChange={setCurrentPage}
                     onPageSizeChange={
                         pagination?.onPageSizeChange
