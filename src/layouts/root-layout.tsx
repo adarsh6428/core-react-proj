@@ -1,13 +1,39 @@
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet } from 'react-router'
 
+import { Dropdown } from '@/components/dropdown'
 import { useLanguage } from '@/context/language'
 import { THEMES, useTheme } from '@/context/theme'
+
+const LANGUAGE_LABELS: Record<string, string> = {
+    en: 'English',
+    hi: 'हिन्दी',
+    ar: 'العربية',
+}
 
 export default function RootLayout() {
     const { t } = useTranslation()
     const { language, supportedLanguages, changeLanguage } = useLanguage()
     const { theme, setTheme } = useTheme()
+
+    const languageOptions = useMemo(
+        () =>
+            supportedLanguages.map((lang) => ({
+                value: lang,
+                label: LANGUAGE_LABELS[lang] ?? lang,
+            })),
+        [supportedLanguages]
+    )
+
+    const themeOptions = useMemo(
+        () =>
+            THEMES.map((t) => ({
+                value: t,
+                label: t.charAt(0).toUpperCase() + t.slice(1),
+            })),
+        []
+    )
 
     return (
         <div className="container mx-auto p-8">
@@ -18,39 +44,21 @@ export default function RootLayout() {
                         <span className="text-sm text-muted-foreground">
                             {t('Language')}
                         </span>
-                        <select
+                        <Dropdown
+                            options={languageOptions}
                             value={language}
-                            onChange={(e) =>
-                                changeLanguage(
-                                    e.target.value as typeof language
-                                )
+                            onChange={(val) =>
+                                changeLanguage(val as typeof language)
                             }
-                            className="w-32 rounded border border-border bg-background px-3 py-2 text-sm"
-                        >
-                            {supportedLanguages.map((lang) => (
-                                <option key={lang} value={lang}>
-                                    {lang === 'en'
-                                        ? 'English'
-                                        : lang === 'hi'
-                                          ? 'हिन्दी'
-                                          : 'العربية'}
-                                </option>
-                            ))}
-                        </select>
+                            size="sm"
+                        />
                     </div>
-                    <select
+                    <Dropdown
+                        options={themeOptions}
                         value={theme}
-                        onChange={(e) =>
-                            setTheme(e.target.value as typeof theme)
-                        }
-                        className="rounded border border-border bg-background px-3 py-2 text-sm capitalize"
-                    >
-                        {THEMES.map((t) => (
-                            <option key={t} value={t}>
-                                {t}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={(val) => setTheme(val as typeof theme)}
+                        size="sm"
+                    />
                 </div>
             </header>
             <main>
