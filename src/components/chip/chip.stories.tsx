@@ -45,7 +45,7 @@ function UserIcon() {
 }
 
 const meta = {
-    title: 'Components/Chip',
+    title: 'UI/Chip',
     component: Chip,
     tags: ['autodocs'],
     argTypes: {

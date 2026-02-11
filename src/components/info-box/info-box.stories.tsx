@@ -62,7 +62,7 @@ function XCircleIcon() {
 }
 
 const meta = {
-    title: 'Components/InfoBox',
+    title: 'UI/InfoBox',
     component: InfoBox,
     tags: ['autodocs'],
     args: {

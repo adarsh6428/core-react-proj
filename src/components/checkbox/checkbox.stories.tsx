@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Checkbox, CHECKBOX_SIZES } from './checkbox'
 
 const meta = {
-    title: 'Components/Checkbox',
+    title: 'Form/Checkbox',
     component: Checkbox,
     tags: ['autodocs'],
     argTypes: {

@@ -6,7 +6,7 @@ import { FormControl } from '../form-control'
 import { DatePicker, DATE_PICKER_VIEWS, DATE_PICKER_SIZES } from './date-picker'
 
 const meta: Meta<typeof DatePicker> = {
-    title: 'Components/DatePicker',
+    title: 'Form/DatePicker',
     component: DatePicker,
     parameters: {
         layout: 'centered',

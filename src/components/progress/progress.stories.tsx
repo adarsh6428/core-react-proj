@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { Progress } from './progress'
 
 const meta = {
-    title: 'Components/Progress',
+    title: 'UI/Progress',
     component: Progress,
     tags: ['autodocs'],
     argTypes: {

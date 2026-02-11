@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Skeleton } from './skeleton'
 
 const meta = {
-    title: 'Components/Skeleton',
+    title: 'UI/Skeleton',
     component: Skeleton,
     tags: ['autodocs'],
     argTypes: {

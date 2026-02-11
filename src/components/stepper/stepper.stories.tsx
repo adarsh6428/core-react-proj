@@ -13,7 +13,7 @@ const sampleSteps = [
 ]
 
 const meta = {
-    title: 'Components/Stepper',
+    title: 'UI/Stepper',
     component: Stepper,
     tags: ['autodocs'],
     argTypes: {

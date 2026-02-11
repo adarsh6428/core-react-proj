@@ -5,7 +5,7 @@ import { FormControl } from '../form-control'
 import { Textarea, TEXTAREA_SIZES, TEXTAREA_VARIANTS } from './textarea'
 
 const meta = {
-    title: 'Components/Textarea',
+    title: 'Form/Textarea',
     component: Textarea,
     tags: ['autodocs'],
     args: {

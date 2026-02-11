@@ -7,7 +7,7 @@ function BombComponent({ message }: { message: string }): never {
 }
 
 const meta = {
-    title: 'Components/ErrorBoundary',
+    title: 'UI/ErrorBoundary',
     component: ErrorBoundary,
     tags: ['autodocs'],
     parameters: {

@@ -5,7 +5,7 @@ import { TextField } from '../text-field'
 import { FORM_CONTROL_SIZES, FormControl } from './form-control'
 
 const meta = {
-    title: 'Components/FormControl',
+    title: 'Form/FormControl',
     component: FormControl,
     tags: ['autodocs'],
     args: {

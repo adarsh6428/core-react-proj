@@ -6,7 +6,7 @@ import { Button } from '../button'
 import { Modal } from './modal'
 
 const meta = {
-    title: 'Components/Modal',
+    title: 'UI/Modal',
     component: Modal,
     tags: ['autodocs'],
     argTypes: {

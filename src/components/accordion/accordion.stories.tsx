@@ -25,7 +25,7 @@ const sampleItems = [
 ]
 
 const meta = {
-    title: 'Components/Accordion',
+    title: 'UI/Accordion',
     component: Accordion,
     tags: ['autodocs'],
     argTypes: {

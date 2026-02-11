@@ -128,7 +128,7 @@ const baseArgs: TableProps<User> = {
 // ── Meta ──────────────────────────────────────────────────────
 
 const meta: Meta<TableProps<User>> = {
-    title: 'Components/Table',
+    title: 'UI/Table',
     component: Table as React.ComponentType<TableProps<User>>,
     tags: ['autodocs'],
     parameters: {

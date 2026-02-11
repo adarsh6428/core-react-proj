@@ -43,7 +43,7 @@ function DownloadIcon() {
 }
 
 const meta = {
-    title: 'Components/Button',
+    title: 'UI/Button',
     component: Button,
     tags: ['autodocs'],
     args: {

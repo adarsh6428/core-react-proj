@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Slider } from './slider'
 
 const meta = {
-    title: 'Components/Slider',
+    title: 'Form/Slider',
     component: Slider,
     tags: ['autodocs'],
     argTypes: {

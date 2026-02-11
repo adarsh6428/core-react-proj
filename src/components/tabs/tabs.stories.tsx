@@ -48,7 +48,7 @@ const sampleItems = [
 ]
 
 const meta = {
-    title: 'Components/Tabs',
+    title: 'UI/Tabs',
     component: Tabs,
     tags: ['autodocs'],
     argTypes: {

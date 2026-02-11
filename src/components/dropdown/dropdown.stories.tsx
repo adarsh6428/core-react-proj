@@ -6,7 +6,7 @@ import { FormControl } from '../form-control'
 import { Dropdown } from './dropdown'
 
 const meta = {
-    title: 'Components/Dropdown',
+    title: 'Form/Dropdown',
     component: Dropdown,
     tags: ['autodocs'],
     argTypes: {

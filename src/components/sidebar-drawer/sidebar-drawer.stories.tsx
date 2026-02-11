@@ -6,7 +6,7 @@ import { Button } from '../button'
 import { SidebarDrawer } from './sidebar-drawer'
 
 const meta = {
-    title: 'Components/SidebarDrawer',
+    title: 'UI/SidebarDrawer',
     component: SidebarDrawer,
     tags: ['autodocs'],
     argTypes: {

@@ -38,7 +38,7 @@ const planOptions = [
 ]
 
 const meta = {
-    title: 'Components/Radio',
+    title: 'Form/Radio',
     component: Radio,
     tags: ['autodocs'],
     args: {

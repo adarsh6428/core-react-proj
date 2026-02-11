@@ -5,7 +5,7 @@ import { Button } from '../button'
 import { Menu } from './menu'
 
 const meta = {
-    title: 'Components/Menu',
+    title: 'UI/Menu',
     component: Menu,
     tags: ['autodocs'],
     argTypes: {

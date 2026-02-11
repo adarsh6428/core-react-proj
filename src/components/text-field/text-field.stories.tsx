@@ -65,7 +65,7 @@ function DollarIcon() {
 }
 
 const meta = {
-    title: 'Components/TextField',
+    title: 'Form/TextField',
     component: TextField,
     tags: ['autodocs'],
     args: {

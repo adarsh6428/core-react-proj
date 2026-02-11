@@ -7,7 +7,7 @@ import { FormControl } from '../form-control'
 import { Autocomplete } from './autocomplete'
 
 const meta = {
-    title: 'Components/Autocomplete',
+    title: 'Form/Autocomplete',
     component: Autocomplete,
     tags: ['autodocs'],
     argTypes: {

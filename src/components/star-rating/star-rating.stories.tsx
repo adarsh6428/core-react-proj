@@ -5,7 +5,7 @@ import { StarRating } from './star-rating'
 import type { StarRatingIconProps } from './star-rating'
 
 const meta = {
-    title: 'Components/StarRating',
+    title: 'Form/StarRating',
     component: StarRating,
     tags: ['autodocs'],
     argTypes: {

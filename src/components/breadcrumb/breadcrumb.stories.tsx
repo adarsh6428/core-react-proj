@@ -48,7 +48,7 @@ function FolderIcon({ className }: { className?: string }) {
 // ── Meta ──────────────────────────────────────────────────────
 
 const meta = {
-    title: 'Components/Breadcrumb',
+    title: 'UI/Breadcrumb',
     component: Breadcrumb,
     tags: ['autodocs'],
     argTypes: {

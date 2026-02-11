@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Toggle } from './toggle'
 
 const meta = {
-    title: 'Components/Toggle',
+    title: 'Form/Toggle',
     component: Toggle,
     tags: ['autodocs'],
     argTypes: {

@@ -127,7 +127,7 @@ const sampleSections = [
 ]
 
 const meta = {
-    title: 'Components/Sidebar',
+    title: 'UI/Sidebar',
     component: Sidebar,
     tags: ['autodocs'],
     argTypes: {
