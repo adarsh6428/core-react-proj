@@ -1,6 +1,6 @@
+import { Button } from '@nvest-solutions/common-react-components'
 import { useEffect, useState } from 'react'
 
-import { Button } from '@/components/button'
 import { formatCurrency } from '@/utils'
 
 import { StarIcon } from './components/star-icon'

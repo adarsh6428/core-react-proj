@@ -1,7 +1,9 @@
+import {
+    ErrorBoundary,
+    Toaster,
+} from '@nvest-solutions/common-react-components'
 import { RouterProvider } from 'react-router'
 
-import { ErrorBoundary } from '@/components/error-boundary'
-import { Toaster } from '@/components/toast'
 import { QueryWrapper } from '@/config/query'
 import { LanguageProvider } from '@/context/language'
 import { ThemeProvider } from '@/context/theme'

@@ -1,10 +1,12 @@
+import {
+    Button,
+    Chip,
+    InfoBox,
+    ReadMore,
+} from '@nvest-solutions/common-react-components'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import { Button } from '@/components/button'
-import { Chip } from '@/components/chip'
-import { InfoBox } from '@/components/info-box'
-import { ReadMore } from '@/components/read-more'
 import { TECHNOLOGIES } from '@/config/constants'
 import { PATHS } from '@/routes/paths'
 

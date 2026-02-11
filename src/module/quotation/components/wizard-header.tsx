@@ -1,9 +1,8 @@
 /**
  * WizardHeader — Product title + subtitle + save draft button
  */
+import { Button } from '@nvest-solutions/common-react-components'
 import { memo } from 'react'
-
-import { Button } from '@/components/button/button'
 
 interface WizardHeaderProps {
     title: string

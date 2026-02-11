@@ -1,9 +1,11 @@
+import {
+    Button,
+    InfoBox,
+    INFO_BOX_VARIANTS,
+    ReadMore,
+    Truncate,
+} from '@nvest-solutions/common-react-components'
 import { useTranslation } from 'react-i18next'
-
-import { Button } from '@/components/button'
-import { InfoBox, INFO_BOX_VARIANTS } from '@/components/info-box'
-import { ReadMore } from '@/components/read-more'
-import { Truncate } from '@/components/truncate'
 
 // Simple inline SVG icons
 function InfoIcon() {

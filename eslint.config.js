@@ -1,6 +1,3 @@
-// For more info, see https://github.com/storybookjs/eslint-plugin-storybook#configuration-flat-config-format
-import storybook from 'eslint-plugin-storybook'
-
 import js from '@eslint/js'
 import prettierConfig from 'eslint-config-prettier/flat'
 import importX from 'eslint-plugin-import-x'
@@ -12,7 +9,7 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default defineConfig([
-    globalIgnores(['dist', 'storybook-static']),
+    globalIgnores(['dist']),
     {
         files: ['**/*.{ts,tsx}'],
         extends: [
@@ -57,11 +54,7 @@ export default defineConfig([
         },
     },
     {
-        files: [
-            'src/components/ui/**/*.tsx',
-            'src/context/**/*.tsx',
-            '.storybook/**/*.tsx',
-        ],
+        files: ['src/context/**/*.tsx'],
         rules: {
             'react-refresh/only-export-components': 'off',
         },
@@ -74,5 +67,4 @@ export default defineConfig([
         },
     },
     prettierConfig,
-    ...storybook.configs['flat/recommended'],
 ])

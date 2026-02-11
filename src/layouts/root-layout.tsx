@@ -1,8 +1,8 @@
+import { Dropdown } from '@nvest-solutions/common-react-components'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet } from 'react-router'
 
-import { Dropdown } from '@/components/dropdown'
 import { useLanguage } from '@/context/language'
 import { THEMES, useTheme } from '@/context/theme'
 

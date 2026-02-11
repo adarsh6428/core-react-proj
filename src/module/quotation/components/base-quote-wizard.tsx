@@ -8,6 +8,7 @@
  * - Mandatory field validation per step
  * - Render delegation to LOB-specific step components
  */
+import { Stepper } from '@nvest-solutions/common-react-components'
 import {
     type ReactNode,
     useCallback,
@@ -18,8 +19,6 @@ import {
 } from 'react'
 import { useForm } from 'react-hook-form'
 import { useSearchParams } from 'react-router'
-
-import { Stepper } from '@/components/stepper/stepper'
 
 import { useProductConfig } from '../context'
 import type {

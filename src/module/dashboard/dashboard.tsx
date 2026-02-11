@@ -1,10 +1,12 @@
+import {
+    Accordion,
+    Button,
+    InfoBox,
+    Tabs,
+} from '@nvest-solutions/common-react-components'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import { Accordion } from '@/components/accordion'
-import { Button } from '@/components/button'
-import { InfoBox } from '@/components/info-box'
-import { Tabs } from '@/components/tabs'
 import { PATHS } from '@/routes/paths'
 
 export default function DashboardPage() {

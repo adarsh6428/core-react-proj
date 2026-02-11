@@ -4,9 +4,8 @@
  * Renders all step sections in read-only mode so the user can verify
  * before submission. Provides an "Edit" link per section.
  */
+import { Button } from '@nvest-solutions/common-react-components'
 import { useMemo } from 'react'
-
-import { Button } from '@/components/button/button'
 
 import { ConfigLoadingSpinner } from '../components/config-loading-spinner'
 import { DynamicSectionRenderer } from '../components/dynamic-section-renderer'

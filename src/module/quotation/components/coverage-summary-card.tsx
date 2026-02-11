@@ -4,9 +4,8 @@
  * Shows a coverage option with toggle for addon coverages.
  * Mandatory coverages are always enabled and can't be toggled off.
  */
+import { Toggle } from '@nvest-solutions/common-react-components'
 import { memo } from 'react'
-
-import { Toggle } from '@/components/toggle/toggle'
 
 import type { CoverageSectionConfig } from '../services/types'
 

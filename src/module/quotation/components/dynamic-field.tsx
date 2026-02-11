@@ -10,14 +10,15 @@
  * - TextArea → Textarea
  * - DateRange → Read-only text
  */
+import {
+    DatePicker,
+    Dropdown,
+    FormControl,
+    TextField,
+    Textarea,
+    Toggle,
+} from '@nvest-solutions/common-react-components'
 import { memo, useMemo } from 'react'
-
-import { DatePicker } from '@/components/date-picker'
-import { Dropdown } from '@/components/dropdown'
-import { FormControl } from '@/components/form-control'
-import { TextField } from '@/components/text-field'
-import { Textarea } from '@/components/textarea'
-import { Toggle } from '@/components/toggle'
 
 import type { FieldUIType } from '../services/field-utils'
 import type { ProductKeyword, ProductKeywordValue } from '../services/types'

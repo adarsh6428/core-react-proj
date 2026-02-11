@@ -1,14 +1,16 @@
+import {
+    Button,
+    Checkbox,
+    FormControl,
+    InfoBox,
+    Radio,
+    TextField,
+    Textarea,
+    Toggle,
+} from '@nvest-solutions/common-react-components'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Button } from '@/components/button'
-import { Checkbox } from '@/components/checkbox'
-import { FormControl } from '@/components/form-control'
-import { InfoBox } from '@/components/info-box'
-import { Radio } from '@/components/radio'
-import { TextField } from '@/components/text-field'
-import { Textarea } from '@/components/textarea'
-import { Toggle } from '@/components/toggle'
 import { validateRequiredFields, validateEmail } from '@/utils/form-helpers'
 
 import { DEFAULT_PROFILE_FORM_DATA } from './constants/profile.constants'

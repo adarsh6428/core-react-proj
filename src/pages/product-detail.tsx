@@ -1,8 +1,6 @@
+import { Button, InfoBox } from '@nvest-solutions/common-react-components'
 import axios from 'axios'
 import { useEffect, useState } from 'react'
-
-import { Button } from '@/components/button'
-import { InfoBox } from '@/components/info-box'
 
 interface Product {
     id: number

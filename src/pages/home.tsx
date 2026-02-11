@@ -1,8 +1,7 @@
+import { Button, InfoBox } from '@nvest-solutions/common-react-components'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
-import { Button } from '@/components/button'
-import { InfoBox } from '@/components/info-box'
 import { PATHS } from '@/routes/paths'
 
 export default function HomePage() {

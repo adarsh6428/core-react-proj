@@ -1,9 +1,8 @@
 /**
  * WizardFooter — Step navigation with prev/next/submit buttons
  */
+import { Button } from '@nvest-solutions/common-react-components'
 import { memo } from 'react'
-
-import { Button } from '@/components/button/button'
 
 interface WizardFooterProps {
     onPrev?: () => void

@@ -1,7 +1,5 @@
+import { Button, InfoBox } from '@nvest-solutions/common-react-components'
 import { useEffect, useState } from 'react'
-
-import { Button } from '@/components/button'
-import { InfoBox } from '@/components/info-box'
 
 import { productService } from './services/product.service'
 import type { Product } from './types/product.types'
