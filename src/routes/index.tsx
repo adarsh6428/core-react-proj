@@ -4,6 +4,7 @@ import RootLayout from '@/layouts/root-layout'
 import Dashboard from '@/module/dashboard/dashboard'
 import Products from '@/module/products/products'
 import Profile from '@/module/profile/profile'
+import Quotation from '@/module/quotation/quotation'
 import About from '@/pages/about'
 import Components from '@/pages/components'
 import Home from '@/pages/home'
@@ -20,6 +21,7 @@ export const router = createBrowserRouter([
             { path: PATHS.ABOUT, Component: About },
             { path: PATHS.PROFILE, Component: Profile },
             { path: PATHS.PRODUCTS, Component: Products },
+            { path: PATHS.QUOTATION, Component: Quotation },
             { path: '*', Component: NotFound },
         ],
     },

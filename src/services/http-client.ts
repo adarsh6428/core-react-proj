@@ -6,17 +6,15 @@ import axios, {
 
 // Create axios instance with base configuration
 export const api = axios.create({
-    baseURL: 'https://fakestoreapi.com',
+    baseURL: 'http://15.207.48.230:45900',
 })
 
-// Request interceptor
+// Request interceptor — adds auth headers
 api.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
-        // You can add auth tokens here if needed
-        // const token = localStorage.getItem('token')
-        // if (token) {
-        //     config.headers.Authorization = `Bearer ${token}`
-        // }
+        config.headers.APIKey =
+            '94CFF2C3FE6B5232DAD8D16F65F4C95005D9A4233F2CC7F6BB557C86897BB2D58A27DEAED01867FC32B13C8B1AE4A8C6094F71B5F6B0BA5E0D693322B529543F'
+        config.headers.RegCode = 'KIWI'
         return config
     },
     (error: AxiosError) => {
