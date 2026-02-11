@@ -101,9 +101,7 @@ export function checkFieldVisibility(
     keyword: string,
     formData: Record<string, string>
 ): boolean {
-    const deps = config.fieldDependencies.filter(
-        (d) => d.actionedkeyword === keyword
-    )
+    const deps = config.fieldDepsByActioned?.get(keyword) ?? []
 
     // No dependencies = always visible
     if (deps.length === 0) return true
@@ -176,9 +174,7 @@ export function filterKeywordValues(
     formData: Record<string, string>
 ): ProductKeywordValue[] {
     const allValues = config.keywordValues[keyword] || []
-    const deps = config.valueDependencies.filter(
-        (d) => d.actionedkeyword === keyword
-    )
+    const deps = config.valueDepsByActioned?.get(keyword) ?? []
 
     if (deps.length === 0) return allValues
 
@@ -256,14 +252,14 @@ export function getFilteredKeywordOptions(
  * Get dependencies for a specific keyword (what controls its visibility)
  */
 export function getFieldDependencies(config: ProductConfig, keyword: string) {
-    return config.fieldDependencies.filter((d) => d.actionedkeyword === keyword)
+    return config.fieldDepsByActioned?.get(keyword) ?? []
 }
 
 /**
  * Get fields that depend on a specific keyword (what this field controls)
  */
 export function getDependentFields(config: ProductConfig, keyword: string) {
-    return config.fieldDependencies.filter((d) => d.changedkeyword === keyword)
+    return config.fieldDepsByChanged?.get(keyword) ?? []
 }
 
 /**
@@ -274,11 +270,12 @@ export function getVisibleDependentFields(
     parentKeyword: string,
     parentValue: string
 ): string[] {
-    const deps = config.fieldDependencies.filter(
-        (d) =>
-            d.changedkeyword === parentKeyword &&
-            d.changedkeywordvalue === parentValue &&
-            d.actiontotake?.toUpperCase() === 'SHOW'
-    )
-    return deps.map((d) => d.actionedkeyword)
+    const deps = config.fieldDepsByChanged?.get(parentKeyword) ?? []
+    return deps
+        .filter(
+            (d) =>
+                d.changedkeywordvalue === parentValue &&
+                d.actiontotake?.toUpperCase() === 'SHOW'
+        )
+        .map((d) => d.actionedkeyword)
 }

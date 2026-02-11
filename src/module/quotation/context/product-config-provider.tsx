@@ -299,8 +299,7 @@ function createHelpers(
             return sections.find((s) => s.isMandatory) || sections[0]
         },
 
-        getKeywordByCode: (keyword: string) =>
-            config.keywords.find((k) => k.keyword === keyword),
+        getKeywordByCode: (keyword: string) => config.keywordMap?.get(keyword),
 
         getKeywordsBySection: (section: string, parentKeyword?: string) =>
             getKeywordsBySection(config, section, parentKeyword),
@@ -427,7 +426,7 @@ function createHelpers(
             keyword: string,
             formData?: Record<string, string>
         ) => {
-            const field = config.keywords.find((k) => k.keyword === keyword)
+            const field = config.keywordMap?.get(keyword)
             if (!field) return ''
 
             const options = getKeywordOptions(config, keyword).map((opt) => ({
@@ -446,13 +445,13 @@ function createHelpers(
         ) => getDynamicKeywordOptions(config, keyword, formData, searchQuery),
 
         getDatasourceDependencies: (keyword: string) => {
-            const field = config.keywords.find((k) => k.keyword === keyword)
+            const field = config.keywordMap?.get(keyword)
             if (!field) return []
             return getDatasourceDependencies(field)
         },
 
         usesDatasource: (keyword: string) => {
-            const field = config.keywords.find((k) => k.keyword === keyword)
+            const field = config.keywordMap?.get(keyword)
             if (!field) return false
             return usesDatasource(field)
         },

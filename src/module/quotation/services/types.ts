@@ -222,6 +222,22 @@ export interface ProductConfig {
     funds: ProductFund[]
     datasource: DatasourceMap
     indexedDatasource?: IndexedDatasourceMap
+
+    // ---- Lookup indexes (built once in mapAPIResponse) ----
+    /** keyword string → ProductKeyword (O(1) field lookup by code) */
+    keywordMap?: Map<string, ProductKeyword>
+    /** keywordsection → ProductKeyword[] pre-sorted by keysequence */
+    keywordsBySection?: Map<string, ProductKeyword[]>
+    /** parentkeyword → ProductKeyword[] pre-sorted by keysequence */
+    keywordsByParent?: Map<string, ProductKeyword[]>
+    /** coveragecode → ProductKeyword[] pre-sorted by keysequence */
+    keywordsByCoverage?: Map<string, ProductKeyword[]>
+    /** actionedkeyword → FieldDependency[] */
+    fieldDepsByActioned?: Map<string, FieldDependency[]>
+    /** changedkeyword → FieldDependency[] */
+    fieldDepsByChanged?: Map<string, FieldDependency[]>
+    /** actionedkeyword → ValueDependency[] */
+    valueDepsByActioned?: Map<string, ValueDependency[]>
 }
 
 /** Product metadata (lightweight, for context) */

@@ -42,20 +42,25 @@ export function getSectionFields(
         ...options,
     }
 
-    return config.keywords
-        .filter((k) => {
-            if (!sections.includes(k.keywordsection)) return false
-            if (opts.excludeRepeaters && k.keywordtype === 'Repeater')
-                return false
+    const result: ProductKeyword[] = []
+    for (const section of sections) {
+        const fields = config.keywordsBySection?.get(section) ?? []
+        for (const k of fields) {
+            if (opts.excludeRepeaters && k.keywordtype === 'Repeater') continue
             if (opts.excludeOutputs) {
                 const io = k.inputoroutput?.toUpperCase()
-                if (io !== 'I' && io !== 'INPUT') return false
+                if (io !== 'I' && io !== 'INPUT') continue
             }
-            if (opts.excludeParentedFields && k.parentkeyword) return false
-            if (opts.excludeAddons && k.addonstype === 'ADDON') return false
-            return true
-        })
-        .sort((a, b) => a.keysequence - b.keysequence)
+            if (opts.excludeParentedFields && k.parentkeyword) continue
+            if (opts.excludeAddons && k.addonstype === 'ADDON') continue
+            result.push(k)
+        }
+    }
+    // Single section: already pre-sorted; multiple: need global sort
+    if (sections.length > 1) {
+        result.sort((a, b) => a.keysequence - b.keysequence)
+    }
+    return result
 }
 
 /** Get root-level fields (no parent) for a section */
@@ -73,15 +78,14 @@ export function getChildFields(
     config: ProductConfig,
     parentKeyword: string
 ): ProductKeyword[] {
-    return config.keywords
-        .filter((k) => {
-            if (k.parentkeyword !== parentKeyword) return false
-            if (k.keywordtype === 'Repeater') return false
-            const io = k.inputoroutput?.toUpperCase()
-            if (io !== 'I' && io !== 'INPUT') return false
-            return true
-        })
-        .sort((a, b) => a.keysequence - b.keysequence)
+    const children = config.keywordsByParent?.get(parentKeyword) ?? []
+    // Already pre-sorted by keysequence from the index
+    return children.filter((k) => {
+        if (k.keywordtype === 'Repeater') return false
+        const io = k.inputoroutput?.toUpperCase()
+        if (io !== 'I' && io !== 'INPUT') return false
+        return true
+    })
 }
 
 // ============================================
@@ -494,9 +498,9 @@ export function evaluateDefaultValue(
 
 /** Get wizard steps from API-provided keyword metadata */
 export function getWizardSteps(config: ProductConfig): WizardStepConfig[] {
-    const stepConfigKeyword = config.keywords.find(
-        (k) => k.keyword === 'WIZARD_STEPS' || k.keyword === 'STEP_CONFIG'
-    )
+    const stepConfigKeyword =
+        config.keywordMap?.get('WIZARD_STEPS') ??
+        config.keywordMap?.get('STEP_CONFIG')
 
     if (stepConfigKeyword?.metadata) {
         try {

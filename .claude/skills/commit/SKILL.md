@@ -1,9 +1,6 @@
 ---
 name: commit
 description: Create a well-formatted conventional commit. Use when committing changes to git.
-disable-model-invocation: true
-user-invocable: true
-argument-hint: [optional message]
 ---
 
 # Commit

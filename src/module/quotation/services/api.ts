@@ -10,7 +10,10 @@ import type {
     ProductConfig,
     ProductConfigAPIResponse,
     APIResponse,
+    ProductKeyword,
     ProductKeywordValue,
+    FieldDependency,
+    ValueDependency,
     CoverageSectionConfig,
     IndexedDatasourceMap,
 } from './types'
@@ -147,6 +150,13 @@ function mapAPIResponse(apiResponse: ProductConfigAPIResponse): ProductConfig {
         indexedDatasource = buildDatasourceIndex(datasource)
     }
 
+    // Build keyword/dependency indexes for O(1) lookups
+    const indexes = buildKeywordIndexes(
+        keywords,
+        fieldDependencies,
+        valueDependencies
+    )
+
     return {
         productId,
         productName,
@@ -162,5 +172,101 @@ function mapAPIResponse(apiResponse: ProductConfigAPIResponse): ProductConfig {
         funds,
         datasource,
         indexedDatasource,
+        ...indexes,
+    }
+}
+
+/**
+ * Build lookup indexes for keywords and dependencies.
+ * Called once when config loads — all Maps are immutable after creation.
+ */
+function buildKeywordIndexes(
+    keywords: ProductKeyword[],
+    fieldDependencies: FieldDependency[],
+    valueDependencies: ValueDependency[]
+) {
+    const keywordMap = new Map<string, ProductKeyword>()
+    const keywordsBySection = new Map<string, ProductKeyword[]>()
+    const keywordsByParent = new Map<string, ProductKeyword[]>()
+    const keywordsByCoverage = new Map<string, ProductKeyword[]>()
+
+    // Single pass over keywords
+    for (const kw of keywords) {
+        keywordMap.set(kw.keyword, kw)
+
+        if (kw.keywordsection) {
+            let arr = keywordsBySection.get(kw.keywordsection)
+            if (!arr) {
+                arr = []
+                keywordsBySection.set(kw.keywordsection, arr)
+            }
+            arr.push(kw)
+        }
+
+        if (kw.parentkeyword) {
+            let arr = keywordsByParent.get(kw.parentkeyword)
+            if (!arr) {
+                arr = []
+                keywordsByParent.set(kw.parentkeyword, arr)
+            }
+            arr.push(kw)
+        }
+
+        if (kw.coveragecode) {
+            let arr = keywordsByCoverage.get(kw.coveragecode)
+            if (!arr) {
+                arr = []
+                keywordsByCoverage.set(kw.coveragecode, arr)
+            }
+            arr.push(kw)
+        }
+    }
+
+    // Pre-sort all grouped arrays by keysequence
+    const sortBySeq = (a: ProductKeyword, b: ProductKeyword) =>
+        a.keysequence - b.keysequence
+    for (const arr of keywordsBySection.values()) arr.sort(sortBySeq)
+    for (const arr of keywordsByParent.values()) arr.sort(sortBySeq)
+    for (const arr of keywordsByCoverage.values()) arr.sort(sortBySeq)
+
+    // Field dependencies: index by actionedkeyword and changedkeyword
+    const fieldDepsByActioned = new Map<string, FieldDependency[]>()
+    const fieldDepsByChanged = new Map<string, FieldDependency[]>()
+
+    for (const dep of fieldDependencies) {
+        let arr = fieldDepsByActioned.get(dep.actionedkeyword)
+        if (!arr) {
+            arr = []
+            fieldDepsByActioned.set(dep.actionedkeyword, arr)
+        }
+        arr.push(dep)
+
+        let arr2 = fieldDepsByChanged.get(dep.changedkeyword)
+        if (!arr2) {
+            arr2 = []
+            fieldDepsByChanged.set(dep.changedkeyword, arr2)
+        }
+        arr2.push(dep)
+    }
+
+    // Value dependencies: index by actionedkeyword
+    const valueDepsByActioned = new Map<string, ValueDependency[]>()
+    for (const dep of valueDependencies) {
+        let arr = valueDepsByActioned.get(dep.actionedkeyword)
+        if (!arr) {
+            arr = []
+            valueDepsByActioned.set(dep.actionedkeyword, arr)
+        }
+        arr.push(dep)
+    }
+
+    return {
+        keywordMap,
+        keywordsBySection,
+        keywordsByParent,
+        keywordsByCoverage,
+        fieldDepsByActioned,
+        fieldDepsByChanged,
+        valueDepsByActioned,
     }
 }

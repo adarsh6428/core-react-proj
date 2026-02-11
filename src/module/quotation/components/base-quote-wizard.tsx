@@ -169,9 +169,7 @@ export function BaseQuoteWizard({
                     )
                     if (!hasChangedRef) return
 
-                    const field = productConfig.keywords.find(
-                        (k) => k.keyword === keyword
-                    )
+                    const field = productConfig.keywordMap?.get(keyword)
                     if (!field?.defaultvalue) return
 
                     try {

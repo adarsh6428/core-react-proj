@@ -1,5 +1,5 @@
-import { useCallback } from 'react'
 import type { InputHTMLAttributes } from 'react'
+import { useCallback } from 'react'
 
 import { useControllable } from '@/hooks/use-controllable'
 import { useId } from '@/hooks/use-id'
@@ -87,8 +87,10 @@ export function Toggle({
     const sizes = sizeClasses[size]
 
     const trackClasses = [
-        'relative inline-flex shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-normal',
+        'relative inline-flex shrink-0 cursor-pointer rounded-full border-2 border-transparent',
+        'transition-colors duration-200 ease-in-out',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+        // 'active:[&>span]:scale-110',
         sizes.track,
         isChecked ? 'bg-primary' : 'bg-muted-foreground/30',
         disabled ? 'cursor-not-allowed opacity-50' : '',
@@ -96,7 +98,8 @@ export function Toggle({
     ].join(' ')
 
     const thumbClasses = [
-        'pointer-events-none inline-block rounded-full bg-background shadow-sm ring-0 transition-transform duration-normal',
+        'pointer-events-none inline-block rounded-full bg-background shadow-sm ring-0',
+        'transition-all duration-200 ease-in-out',
         sizes.thumb,
         isChecked ? sizes.translate : 'translate-x-0',
     ].join(' ')

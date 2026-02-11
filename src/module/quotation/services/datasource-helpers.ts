@@ -287,7 +287,7 @@ export function getDynamicKeywordOptions(
     formData: Record<string, string>,
     searchQuery?: string
 ): ProductKeywordValue[] {
-    const field = config.keywords.find((k) => k.keyword === keyword)
+    const field = config.keywordMap?.get(keyword)
     if (!field) return []
 
     // Not a datasource field → return static options
