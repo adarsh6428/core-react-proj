@@ -97,6 +97,8 @@ export type { AutocompleteProps } from './autocomplete'
 export { Dropdown } from './dropdown'
 export type { DropdownOption, DropdownProps } from './dropdown'
 
+export { ErrorBoundary } from './error-boundary'
+
 export { FormControl } from './form-control'
 export type { FormControlProps, FormControlSize } from './form-control'
 

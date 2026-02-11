@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router'
 
+import { RouteErrorFallback } from '@/components/error-boundary'
 import RootLayout from '@/layouts/root-layout'
 import Dashboard from '@/module/dashboard/dashboard'
 import Products from '@/module/products/products'
@@ -14,6 +15,7 @@ import { PATHS } from '@/routes/paths'
 export const router = createBrowserRouter([
     {
         Component: RootLayout,
+        ErrorBoundary: RouteErrorFallback,
         children: [
             { path: PATHS.HOME, Component: Home },
             { path: PATHS.DASHBOARD, Component: Dashboard },
