@@ -185,15 +185,21 @@ function buildKeywordIndexes(
     fieldDependencies: FieldDependency[],
     valueDependencies: ValueDependency[]
 ) {
+    // Deduplicate keywords by name — API returns the same keyword multiple
+    // times (once per coverage). Keep first occurrence to preserve keysequence
+    // order, then build all indexes from the deduplicated set.
     const keywordMap = new Map<string, ProductKeyword>()
+    for (const kw of keywords) {
+        if (!keywordMap.has(kw.keyword)) {
+            keywordMap.set(kw.keyword, kw)
+        }
+    }
+
     const keywordsBySection = new Map<string, ProductKeyword[]>()
     const keywordsByParent = new Map<string, ProductKeyword[]>()
     const keywordsByCoverage = new Map<string, ProductKeyword[]>()
 
-    // Single pass over keywords
-    for (const kw of keywords) {
-        keywordMap.set(kw.keyword, kw)
-
+    for (const kw of keywordMap.values()) {
         if (kw.keywordsection) {
             let arr = keywordsBySection.get(kw.keywordsection)
             if (!arr) {

@@ -9,6 +9,9 @@
  * - Formula re-evaluation when trigger fields change
  * - DOB → age auto-calculation
  * - Datasource-based dynamic dropdowns
+ *
+ * Performance: onChange handlers use refs so DynamicField memos stay stable.
+ * Only the field whose value actually changed re-renders.
  */
 import { memo, useCallback, useMemo } from 'react'
 
@@ -17,7 +20,6 @@ import {
     evaluateDefaultValue,
     isCalculatedAgeField,
 } from '../services/field-utils'
-import type { ProductKeyword } from '../services/types'
 
 import { DynamicField } from './dynamic-field'
 
@@ -50,22 +52,6 @@ interface DynamicSectionRendererProps {
 // HELPERS
 // ============================================
 
-/** Extract @FIELD and {FIELD} references from a formula string */
-function extractFormulaDependencies(
-    formula: string | null | undefined
-): string[] {
-    if (!formula) return []
-    const deps = new Set<string>()
-
-    const atMatches = formula.match(/@([A-Z][A-Z0-9_]*)/g) || []
-    atMatches.forEach((m) => deps.add(m.substring(1)))
-
-    const braceMatches = formula.match(/\{([A-Z][A-Z0-9_]*)\}/g) || []
-    braceMatches.forEach((m) => deps.add(m.slice(1, -1)))
-
-    return Array.from(deps)
-}
-
 function calculateAge(dobString: string): number {
     if (!dobString) return 0
     try {
@@ -89,6 +75,9 @@ const GRID_COLS = {
     3: 'md:grid-cols-2 lg:grid-cols-3',
     4: 'md:grid-cols-2 lg:grid-cols-4',
 } as const
+
+/** Stable no-op fallback — never actually called since all fields are in the handler map */
+const FIELD_NOOP: (val: string) => void = () => {}
 
 // ============================================
 // COMPONENT
@@ -144,21 +133,6 @@ function DynamicSectionRendererComponent({
         [fields, includeParentedFields, checkFieldVisibility, values]
     )
 
-    // Dependency map: triggerField → dependentFields[]
-    // Used to recalculate formula-based defaults when trigger changes
-    const dependencyMap = useMemo(() => {
-        const map = new Map<string, ProductKeyword[]>()
-        fields.forEach((field) => {
-            const deps = extractFormulaDependencies(field.defaultvalue)
-            deps.forEach((dep) => {
-                if (!map.has(dep)) map.set(dep, [])
-                const list = map.get(dep)
-                if (list) list.push(field)
-            })
-        })
-        return map
-    }, [fields])
-
     // DOB → age field map
     const dobToAgeMap = useMemo(() => {
         const map = new Map<string, string>()
@@ -170,7 +144,9 @@ function DynamicSectionRendererComponent({
         return map
     }, [fields])
 
-    // Enhanced onChange — recalculates dependent computed fields
+    // Stable onChange — only handles DOB → age side-effect.
+    // Formula re-evaluation is handled by BaseQuoteWizard.updateFormData
+    // (which uses form.getValues() internally, no stale closure issues).
     const stableOnChange = useCallback(
         (keyword: string, value: string) => {
             onChange(keyword, value)
@@ -185,35 +161,21 @@ function DynamicSectionRendererComponent({
                     )
                 }
             }
-
-            // Recalculate formula-dependent fields
-            const dependentFields = dependencyMap.get(keyword)
-            if (!dependentFields || dependentFields.length === 0) return
-
-            const updatedValues = { ...values, [keyword]: value }
-
-            dependentFields.forEach((field) => {
-                const kwOptions = getOptionsForField(field.keyword)
-                const opts = kwOptions.map((opt) => ({
-                    value: opt.keywordvalue,
-                    label: opt.keyworddisplay,
-                    defaultSelected: opt.defaultselected,
-                }))
-
-                const newValue = evaluateDefaultValue(
-                    field,
-                    opts,
-                    updatedValues
-                )
-                if (newValue !== '' && newValue !== values[field.keyword]) {
-                    Promise.resolve().then(() =>
-                        onChange(field.keyword, newValue)
-                    )
-                }
-            })
         },
-        [onChange, dependencyMap, dobToAgeMap, values, getOptionsForField]
+        [onChange, dobToAgeMap]
     )
+
+    // ---- Per-field stable onChange handlers ----
+    // Pre-computed for all section fields (including parented children).
+    // Map is populated eagerly and never mutated after creation.
+    const fieldHandlers = useMemo(() => {
+        const map = new Map<string, (val: string) => void>()
+        for (const f of fields) {
+            const kw = f.keyword
+            map.set(kw, (val: string) => stableOnChange(kw, val))
+        }
+        return map
+    }, [fields, stableOnChange])
 
     // ============================================
     // RENDER
@@ -244,7 +206,7 @@ function DynamicSectionRendererComponent({
                 key={field.keyword}
                 field={field}
                 value={fieldValue}
-                onChange={(val) => stableOnChange(field.keyword, val)}
+                onChange={fieldHandlers.get(field.keyword) ?? FIELD_NOOP}
                 options={kwOptions}
                 fieldUIType={fieldUIType}
                 error={errorFields?.has(field.keyword) ? 'Required' : undefined}
@@ -287,8 +249,8 @@ function DynamicSectionRendererComponent({
                     <DynamicField
                         field={childField}
                         value={childValue}
-                        onChange={(val) =>
-                            stableOnChange(childField.keyword, val)
+                        onChange={
+                            fieldHandlers.get(childField.keyword) ?? FIELD_NOOP
                         }
                         options={childKwOptions}
                         fieldUIType={childUIType}

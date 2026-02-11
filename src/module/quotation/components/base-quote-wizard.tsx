@@ -23,10 +23,10 @@ import { Stepper } from '@/components/stepper/stepper'
 
 import { useProductConfig } from '../context'
 import type {
+    StepButtonConfig,
     StepDefinition,
     ValidationResult,
     WizardConfig,
-    StepButtonConfig,
 } from '../types'
 
 import { WizardFooter } from './wizard-footer'
@@ -377,7 +377,7 @@ export function BaseQuoteWizard({
             )}
 
             {/* Step content */}
-            <div className="min-h-[400px]">
+            <div className="min-h-100">
                 {renderStep(
                     currentStep.id,
                     formData,

@@ -66,7 +66,7 @@ export function CoverageStep({
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     {coverageSections.map((cs) => (
                         <CoverageSummaryCard
-                            key={cs.code}
+                            key={cs.keyword}
                             coverageSection={cs}
                             isEnabled={values[cs.keyword] === 'Y'}
                             onToggle={(enabled) =>
