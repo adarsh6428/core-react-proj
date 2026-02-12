@@ -4,6 +4,8 @@ import axios, {
     type InternalAxiosRequestConfig,
 } from 'axios'
 
+import { API_BASE_URL, API_KEY, REG_CODE } from '@/config'
+
 // --- Global loading state (useSyncExternalStore-compatible) ---
 let activeRequests = 0
 const listeners = new Set<() => void>()
@@ -23,7 +25,7 @@ export function getApiLoading() {
 
 // Create axios instance with base configuration
 export const api = axios.create({
-    baseURL: 'http://15.207.48.230:45900',
+    baseURL: API_BASE_URL,
 })
 
 // Request interceptor — adds auth headers + tracks loading
@@ -31,9 +33,8 @@ api.interceptors.request.use(
     (config: InternalAxiosRequestConfig) => {
         activeRequests++
         notify()
-        config.headers.APIKey =
-            '94CFF2C3FE6B5232DAD8D16F65F4C95005D9A4233F2CC7F6BB557C86897BB2D58A27DEAED01867FC32B13C8B1AE4A8C6094F71B5F6B0BA5E0D693322B529543F'
-        config.headers.RegCode = 'KIWI'
+        config.headers.APIKey = API_KEY
+        config.headers.RegCode = REG_CODE
         return config
     },
     (error: AxiosError) => {
