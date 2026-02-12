@@ -2,6 +2,7 @@ import {
     ErrorBoundary,
     Toaster,
 } from '@nvest-solutions/common-react-components'
+import { HelmetProvider } from 'react-helmet-async'
 import { RouterProvider } from 'react-router'
 
 import { FullScreenLoader } from '@/components/loader'
@@ -16,14 +17,16 @@ export default function App() {
 
     return (
         <ErrorBoundary>
-            <QueryWrapper>
-                <ThemeProvider>
-                    <LanguageProvider>
-                        <RouterProvider router={router} />
-                        <Toaster />
-                    </LanguageProvider>
-                </ThemeProvider>
-            </QueryWrapper>
+            <HelmetProvider>
+                <QueryWrapper>
+                    <ThemeProvider>
+                        <LanguageProvider>
+                            <RouterProvider router={router} />
+                            <Toaster />
+                        </LanguageProvider>
+                    </ThemeProvider>
+                </QueryWrapper>
+            </HelmetProvider>
             {isLoading && <FullScreenLoader />}
         </ErrorBoundary>
     )

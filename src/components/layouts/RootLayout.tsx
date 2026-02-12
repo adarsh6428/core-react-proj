@@ -19,10 +19,18 @@ import {
     LuPackage,
     LuUser,
 } from 'react-icons/lu'
-import { Link, Outlet, useLocation, useNavigate } from 'react-router'
+import {
+    Link,
+    Outlet,
+    useLocation,
+    useMatches,
+    useNavigate,
+} from 'react-router'
 
+import { Seo } from '@/components/seo'
 import { useLanguage } from '@/context/language'
 import { THEMES, useTheme } from '@/context/theme'
+import type { RouteHandle } from '@/routes'
 import { PATHS } from '@/routes/paths'
 
 const LANGUAGE_LABELS: Record<string, string> = {
@@ -129,6 +137,8 @@ export default function RootLayout() {
     const isDesktop = useMediaQuery('(min-width: 768px)')
     const [drawerOpen, setDrawerOpen] = useState(false)
     const breadcrumbItems = useBreadcrumbItems()
+    const matches = useMatches()
+    const routeHandle = matches.at(-1)?.handle as RouteHandle | undefined
 
     const activeId = useMemo(() => {
         // Match exact path, or fall back to first segment for nested routes
@@ -166,6 +176,11 @@ export default function RootLayout() {
 
     return (
         <div className="flex min-h-screen">
+            <Seo
+                title={routeHandle?.title}
+                description={routeHandle?.description}
+            />
+
             {/* Desktop Sidebar */}
             {isDesktop && (
                 <Sidebar
