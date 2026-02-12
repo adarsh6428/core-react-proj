@@ -1,23 +1,12 @@
+import { LuCircleAlert } from 'react-icons/lu'
+
 export function ErrorFallback({ error }: { error: unknown }) {
     const message =
         error instanceof Error ? error.message : 'An unknown error occurred'
     return (
         <div className="flex min-h-screen items-center justify-center bg-background px-4">
             <div className="flex max-w-md flex-col items-center gap-4 text-center">
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.5}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="size-12 text-destructive"
-                >
-                    <circle cx="12" cy="12" r="10" />
-                    <line x1="12" y1="8" x2="12" y2="12" />
-                    <line x1="12" y1="16" x2="12.01" y2="16" />
-                </svg>
+                <LuCircleAlert size={48} className="text-destructive" />
 
                 <h1 className="text-xl font-semibold text-foreground">
                     Something went wrong
