@@ -8,7 +8,7 @@
  * - Mandatory field validation per step
  * - Render delegation to LOB-specific step components
  */
-import { Stepper } from '@nvest-solutions/common-react-components'
+import { Progress, Stepper } from '@nvest-solutions/common-react-components'
 import {
     type ReactNode,
     useCallback,
@@ -346,7 +346,11 @@ export function BaseQuoteWizard({
         return (
             <div className="flex items-center justify-center py-20">
                 <div className="text-center space-y-3">
-                    <div className="mx-auto h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+                    <Progress
+                        variant="circular"
+                        mode="indeterminate"
+                        aria-label="Loading product configuration"
+                    />
                     <p className="text-sm text-muted-foreground">
                         Loading product configuration...
                     </p>

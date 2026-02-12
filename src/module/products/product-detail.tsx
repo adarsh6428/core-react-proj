@@ -1,4 +1,8 @@
-import { Button, InfoBox } from '@nvest-solutions/common-react-components'
+import {
+    Button,
+    InfoBox,
+    Skeleton,
+} from '@nvest-solutions/common-react-components'
 import { useEffect, useState } from 'react'
 
 import { productService } from './services/product.service'
@@ -29,8 +33,51 @@ export default function ProductDetailPage() {
 
     if (loading) {
         return (
-            <div className="flex items-center justify-center p-8">
-                <div className="text-lg">Loading product...</div>
+            <div className="max-w-4xl mx-auto p-6">
+                <div className="bg-white rounded-lg shadow-lg overflow-hidden">
+                    <div className="md:flex">
+                        <div className="md:w-1/3">
+                            <Skeleton
+                                variant="rectangular"
+                                width="100%"
+                                height={256}
+                            />
+                        </div>
+                        <div className="md:w-2/3 p-6 space-y-4">
+                            <Skeleton variant="text" width="80%" height={32} />
+                            <div className="flex items-center gap-4">
+                                <Skeleton
+                                    variant="text"
+                                    width="100px"
+                                    height={36}
+                                />
+                                <Skeleton
+                                    variant="text"
+                                    width="140px"
+                                    height={20}
+                                />
+                            </div>
+                            <Skeleton
+                                variant="rounded"
+                                width="100px"
+                                height={28}
+                            />
+                            <Skeleton variant="text" lines={4} />
+                            <div className="flex gap-4 pt-4">
+                                <Skeleton
+                                    variant="rounded"
+                                    width="120px"
+                                    height={40}
+                                />
+                                <Skeleton
+                                    variant="rounded"
+                                    width="130px"
+                                    height={40}
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         )
     }

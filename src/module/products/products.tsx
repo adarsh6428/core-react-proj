@@ -1,4 +1,8 @@
-import { Button } from '@nvest-solutions/common-react-components'
+import {
+    Button,
+    Progress,
+    Skeleton,
+} from '@nvest-solutions/common-react-components'
 import { useEffect, useState } from 'react'
 
 import { formatCurrency } from '@/utils'
@@ -59,8 +63,36 @@ export default function ProductsPage() {
 
     if (loading) {
         return (
-            <div className="flex justify-center items-center min-h-[400px]">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+            <div className="space-y-8">
+                <Skeleton variant="text" width="150px" height={36} />
+                <Skeleton variant="text" width="280px" height={20} />
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    {Array.from({ length: 8 }).map((_, i) => (
+                        <div
+                            key={i}
+                            className="border rounded-lg p-4 space-y-4"
+                        >
+                            <Skeleton
+                                variant="rounded"
+                                width="100%"
+                                height={192}
+                            />
+                            <Skeleton variant="text" lines={2} />
+                            <div className="flex items-center justify-between">
+                                <Skeleton
+                                    variant="text"
+                                    width="60px"
+                                    height={20}
+                                />
+                                <Skeleton
+                                    variant="text"
+                                    width="40px"
+                                    height={20}
+                                />
+                            </div>
+                        </div>
+                    ))}
+                </div>
             </div>
         )
     }
@@ -145,9 +177,16 @@ export default function ProductsPage() {
 
             {detailLoading && (
                 <div className="fixed inset-0 bg-black/20 flex items-center justify-center z-50">
-                    <div className="bg-white p-6 rounded-lg shadow-lg">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-                        <p className="mt-2 text-sm">Loading product...</p>
+                    <div className="bg-white p-6 rounded-lg shadow-lg text-center space-y-3">
+                        <Progress
+                            variant="circular"
+                            mode="indeterminate"
+                            size="sm"
+                            aria-label="Loading product"
+                        />
+                        <p className="text-sm text-muted-foreground">
+                            Loading product...
+                        </p>
                     </div>
                 </div>
             )}
