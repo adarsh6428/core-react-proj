@@ -1,6 +1,6 @@
 import { useRouteError } from 'react-router'
 
-import { ErrorFallback } from './error-fallback'
+import { ErrorFallback } from './ErrorFallback'
 
 export function RouteErrorFallback() {
     const error = useRouteError()

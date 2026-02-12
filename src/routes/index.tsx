@@ -1,7 +1,7 @@
 import { createBrowserRouter } from 'react-router'
 
-import RootLayout from '@/layouts/root-layout'
-import { RouteErrorFallback } from '@/layouts/route-error-fallback'
+import RootLayout from '@/components/layouts/RootLayout'
+import { RouteErrorFallback } from '@/components/layouts/RouteErrorFallback'
 import Dashboard from '@/module/dashboard/dashboard'
 import Products from '@/module/products/products'
 import Profile from '@/module/profile/profile'
