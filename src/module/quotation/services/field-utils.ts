@@ -93,9 +93,27 @@ export function getChildFields(
 // ============================================
 
 export function isYesNoField(field: ProductKeyword): boolean {
+    // Explicit Y/N type indicators — always trust
+    if (field.keyworddatatype === 'YESNO') return true
+    if (field.keywordtype === 'YesNo') return true
+
+    // If keywordtype explicitly indicates a non-Y/N type, name patterns don't apply
+    const kwType = (field.keywordtype ?? '').toLowerCase()
+    const explicitNonYesNoTypes = [
+        'string',
+        'textbox',
+        'date',
+        'daterange',
+        'integer',
+        'decimal',
+        'number',
+        'textarea',
+        'list',
+    ]
+    if (explicitNonYesNoTypes.includes(kwType)) return false
+
+    // Name-based heuristics — only when keywordtype is ambiguous/empty
     return (
-        field.keyworddatatype === 'YESNO' ||
-        field.keywordtype === 'YesNo' ||
         field.keyword.startsWith('HAS') ||
         field.keyword.startsWith('IS') ||
         field.keyword.endsWith('FLAG') ||

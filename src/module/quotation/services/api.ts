@@ -95,10 +95,25 @@ function mapAPIResponse(apiResponse: ProductConfigAPIResponse): ProductConfig {
     const fieldDependencies = apiResponse.productkeyworddependency || []
     const valueDependencies = apiResponse.productkeyworddependencyvalue || []
 
-    // Build coverage sections from COVERSECTION keywords with metadata
+    // Build coverage sections from COVERSECTION flag keywords whose metadata
+    // defines a coverage section (has sectionname or sectionorder).
+    // Exclude Repeaters and other non-flag types — they carry metadata for
+    // different purposes (e.g. LIMITLIST config) and are not coverage toggles.
     const coverageSections: Record<string, CoverageSectionConfig> = {}
     keywords
-        .filter((k) => k.keywordsection === 'COVERSECTION' && k.metadata)
+        .filter((k) => {
+            if (k.keywordsection !== 'COVERSECTION' || !k.metadata) return false
+            if (k.keywordtype === 'Repeater') return false
+            try {
+                const m =
+                    typeof k.metadata === 'string'
+                        ? JSON.parse(k.metadata)
+                        : k.metadata
+                return m.sectionname != null || m.sectionorder != null
+            } catch {
+                return false
+            }
+        })
         .forEach((kw) => {
             try {
                 const meta =
