@@ -13,7 +13,7 @@
         "prepare": "husky"
     },
     "dependencies": {
-        "@nvest-solutions/common-react-components": "^0.1.2",
+        "@nvest-solutions/common-react-components": "^0.1.3",
         "@tailwindcss/vite": "^4.1.18",
         "@tanstack/react-query": "^5.90.20",
         "axios": "^1.13.4",
