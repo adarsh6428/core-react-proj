@@ -375,6 +375,8 @@ export function BaseQuoteWizard({
                         steps={stepperSteps}
                         activeStep={activeStepperIndex}
                         size="sm"
+                        compact={stepperSteps.length > 5}
+                        showActiveLabel={stepperSteps.length > 5}
                     />
                 </div>
             )}
