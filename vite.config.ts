@@ -2,9 +2,9 @@ import path from 'node:path'
 
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react-swc'
+import type { ObfuscatorOptions } from 'javascript-obfuscator'
 // eslint-disable-next-line import-x/default
 import obfuscatorPkg from 'javascript-obfuscator'
-import type { ObfuscatorOptions } from 'javascript-obfuscator'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 
 // Obfuscation presets keyed by BUILD_OFS level (1-4)
