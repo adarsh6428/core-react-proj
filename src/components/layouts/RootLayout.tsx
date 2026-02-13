@@ -17,6 +17,7 @@ import {
     LuLayoutDashboard,
     LuMenu,
     LuPackage,
+    LuSettings,
     LuUser,
 } from 'react-icons/lu'
 import {
@@ -29,7 +30,6 @@ import {
 
 import { Seo } from '@/components/seo'
 import { useLanguage } from '@/context/language'
-import { THEMES, useTheme } from '@/context/theme'
 import type { RouteHandle } from '@/routes'
 import { PATHS } from '@/routes/paths'
 
@@ -46,6 +46,8 @@ const PATH_LABELS: Record<string, string> = {
     profile: 'Profile',
     products: 'Products',
     quotation: 'Quotation',
+    settings: 'Settings',
+    display: 'Display',
 }
 
 const NAV_SECTIONS: SidebarSection[] = [
@@ -91,6 +93,11 @@ const NAV_SECTIONS: SidebarSection[] = [
         title: 'Settings',
         items: [
             {
+                id: PATHS.SETTINGS,
+                label: 'Settings',
+                icon: <LuSettings />,
+            },
+            {
                 id: PATHS.PROFILE,
                 label: 'Profile',
                 icon: <LuUser />,
@@ -131,7 +138,6 @@ function useBreadcrumbItems(): BreadcrumbItem[] {
 export default function RootLayout() {
     const { t } = useTranslation()
     const { language, supportedLanguages, changeLanguage } = useLanguage()
-    const { theme, setTheme } = useTheme()
     const location = useLocation()
     const navigate = useNavigate()
     const isDesktop = useMediaQuery('(min-width: 768px)')
@@ -163,15 +169,6 @@ export default function RootLayout() {
                 label: LANGUAGE_LABELS[lang] ?? lang,
             })),
         [supportedLanguages]
-    )
-
-    const themeOptions = useMemo(
-        () =>
-            THEMES.map((t) => ({
-                value: t,
-                label: t.charAt(0).toUpperCase() + t.slice(1),
-            })),
-        []
     )
 
     return (
@@ -268,12 +265,6 @@ export default function RootLayout() {
                                 size="sm"
                             />
                         </div>
-                        <Dropdown
-                            options={themeOptions}
-                            value={theme}
-                            onChange={(val) => setTheme(val as typeof theme)}
-                            size="sm"
-                        />
                     </div>
                 </header>
 

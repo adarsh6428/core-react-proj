@@ -1,4 +1,9 @@
 export { ThemeProvider } from './ThemeProvider'
 export { useTheme } from './useTheme'
-export type { Theme, ThemeContextValue } from './types'
-export { THEMES } from './types'
+export type {
+    ColorTheme,
+    CustomThemeColors,
+    Mode,
+    ThemeContextValue,
+} from './types'
+export { COLOR_THEMES } from './types'

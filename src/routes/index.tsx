@@ -6,6 +6,8 @@ import Dashboard from '@/module/dashboard/dashboard'
 import Products from '@/module/products/products'
 import Profile from '@/module/profile/profile'
 import Quotation from '@/module/quotation/quotation'
+import DisplaySettings from '@/module/settings/display'
+import Settings, { ComingSoon } from '@/module/settings/settings'
 import About from '@/pages/about'
 import Components from '@/pages/components'
 import Home from '@/pages/home'
@@ -80,6 +82,31 @@ export const router = createBrowserRouter([
                     description:
                         'Create insurance quotations with the multi-step wizard',
                 } satisfies RouteHandle,
+            },
+            {
+                path: PATHS.SETTINGS,
+                Component: Settings,
+                handle: {
+                    title: 'Settings',
+                    description: 'Customize your application settings',
+                } satisfies RouteHandle,
+                children: [
+                    {
+                        path: 'display',
+                        Component: DisplaySettings,
+                        handle: {
+                            title: 'Display Settings',
+                            description:
+                                'Customize theme and visual appearance',
+                        } satisfies RouteHandle,
+                    },
+                    { path: 'preferences', Component: ComingSoon },
+                    { path: 'accessibility', Component: ComingSoon },
+                    { path: 'profile', Component: ComingSoon },
+                    { path: 'notifications', Component: ComingSoon },
+                    { path: 'security', Component: ComingSoon },
+                    { path: 'data-cache', Component: ComingSoon },
+                ],
             },
             {
                 path: '*',

@@ -1,77 +1,168 @@
 import { createContext, useCallback, useEffect, useRef, useState } from 'react'
 
-import type { Theme, ThemeContextValue } from './types'
-import { THEMES } from './types'
+import type {
+    ColorTheme,
+    CustomThemeColors,
+    Mode,
+    ThemeContextValue,
+} from './types'
+import { COLOR_THEMES } from './types'
 
-const STORAGE_KEY = 'theme'
+const STORAGE_KEY_COLOR = 'color-theme'
+const STORAGE_KEY_MODE = 'mode'
+const STORAGE_KEY_CUSTOM = 'custom-theme-colors'
 const TRANSITION_DURATION = 300
 
-function applyTheme(theme: Theme) {
-    if (typeof document !== 'undefined') {
-        document.documentElement.className = theme
+function applyTheme(
+    colorTheme: ColorTheme | 'custom',
+    mode: Mode,
+    customColors: CustomThemeColors | null
+) {
+    if (typeof document === 'undefined') return
+
+    const el = document.documentElement
+    el.className = ''
+
+    if (colorTheme === 'custom') {
+        el.classList.add('custom-theme')
+        if (customColors) {
+            el.style.setProperty('--custom-primary', customColors.primary)
+            el.style.setProperty('--custom-accent', customColors.accent)
+        }
+    } else {
+        el.classList.add(colorTheme)
+        el.style.removeProperty('--custom-primary')
+        el.style.removeProperty('--custom-accent')
+    }
+
+    if (mode === 'dark') {
+        el.classList.add('dark')
     }
 }
 
-function getSavedTheme(): Theme {
-    if (typeof window === 'undefined') return 'light'
-
+function getSavedColorTheme(): ColorTheme | 'custom' {
+    if (typeof window === 'undefined') return 'nvest'
     try {
-        const saved = localStorage.getItem(STORAGE_KEY) as Theme | null
-        return saved && THEMES.includes(saved) ? saved : 'light'
+        const saved = localStorage.getItem(STORAGE_KEY_COLOR)
+        if (saved === 'custom') return 'custom'
+        return saved && COLOR_THEMES.includes(saved as ColorTheme)
+            ? (saved as ColorTheme)
+            : 'nvest'
+    } catch {
+        return 'nvest'
+    }
+}
+
+function getSavedMode(): Mode {
+    if (typeof window === 'undefined') return 'light'
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY_MODE)
+        return saved === 'dark' ? 'dark' : 'light'
     } catch {
         return 'light'
+    }
+}
+
+function getSavedCustomColors(): CustomThemeColors | null {
+    if (typeof window === 'undefined') return null
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY_CUSTOM)
+        if (!saved) return null
+        const parsed = JSON.parse(saved)
+        if (parsed?.primary && parsed?.accent) return parsed
+        return null
+    } catch {
+        return null
     }
 }
 
 export const ThemeContext = createContext<ThemeContextValue | null>(null)
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-    const [theme, setThemeState] = useState<Theme>(getSavedTheme)
+    const [colorTheme, setColorThemeState] = useState<ColorTheme | 'custom'>(
+        getSavedColorTheme
+    )
+    const [mode, setModeState] = useState<Mode>(getSavedMode)
+    const [customColors, setCustomColorsState] =
+        useState<CustomThemeColors | null>(getSavedCustomColors)
     const [isTransitioning, setIsTransitioning] = useState(false)
     const timeoutRef = useRef<number | null>(null)
 
-    const setTheme = useCallback((newTheme: Theme) => {
-        // Clear any pending transition timeout
-        if (timeoutRef.current !== null) {
-            clearTimeout(timeoutRef.current)
-        }
-
+    const startTransition = useCallback(() => {
+        if (timeoutRef.current !== null) clearTimeout(timeoutRef.current)
         setIsTransitioning(true)
-        setThemeState(newTheme)
-
-        try {
-            if (typeof window !== 'undefined') {
-                localStorage.setItem(STORAGE_KEY, newTheme)
-            }
-        } catch {
-            // Silently fail if localStorage is blocked
-        }
-
-        applyTheme(newTheme)
-
         timeoutRef.current = window.setTimeout(() => {
             setIsTransitioning(false)
             timeoutRef.current = null
         }, TRANSITION_DURATION)
     }, [])
 
-    // Apply theme on mount
-    useEffect(() => {
-        applyTheme(theme)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [])
+    const setColorTheme = useCallback(
+        (theme: ColorTheme | 'custom') => {
+            startTransition()
+            setColorThemeState(theme)
+            try {
+                localStorage.setItem(STORAGE_KEY_COLOR, theme)
+            } catch {
+                // Silently fail if localStorage is blocked
+            }
+        },
+        [startTransition]
+    )
 
-    // Cleanup timeout on unmount
+    const setMode = useCallback(
+        (newMode: Mode) => {
+            startTransition()
+            setModeState(newMode)
+            try {
+                localStorage.setItem(STORAGE_KEY_MODE, newMode)
+            } catch {
+                // Silently fail if localStorage is blocked
+            }
+        },
+        [startTransition]
+    )
+
+    const toggleMode = useCallback(() => {
+        setMode(mode === 'light' ? 'dark' : 'light')
+    }, [mode, setMode])
+
+    const setCustomColors = useCallback(
+        (colors: CustomThemeColors) => {
+            startTransition()
+            setCustomColorsState(colors)
+            try {
+                localStorage.setItem(STORAGE_KEY_CUSTOM, JSON.stringify(colors))
+            } catch {
+                // Silently fail if localStorage is blocked
+            }
+        },
+        [startTransition]
+    )
+
+    useEffect(() => {
+        applyTheme(colorTheme, mode, customColors)
+    }, [colorTheme, mode, customColors])
+
     useEffect(() => {
         return () => {
-            if (timeoutRef.current !== null) {
-                clearTimeout(timeoutRef.current)
-            }
+            if (timeoutRef.current !== null) clearTimeout(timeoutRef.current)
         }
     }, [])
 
     return (
-        <ThemeContext.Provider value={{ theme, setTheme, isTransitioning }}>
+        <ThemeContext.Provider
+            value={{
+                colorTheme,
+                mode,
+                customColors,
+                setColorTheme,
+                setMode,
+                toggleMode,
+                setCustomColors,
+                isTransitioning,
+            }}
+        >
             {children}
         </ThemeContext.Provider>
     )

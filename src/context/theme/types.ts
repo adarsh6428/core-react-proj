@@ -1,9 +1,29 @@
-export const THEMES = ['light', 'dark', 'ocean', 'forest', 'corporate'] as const
+export const COLOR_THEMES = [
+    'nvest',
+    'navy-blue',
+    'indigo',
+    'emerald',
+    'teal',
+    'slate',
+    'violet',
+] as const
 
-export type Theme = (typeof THEMES)[number]
+export type ColorTheme = (typeof COLOR_THEMES)[number]
+
+export type Mode = 'light' | 'dark'
+
+export interface CustomThemeColors {
+    primary: string
+    accent: string
+}
 
 export interface ThemeContextValue {
-    theme: Theme
-    setTheme: (theme: Theme) => void
+    colorTheme: ColorTheme | 'custom'
+    mode: Mode
+    customColors: CustomThemeColors | null
+    setColorTheme: (theme: ColorTheme | 'custom') => void
+    setMode: (mode: Mode) => void
+    toggleMode: () => void
+    setCustomColors: (colors: CustomThemeColors) => void
     isTransitioning: boolean
 }
