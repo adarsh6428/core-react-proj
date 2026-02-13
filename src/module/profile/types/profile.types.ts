@@ -4,6 +4,7 @@ export interface ProfileFormData {
     email: string
     phone: string
     bio: string
+    accountType: string
     newsletter: boolean
     emailNotifications: boolean
 }

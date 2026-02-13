@@ -4,7 +4,8 @@
  *
  * All helper functions are memoized on `config` to avoid recreation on every render.
  */
-import { useState, useCallback, useMemo, useRef } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { useMemo } from 'react'
 import type { ReactNode } from 'react'
 
 import { fetchProductConfig } from '../services/api'
@@ -59,13 +60,6 @@ export interface ProductConfigContextType {
     productInfo: ProductInfo | null
     loading: boolean
     error: string | null
-    loadConfig: (
-        productId: number,
-        lob: string,
-        sublob: string,
-        companycode: string,
-        productName?: string
-    ) => Promise<void>
 
     // Coverage
     getCoverageSections: () => CoverageSectionConfig[]
@@ -149,69 +143,48 @@ import { ProductConfigContext } from './product-config-context'
 // PROVIDER
 // ============================================
 
-export function ProductConfigProvider({ children }: { children: ReactNode }) {
-    const [config, setConfig] = useState<ProductConfig | null>(null)
-    const [productInfo, setProductInfo] = useState<ProductInfo | null>(null)
-    const [loading, setLoading] = useState(false)
-    const [error, setError] = useState<string | null>(null)
+interface ProductConfigProviderProps {
+    children: ReactNode
+    productId: number
+    lob: string
+    sublob: string
+    companycode: string
+    productName?: string
+}
 
-    // Deduplicate concurrent requests
-    const loadingKeyRef = useRef<string | null>(null)
+export function ProductConfigProvider({
+    children,
+    productId,
+    lob,
+    sublob,
+    companycode,
+    productName,
+}: ProductConfigProviderProps) {
+    const {
+        data: config = null,
+        isLoading: loading,
+        error: queryError,
+    } = useQuery({
+        queryKey: ['productConfig', productId, lob, sublob, companycode],
+        queryFn: () => fetchProductConfig(productId, lob, sublob, companycode),
+        enabled: productId > 0,
+    })
 
-    const loadConfig = useCallback(
-        async (
-            productId: number,
-            lob: string,
-            sublob: string,
-            companycode: string,
-            productName?: string
-        ) => {
-            const configKey = `${productId}-${lob}-${sublob}`
+    const error = queryError
+        ? queryError instanceof Error
+            ? queryError.message
+            : 'Failed to load product configuration'
+        : null
 
-            // Already loaded
-            if (
-                productInfo?.productId === productId &&
-                productInfo?.lob === lob &&
-                productInfo?.sublob === sublob &&
-                config
-            ) {
-                return
-            }
-
-            // Already in progress
-            if (loadingKeyRef.current === configKey) return
-
-            loadingKeyRef.current = configKey
-            setLoading(true)
-            setError(null)
-
-            try {
-                const productConfig = await fetchProductConfig(
-                    productId,
-                    lob,
-                    sublob,
-                    companycode
-                )
-                setConfig(productConfig)
-                setProductInfo({
-                    productId,
-                    lob,
-                    sublob,
-                    productName: productConfig.productName || productName || '',
-                })
-            } catch (err) {
-                setError(
-                    err instanceof Error
-                        ? err.message
-                        : 'Failed to load product configuration'
-                )
-            } finally {
-                setLoading(false)
-                loadingKeyRef.current = null
-            }
-        },
-        [config, productInfo]
-    )
+    const productInfo = useMemo<ProductInfo | null>(() => {
+        if (!config) return null
+        return {
+            productId,
+            lob,
+            sublob,
+            productName: config.productName || productName || '',
+        }
+    }, [config, productId, lob, sublob, productName])
 
     // Memoize all helpers — only recreated when config changes
     const helpers = useMemo(() => {
@@ -227,10 +200,9 @@ export function ProductConfigProvider({ children }: { children: ReactNode }) {
             productInfo,
             loading,
             error,
-            loadConfig,
             ...helpers,
         }),
-        [config, productInfo, loading, error, loadConfig, helpers]
+        [config, productInfo, loading, error, helpers]
     )
 
     return (
@@ -246,7 +218,7 @@ export function ProductConfigProvider({ children }: { children: ReactNode }) {
 
 function createEmptyHelpers(): Omit<
     ProductConfigContextType,
-    'config' | 'productInfo' | 'loading' | 'error' | 'loadConfig'
+    'config' | 'productInfo' | 'loading' | 'error'
 > {
     return {
         getCoverageSections: () => [],
@@ -284,7 +256,7 @@ function createHelpers(
     config: ProductConfig
 ): Omit<
     ProductConfigContextType,
-    'config' | 'productInfo' | 'loading' | 'error' | 'loadConfig'
+    'config' | 'productInfo' | 'loading' | 'error'
 > {
     return {
         getCoverageSections: () =>

@@ -3,33 +3,11 @@ import {
     InfoBox,
     Skeleton,
 } from '@nvest-solutions/common-react-components'
-import { useEffect, useState } from 'react'
 
-import { productService } from './services/product.service'
-import type { Product } from './types/product.types'
+import { useProduct } from './hooks/use-products'
 
 export default function ProductDetailPage() {
-    const [product, setProduct] = useState<Product | null>(null)
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState<string | null>(null)
-
-    useEffect(() => {
-        const fetchProduct = async () => {
-            try {
-                setLoading(true)
-                const data = await productService.getProduct(1)
-                setProduct(data)
-                setError(null)
-            } catch (err) {
-                setError('Failed to fetch product data')
-                console.error('Error fetching product:', err)
-            } finally {
-                setLoading(false)
-            }
-        }
-
-        fetchProduct()
-    }, [])
+    const { data: product, isLoading: loading, error } = useProduct(1)
 
     if (loading) {
         return (
@@ -86,7 +64,9 @@ export default function ProductDetailPage() {
         return (
             <div className="max-w-4xl mx-auto p-6">
                 <InfoBox variant="error" title="Error">
-                    {error}
+                    {error instanceof Error
+                        ? error.message
+                        : 'Failed to fetch product data'}
                 </InfoBox>
             </div>
         )

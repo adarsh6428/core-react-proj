@@ -7,7 +7,7 @@ import {
     SidebarDrawer,
     useMediaQuery,
 } from '@nvest-solutions/common-react-components'
-import { useMemo, useState } from 'react'
+import { Suspense, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
     LuBlocks,
@@ -274,7 +274,9 @@ export default function RootLayout() {
                             <Breadcrumb items={breadcrumbItems} size="sm" />
                         </div>
                     )}
-                    <Outlet />
+                    <Suspense>
+                        <Outlet />
+                    </Suspense>
                 </main>
             </div>
         </div>
