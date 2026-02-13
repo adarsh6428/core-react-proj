@@ -176,6 +176,7 @@ function renderStepByKey(
                             onChange={(kw, val) =>
                                 updateFormData({ [kw]: val })
                             }
+                            onBatchChange={updateFormData}
                             columns={3}
                             errorFields={errorFields}
                             readOnly={readOnly}

@@ -2,7 +2,9 @@
  * DynamicRepeater — Renders repeatable field groups
  * For fields with maxrepeatercount > 0, allows N copies of child fields.
  */
+import { Tooltip } from '@nvest-solutions/common-react-components'
 import { useCallback } from 'react'
+import { LuTrash2 } from 'react-icons/lu'
 
 import { useProductConfig } from '../context'
 import type { ProductKeyword, ProductKeywordValue } from '../services/types'
@@ -88,20 +90,20 @@ export function DynamicRepeater({
                     key={index}
                     className="border border-border rounded-lg p-4 space-y-3"
                 >
-                    <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium text-muted-foreground">
-                            {recordLabel} {index + 1}
-                        </span>
-                        {!readOnly && (
-                            <button
-                                type="button"
-                                onClick={() => removeRecord(index)}
-                                className="text-sm text-destructive hover:text-destructive/80 transition-colors"
-                            >
-                                Remove
-                            </button>
-                        )}
-                    </div>
+                    {!readOnly && (
+                        <div className="flex justify-end">
+                            <Tooltip content="Delete">
+                                <button
+                                    type="button"
+                                    onClick={() => removeRecord(index)}
+                                    className="p-1.5 rounded-md text-destructive hover:bg-destructive/10 transition-colors"
+                                    aria-label={`Remove ${recordLabel} ${index + 1}`}
+                                >
+                                    <LuTrash2 className="size-4" />
+                                </button>
+                            </Tooltip>
+                        </div>
+                    )}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                         {childFields.map((childField) => {
                             const kwOptions = getOptions(childField.keyword)

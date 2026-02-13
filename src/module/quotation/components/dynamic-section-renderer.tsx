@@ -18,10 +18,15 @@ import { memo, useCallback, useMemo } from 'react'
 import { useProductConfig } from '../context'
 import {
     evaluateDefaultValue,
+    flattenRepeaterRecords,
+    getRepeaterRecords,
     isCalculatedAgeField,
+    repeaterCountKey,
 } from '../services/field-utils'
+import type { ProductKeyword } from '../services/types'
 
 import { DynamicField } from './dynamic-field'
+import { DynamicRepeater } from './dynamic-repeater'
 
 // ============================================
 // TYPES
@@ -34,6 +39,8 @@ interface DynamicSectionRendererProps {
     values: Record<string, string>
     /** Change handler: (keyword, value) */
     onChange: (keyword: string, value: string) => void
+    /** Batch update handler for repeater operations. When provided, repeaters are editable. */
+    onBatchChange?: (updates: Record<string, string>) => void
     /** Grid columns: 2, 3, or 4 */
     columns?: 2 | 3 | 4
     /** Optional section title */
@@ -87,6 +94,7 @@ function DynamicSectionRendererComponent({
     sections,
     values,
     onChange,
+    onBatchChange,
     columns = 3,
     title,
     errorFields,
@@ -101,6 +109,7 @@ function DynamicSectionRendererComponent({
         getDynamicKeywordOptions,
         usesDatasource,
         getChildFields,
+        getRepeaterChildFields,
         checkFieldVisibility,
         getFieldUIType,
     } = useProductConfig()
@@ -177,11 +186,52 @@ function DynamicSectionRendererComponent({
         return map
     }, [fields, stableOnChange])
 
+    // ---- Repeater detection ----
+    const repeaterFields = useMemo(
+        () =>
+            getSectionFields(sections, {
+                excludeRepeaters: false,
+                excludeOutputs: true,
+            }).filter((f) => f.keywordtype === 'Repeater'),
+        [getSectionFields, sections]
+    )
+
+    const repeaterChildMap = useMemo(() => {
+        const map = new Map<string, ProductKeyword[]>()
+        for (const rf of repeaterFields) {
+            map.set(rf.keyword, getRepeaterChildFields(rf.keyword))
+        }
+        return map
+    }, [repeaterFields, getRepeaterChildFields])
+
+    const handleRepeaterRecordsChange = useCallback(
+        (
+            repeaterKeyword: string,
+            childFields: ProductKeyword[],
+            newRecords: Record<string, string>[]
+        ) => {
+            if (!onBatchChange) return
+            const prevCount = parseInt(
+                values[repeaterCountKey(repeaterKeyword)] || '0',
+                10
+            )
+            const updates = flattenRepeaterRecords(
+                repeaterKeyword,
+                childFields,
+                newRecords,
+                prevCount
+            )
+            onBatchChange(updates)
+        },
+        [onBatchChange, values]
+    )
+
     // ============================================
     // RENDER
     // ============================================
 
-    if (!config || rootFields.length === 0) return null
+    const hasRepeaters = repeaterFields.length > 0
+    if (!config || (rootFields.length === 0 && !hasRepeaters)) return null
 
     const fieldElements = rootFields.flatMap((field) => {
         const kwOptions = getOptionsForField(field.keyword)
@@ -275,9 +325,42 @@ function DynamicSectionRendererComponent({
                     {title}
                 </h4>
             )}
-            <div className={`grid grid-cols-1 ${GRID_COLS[columns]} gap-4`}>
-                {fieldElements}
-            </div>
+            {rootFields.length > 0 && (
+                <div className={`grid grid-cols-1 ${GRID_COLS[columns]} gap-4`}>
+                    {fieldElements}
+                </div>
+            )}
+
+            {/* Repeater sections */}
+            {repeaterFields.map((rf) => {
+                const childFields = repeaterChildMap.get(rf.keyword) ?? []
+                if (childFields.length === 0) return null
+
+                const records = getRepeaterRecords(
+                    rf.keyword,
+                    childFields,
+                    values
+                )
+
+                return (
+                    <DynamicRepeater
+                        key={rf.keyword}
+                        repeaterField={rf}
+                        childFields={childFields}
+                        records={records}
+                        onRecordsChange={(newRecords) =>
+                            handleRepeaterRecordsChange(
+                                rf.keyword,
+                                childFields,
+                                newRecords
+                            )
+                        }
+                        getOptions={getOptionsForField}
+                        readOnly={readOnly || !onBatchChange}
+                        errorFields={errorFields}
+                    />
+                )
+            })}
         </div>
     )
 }
@@ -292,6 +375,7 @@ export const DynamicSectionRenderer = memo(
             prev.readOnly === next.readOnly &&
             prev.errorFields === next.errorFields &&
             prev.onChange === next.onChange &&
+            prev.onBatchChange === next.onBatchChange &&
             prev.includeParentedFields === next.includeParentedFields &&
             prev.excludeAddons === next.excludeAddons
         )

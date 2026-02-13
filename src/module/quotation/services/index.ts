@@ -67,6 +67,12 @@ export {
     evaluateDateFormula,
     evaluateDefaultValue,
     getWizardSteps,
+    REPEATER_KEY_SEP,
+    repeaterFlatKey,
+    repeaterCountKey,
+    getRepeaterRecords,
+    flattenRepeaterRecords,
+    validateRepeaterRecords,
 } from './field-utils'
 export type { FieldUIType, DefaultValueOption } from './field-utils'
 

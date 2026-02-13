@@ -89,6 +89,7 @@ export function CoverageStep({
                         sections={sections}
                         values={values}
                         onChange={handleFieldChange}
+                        onBatchChange={updateFormData}
                         columns={3}
                         errorFields={errorFields}
                         readOnly={readOnly}

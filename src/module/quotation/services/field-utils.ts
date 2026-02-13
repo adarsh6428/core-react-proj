@@ -89,6 +89,109 @@ export function getChildFields(
 }
 
 // ============================================
+// REPEATER FLAT-KEY UTILITIES
+// ============================================
+
+/** Separator used in composite flat keys for repeater data */
+export const REPEATER_KEY_SEP = '__'
+
+/** Build the flat FormValues key for a repeater child field at a given index */
+export function repeaterFlatKey(
+    repeaterKeyword: string,
+    index: number,
+    childKeyword: string
+): string {
+    return `${repeaterKeyword}${REPEATER_KEY_SEP}${index}${REPEATER_KEY_SEP}${childKeyword}`
+}
+
+/** Build the flat key for the record count tracker */
+export function repeaterCountKey(repeaterKeyword: string): string {
+    return `${repeaterKeyword}${REPEATER_KEY_SEP}count`
+}
+
+/**
+ * Reconstruct RepeaterRecord[] from flat FormValues.
+ * Reads REPEATER__count for count, then REPEATER__i__CHILD for each field.
+ */
+export function getRepeaterRecords(
+    repeaterKeyword: string,
+    childFields: ProductKeyword[],
+    values: Record<string, string>
+): Record<string, string>[] {
+    const count = parseInt(values[repeaterCountKey(repeaterKeyword)] || '0', 10)
+    if (count <= 0) return []
+
+    const records: Record<string, string>[] = []
+    for (let i = 0; i < count; i++) {
+        const record: Record<string, string> = {}
+        for (const child of childFields) {
+            record[child.keyword] =
+                values[repeaterFlatKey(repeaterKeyword, i, child.keyword)] ?? ''
+        }
+        records.push(record)
+    }
+    return records
+}
+
+/**
+ * Convert a RepeaterRecord[] change into a flat FormValues update batch.
+ * Inverse of getRepeaterRecords — produces flat keys for the new state
+ * and clears stale keys from removed records.
+ */
+export function flattenRepeaterRecords(
+    repeaterKeyword: string,
+    childFields: ProductKeyword[],
+    newRecords: Record<string, string>[],
+    prevCount: number
+): Record<string, string> {
+    const updates: Record<string, string> = {}
+
+    updates[repeaterCountKey(repeaterKeyword)] = String(newRecords.length)
+
+    for (let i = 0; i < newRecords.length; i++) {
+        for (const child of childFields) {
+            updates[repeaterFlatKey(repeaterKeyword, i, child.keyword)] =
+                newRecords[i][child.keyword] ?? ''
+        }
+    }
+
+    // Clear stale keys from removed records
+    for (let i = newRecords.length; i < prevCount; i++) {
+        for (const child of childFields) {
+            updates[repeaterFlatKey(repeaterKeyword, i, child.keyword)] = ''
+        }
+    }
+
+    return updates
+}
+
+/**
+ * Validate mandatory repeater child fields across all records.
+ * Returns composite error keys for empty mandatory fields.
+ */
+export function validateRepeaterRecords(
+    repeaterKeyword: string,
+    childFields: ProductKeyword[],
+    values: Record<string, string>
+): string[] {
+    const count = parseInt(values[repeaterCountKey(repeaterKeyword)] || '0', 10)
+    const errors: string[] = []
+
+    for (let i = 0; i < count; i++) {
+        for (const child of childFields) {
+            if (!child.ismandatory) continue
+            const key = repeaterFlatKey(repeaterKeyword, i, child.keyword)
+            const val = values[key]
+            if (!val || val.trim() === '') {
+                errors.push(key)
+            }
+        }
+    }
+
+    return errors
+}
+
+// ============================================
 // FIELD TYPE DETECTION
 // ============================================
 

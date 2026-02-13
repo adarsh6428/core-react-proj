@@ -21,6 +21,7 @@ import { useForm } from 'react-hook-form'
 import { useSearchParams } from 'react-router'
 
 import { useProductConfig } from '../context'
+import { validateRepeaterRecords } from '../services/field-utils'
 import type {
     StepButtonConfig,
     StepDefinition,
@@ -85,6 +86,7 @@ export function BaseQuoteWizard({
         checkFieldVisibility,
         evaluateFormula: ctxEvaluateFormula,
         getDefaultValues,
+        getRepeaterChildFields,
     } = useProductConfig()
 
     // ---- Error tracking ----
@@ -219,6 +221,25 @@ export function BaseQuoteWizard({
                 errors.add(field.keyword)
             }
         }
+
+        // Validate repeater child fields
+        const repeaterFields = getSectionFields(stepSections, {
+            excludeRepeaters: false,
+            excludeOutputs: true,
+        }).filter((f) => f.keywordtype === 'Repeater')
+
+        for (const rf of repeaterFields) {
+            const childFields = getRepeaterChildFields(rf.keyword)
+            const repeaterErrors = validateRepeaterRecords(
+                rf.keyword,
+                childFields,
+                values
+            )
+            for (const errKey of repeaterErrors) {
+                errors.add(errKey)
+            }
+        }
+
         return errors
     }, [
         productConfig,
@@ -226,6 +247,7 @@ export function BaseQuoteWizard({
         getSectionFields,
         form,
         checkFieldVisibility,
+        getRepeaterChildFields,
     ])
 
     // ---- Navigation ----
