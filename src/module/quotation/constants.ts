@@ -6,7 +6,7 @@
  */
 
 /** API base URL for product config services */
-export const API_BASE_URL = 'http://15.207.48.230:45900'
+export const API_BASE_URL = 'https://devlin.nvest.in'
 
 /** Authentication headers for API requests */
 export const API_HEADERS = {
