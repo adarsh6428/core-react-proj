@@ -10,6 +10,7 @@ export const DEFAULT_PROFILE_FORM_DATA = {
     email: '',
     phone: '',
     bio: '',
+    accountType: 'personal',
     newsletter: false,
     emailNotifications: true,
 }

@@ -3,62 +3,37 @@ import {
     Progress,
     Skeleton,
 } from '@nvest-solutions/common-react-components'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import { formatCurrency } from '@/utils'
 
 import { StarIcon } from './components/star-icon'
-import { productService } from './services/product.service'
+import { useProduct, useProducts } from './hooks/use-products'
 import type { Product } from './types/product.types'
 
 export default function ProductsPage() {
-    const [products, setProducts] = useState<Product[]>([])
-    const [selectedProduct, setSelectedProduct] = useState<Product | null>(null)
-    const [loading, setLoading] = useState(true)
-    const [detailLoading, setDetailLoading] = useState(false)
-    const [error, setError] = useState<string | null>(null)
+    const [selectedId, setSelectedId] = useState(0)
 
-    // Fetch all products on mount
-    useEffect(() => {
-        const fetchProducts = async () => {
-            try {
-                setLoading(true)
-                const data = await productService.getAllProducts()
-                setProducts(data)
-            } catch (err) {
-                setError(
-                    err instanceof Error
-                        ? err.message
-                        : 'Failed to fetch products'
-                )
-            } finally {
-                setLoading(false)
-            }
-        }
+    const {
+        data: products,
+        isLoading: loading,
+        error: productsError,
+    } = useProducts()
 
-        fetchProducts()
-    }, [])
+    const {
+        data: selectedProduct,
+        isLoading: detailLoading,
+        error: detailError,
+    } = useProduct(selectedId)
 
-    // Handle product click - fetch single product details
-    const handleProductClick = async (id: number) => {
-        try {
-            setDetailLoading(true)
-            const data = await productService.getProduct(id)
-            setSelectedProduct(data)
-        } catch (err) {
-            setError(
-                err instanceof Error
-                    ? err.message
-                    : 'Failed to fetch product details'
-            )
-        } finally {
-            setDetailLoading(false)
-        }
+    const error = productsError || detailError
+
+    const handleProductClick = (id: number) => {
+        setSelectedId(id)
     }
 
-    // Go back to product list
     const handleBackClick = () => {
-        setSelectedProduct(null)
+        setSelectedId(0)
     }
 
     if (loading) {
@@ -101,13 +76,17 @@ export default function ProductsPage() {
         return (
             <div className="p-6 bg-red-50 border border-red-200 rounded-lg text-red-700">
                 <h2 className="text-xl font-semibold mb-2">Error</h2>
-                <p>{error}</p>
+                <p>
+                    {error instanceof Error
+                        ? error.message
+                        : 'Failed to fetch products'}
+                </p>
             </div>
         )
     }
 
     // Show product detail view
-    if (selectedProduct) {
+    if (selectedId > 0 && selectedProduct) {
         return (
             <div className="space-y-8">
                 <Button variant="outlined" onClick={handleBackClick}>
@@ -192,7 +171,7 @@ export default function ProductsPage() {
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                {products.map((product) => (
+                {products?.map((product: Product) => (
                     <div
                         key={product.id}
                         role="button"

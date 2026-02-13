@@ -8,7 +8,7 @@
  * The generic renderStep maps step `key` to the appropriate component;
  * unknown keys fall back to DynamicSectionRenderer.
  */
-import { useEffect, useMemo, type ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 
 import { BaseQuoteWizard } from '../components/base-quote-wizard'
 import { ConfigLoadingSpinner } from '../components/config-loading-spinner'
@@ -29,29 +29,7 @@ interface QuoteWizardProps {
 }
 
 function QuoteWizardContent({ config }: QuoteWizardProps) {
-    const {
-        config: productConfig,
-        loading,
-        error,
-        loadConfig,
-    } = useProductConfig()
-
-    useEffect(() => {
-        loadConfig(
-            parseInt(config.productId, 10),
-            config.lob,
-            config.sublob,
-            config.companycode,
-            config.productName
-        )
-    }, [
-        config.productId,
-        config.lob,
-        config.sublob,
-        config.companycode,
-        config.productName,
-        loadConfig,
-    ])
+    const { config: productConfig, loading, error } = useProductConfig()
 
     // Use curated LOB steps if available, otherwise build from API data
     const steps = useMemo(() => {
@@ -107,10 +85,16 @@ function QuoteWizardContent({ config }: QuoteWizardProps) {
     )
 }
 
-export function QuoteWizard(props: QuoteWizardProps) {
+export function QuoteWizard({ config }: QuoteWizardProps) {
     return (
-        <ProductConfigProvider>
-            <QuoteWizardContent {...props} />
+        <ProductConfigProvider
+            productId={parseInt(config.productId, 10)}
+            lob={config.lob}
+            sublob={config.sublob}
+            companycode={config.companycode}
+            productName={config.productName}
+        >
+            <QuoteWizardContent config={config} />
         </ProductConfigProvider>
     )
 }

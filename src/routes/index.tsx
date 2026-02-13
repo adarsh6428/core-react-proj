@@ -1,18 +1,21 @@
+import { lazy } from 'react'
 import { createBrowserRouter } from 'react-router'
 
 import RootLayout from '@/components/layouts/RootLayout'
 import { RouteErrorFallback } from '@/components/layouts/RouteErrorFallback'
-import Dashboard from '@/module/dashboard/dashboard'
-import Products from '@/module/products/products'
-import Profile from '@/module/profile/profile'
-import Quotation from '@/module/quotation/quotation'
-import DisplaySettings from '@/module/settings/display'
-import Settings, { ComingSoon } from '@/module/settings/settings'
-import About from '@/pages/about'
-import Components from '@/pages/components'
-import Home from '@/pages/home'
-import NotFound from '@/pages/not-found'
+import ComingSoon from '@/module/settings/coming-soon'
 import { PATHS } from '@/routes/paths'
+
+const Home = lazy(() => import('@/pages/home'))
+const Dashboard = lazy(() => import('@/module/dashboard/dashboard'))
+const Components = lazy(() => import('@/pages/components'))
+const About = lazy(() => import('@/pages/about'))
+const Profile = lazy(() => import('@/module/profile/profile'))
+const Products = lazy(() => import('@/module/products/products'))
+const Quotation = lazy(() => import('@/module/quotation/quotation'))
+const Settings = lazy(() => import('@/module/settings/settings'))
+const DisplaySettings = lazy(() => import('@/module/settings/display'))
+const NotFound = lazy(() => import('@/pages/not-found'))
 
 export interface RouteHandle {
     title?: string

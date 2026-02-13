@@ -1,27 +1,26 @@
-import {
-    Button,
-    Checkbox,
-    FormControl,
-    InfoBox,
-    Radio,
-    TextField,
-    Textarea,
-    Toggle,
-} from '@nvest-solutions/common-react-components'
-import { useState } from 'react'
+import { Button, InfoBox } from '@nvest-solutions/common-react-components'
+import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
-import { validateRequiredFields, validateEmail } from '@/utils/form-helpers'
+import {
+    RHFCheckbox,
+    RHFRadio,
+    RHFTextField,
+    RHFTextarea,
+    RHFToggle,
+} from '@/lib/rhf'
 
 import { DEFAULT_PROFILE_FORM_DATA } from './constants/profile.constants'
+import type { ProfileFormData } from './types/profile.types'
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export default function ProfilePage() {
     const { t } = useTranslation()
 
-    const [formData, setFormData] = useState(DEFAULT_PROFILE_FORM_DATA)
-    const [formErrors, setFormErrors] = useState<{ [key: string]: string }>({})
-
-    const [accountType, setAccountType] = useState('personal')
+    const { control, handleSubmit, reset } = useForm<ProfileFormData>({
+        defaultValues: DEFAULT_PROFILE_FORM_DATA,
+    })
 
     const accountTypeOptions = [
         { value: 'personal', label: t('Personal Account') },
@@ -29,42 +28,9 @@ export default function ProfilePage() {
         { value: 'enterprise', label: t('Enterprise Account') },
     ]
 
-    const handleInputChange = (
-        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-    ) => {
-        const { name, value } = e.target
-        setFormData((prev) => ({ ...prev, [name]: value }))
-        // Clear error when user starts typing
-        if (formErrors[e.target.name]) {
-            setFormErrors((prev) => ({ ...prev, [e.target.name]: '' }))
-        }
-    }
-
-    const handleCheckboxChange = (name: string, checked: boolean) => {
-        setFormData((prev) => ({ ...prev, [name]: checked }))
-    }
-
-    const handleSubmit = (e: React.FormEvent) => {
-        e.preventDefault()
-
-        // Validate required fields
-        const requiredFields = ['firstName', 'lastName', 'email']
-        const validation = validateRequiredFields(formData, requiredFields)
-
-        // Additional email validation
-        if (formData.email && !validateEmail(formData.email)) {
-            validation.errors.email = 'Please enter a valid email address'
-            validation.isValid = false
-        }
-
-        setFormErrors(validation.errors)
-
-        if (validation.isValid) {
-            console.log('Form submitted:', { ...formData, accountType })
-            alert('Profile updated successfully!')
-        } else {
-            alert('Please fix the errors in the form')
-        }
+    const onSubmit = (data: ProfileFormData) => {
+        console.log('Form submitted:', data)
+        alert('Profile updated successfully!')
     }
 
     return (
@@ -96,7 +62,7 @@ export default function ProfilePage() {
             </InfoBox>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="space-y-8">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
                 {/* Personal Information Section */}
                 <section className="border rounded-lg p-6 bg-white shadow-sm space-y-6">
                     <div className="border-b pb-2">
@@ -109,57 +75,60 @@ export default function ProfilePage() {
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <FormControl label={t('First Name')}>
-                            <TextField
-                                name="firstName"
-                                value={formData.firstName}
-                                onChange={handleInputChange}
-                                placeholder={t('Enter your first name')}
-                            />
-                        </FormControl>
+                        <RHFTextField
+                            control={control}
+                            name="firstName"
+                            label={t('First Name')}
+                            placeholder={t('Enter your first name')}
+                            rules={{
+                                required: t('First name is required'),
+                            }}
+                        />
 
-                        <FormControl label={t('Last Name')}>
-                            <TextField
-                                name="lastName"
-                                value={formData.lastName}
-                                onChange={handleInputChange}
-                                placeholder={t('Enter your last name')}
-                            />
-                        </FormControl>
+                        <RHFTextField
+                            control={control}
+                            name="lastName"
+                            label={t('Last Name')}
+                            placeholder={t('Enter your last name')}
+                            rules={{
+                                required: t('Last name is required'),
+                            }}
+                        />
                     </div>
 
-                    <FormControl label={t('Email Address')}>
-                        <TextField
-                            name="email"
-                            fieldType="email"
-                            value={formData.email}
-                            onChange={handleInputChange}
-                            placeholder={t('your.email@example.com')}
-                        />
-                    </FormControl>
+                    <RHFTextField
+                        control={control}
+                        name="email"
+                        label={t('Email Address')}
+                        fieldType="email"
+                        placeholder={t('your.email@example.com')}
+                        rules={{
+                            required: t('Email is required'),
+                            pattern: {
+                                value: EMAIL_PATTERN,
+                                message: t(
+                                    'Please enter a valid email address'
+                                ),
+                            },
+                        }}
+                    />
 
-                    <FormControl label={t('Phone Number')}>
-                        <TextField
-                            name="phone"
-                            fieldType="phone"
-                            value={formData.phone}
-                            onChange={handleInputChange}
-                            placeholder={t('+1 (555) 123-4567')}
-                        />
-                    </FormControl>
+                    <RHFTextField
+                        control={control}
+                        name="phone"
+                        label={t('Phone Number')}
+                        fieldType="phone"
+                        placeholder={t('+1 (555) 123-4567')}
+                    />
 
-                    <FormControl
+                    <RHFTextarea
+                        control={control}
+                        name="bio"
                         label={t('Bio')}
                         helperText={t('Brief description for your profile')}
-                    >
-                        <Textarea
-                            name="bio"
-                            value={formData.bio}
-                            onChange={handleInputChange}
-                            placeholder={t('Tell us about yourself...')}
-                            rows={4}
-                        />
-                    </FormControl>
+                        placeholder={t('Tell us about yourself...')}
+                        rows={4}
+                    />
                 </section>
 
                 {/* Account Type Section */}
@@ -173,10 +142,10 @@ export default function ProfilePage() {
                         </p>
                     </div>
 
-                    <Radio
+                    <RHFRadio
+                        control={control}
+                        name="accountType"
                         options={accountTypeOptions}
-                        value={accountType}
-                        onChange={setAccountType}
                         orientation="vertical"
                     />
                 </section>
@@ -204,26 +173,16 @@ export default function ProfilePage() {
                                     )}
                                 </p>
                             </div>
-                            <Toggle
-                                checked={formData.emailNotifications}
-                                onChange={(checked) =>
-                                    handleCheckboxChange(
-                                        'emailNotifications',
-                                        checked
-                                    )
-                                }
+                            <RHFToggle
+                                control={control}
+                                name="emailNotifications"
                             />
                         </div>
 
-                        <Checkbox
+                        <RHFCheckbox
+                            control={control}
+                            name="newsletter"
                             label={t('Subscribe to newsletter')}
-                            checked={formData.newsletter}
-                            onChange={(e) =>
-                                handleCheckboxChange(
-                                    'newsletter',
-                                    e.target.checked
-                                )
-                            }
                             description={t(
                                 'Get weekly updates about new features and improvements'
                             )}
@@ -239,18 +198,7 @@ export default function ProfilePage() {
                     <Button
                         type="button"
                         variant="outlined"
-                        onClick={() => {
-                            setFormData({
-                                firstName: '',
-                                lastName: '',
-                                email: '',
-                                phone: '',
-                                bio: '',
-                                newsletter: false,
-                                emailNotifications: true,
-                            })
-                            setAccountType('personal')
-                        }}
+                        onClick={() => reset()}
                     >
                         {t('Reset')}
                     </Button>
