@@ -92,121 +92,54 @@ export function getChildFields(
 // FIELD TYPE DETECTION
 // ============================================
 
-export function isYesNoField(field: ProductKeyword): boolean {
-    // Explicit Y/N type indicators — always trust
-    if (field.keyworddatatype === 'YESNO') return true
-    if (field.keywordtype === 'YesNo') return true
-
-    // If keywordtype explicitly indicates a non-Y/N type, name patterns don't apply
-    const kwType = (field.keywordtype ?? '').toLowerCase()
-    const explicitNonYesNoTypes = [
-        'string',
-        'textbox',
-        'date',
-        'daterange',
-        'integer',
-        'decimal',
-        'number',
-        'textarea',
-        'list',
-    ]
-    if (explicitNonYesNoTypes.includes(kwType)) return false
-
-    // Name-based heuristics — only when keywordtype is ambiguous/empty
-    return (
-        field.keyword.startsWith('HAS') ||
-        field.keyword.startsWith('IS') ||
-        field.keyword.endsWith('FLAG') ||
-        field.keyword.includes('AFFECTED')
-    )
-}
-
-export function isCurrencyField(field: ProductKeyword): boolean {
-    return (
-        field.keyworddatatype === 'CURRENCY' ||
-        field.keyworddatatype === 'DECIMAL' ||
-        field.keyword.endsWith('_SI') ||
-        field.keyword.endsWith('_AMOUNT') ||
-        field.keyword.endsWith('_VALUE') ||
-        field.keyword.endsWith('_PRICE') ||
-        field.keyword.includes('_CVRAMT')
-    )
-}
-
-export function isDateField(field: ProductKeyword): boolean {
-    return (
-        field.keyworddatatype === 'DATE' ||
-        field.keyword.endsWith('_DATE') ||
-        field.keyword.includes('DATE')
-    )
-}
-
-export function isTextareaField(field: ProductKeyword): boolean {
-    return (
-        field.keyworddatatype === 'TEXTAREA' ||
-        field.keywordtype === 'Textarea' ||
-        field.keyword.includes('DESCRIPTION') ||
-        field.keyword.includes('DETAILS') ||
-        field.keyword.includes('NOTES') ||
-        field.keyword.includes('CONDITION') ||
-        field.keyword.includes('ARRANGEMENT') ||
-        field.keyword.includes('PRECAUTIONS')
-    )
-}
-
-export function isDateRangeField(field: ProductKeyword): boolean {
-    return field.keywordtype === 'DateRange'
-}
-
-export function isGenderField(field: ProductKeyword): boolean {
-    const kw = field.keyword?.toUpperCase() ?? ''
-    return kw.includes('GENDER') || kw === 'SEX' || kw.endsWith('_SEX')
-}
-
+/** Check if a field is a calculated age (AGE keyword with DOB parent) */
 export function isCalculatedAgeField(field: ProductKeyword): boolean {
     const kw = field.keyword?.toUpperCase() ?? ''
     const parent = field.parentkeyword?.toUpperCase() ?? ''
     return kw.includes('AGE') && parent.includes('DOB')
 }
 
-/** Field UI type union */
+/**
+ * Field UI type union
+ *
+ * Maps directly to API keywordtype values:
+ * - String  → text
+ * - List    → select
+ * - Flag    → yesno  (defaultvalue Y = truthy, N = falsy)
+ * - Bool    → yesno
+ * - Date    → date
+ * - Integer → integer
+ * - Decimal → number
+ */
 export type FieldUIType =
+    | 'text'
     | 'select'
     | 'yesno'
-    | 'currency'
     | 'date'
-    | 'daterange'
-    | 'textarea'
-    | 'number'
     | 'integer'
-    | 'text'
-    | 'gender'
-    | 'calculatedAge'
+    | 'number'
 
 /**
  * Determine the UI component type for a field
  *
  * Priority:
- * 1. Y/N patterns (name-based)
- * 2. Calculated age (AGE + DOB parent)
- * 3. Gender with options
- * 4. Y/N option values → toggle
- * 5. Regular dropdown (3+ options)
- * 6. Datasource-based dropdown
- * 7. keywordtype: Date, DateRange, Integer, Decimal
- * 8. Currency/textarea patterns
- * 9. Default: text
+ * 1. keywordtype: Flag, Bool → toggle
+ * 2. List with Y/N options → toggle
+ * 3. List / options / datasource → dropdown
+ * 4. keywordtype: Date, Integer, Decimal
+ * 5. Default: text (String and anything else)
  */
 export function getFieldUIType(
     field: ProductKeyword,
     hasOptions: boolean,
     options?: ProductKeywordValue[]
 ): FieldUIType {
-    if (isYesNoField(field)) return 'yesno'
-    if (isCalculatedAgeField(field)) return 'calculatedAge'
-    if (isGenderField(field) && hasOptions) return 'gender'
+    const kwType = (field.keywordtype ?? '').toLowerCase()
 
-    // Check if options are Y/N values → render as toggle
+    // Flag and Bool → toggle
+    if (kwType === 'flag' || kwType === 'bool') return 'yesno'
+
+    // List with Y/N option values → toggle instead of dropdown
     if (hasOptions && options) {
         const values = options.map((o) => o.keywordvalue?.toUpperCase() ?? '')
         const isYNOptions =
@@ -222,22 +155,14 @@ export function getFieldUIType(
 
     // Datasource-based dropdown
     if (field.chkfieldsource && field.fieldvaluedata?.length) return 'select'
-    if (field.keywordtype === 'List') return 'select'
+    if (kwType === 'list') return 'select'
 
-    const kwType = (field.keywordtype ?? '').toLowerCase()
-
-    if (kwType === 'daterange') return 'daterange'
+    // Typed fields
     if (kwType === 'date') return 'date'
     if (kwType === 'integer') return 'integer'
-    if (kwType === 'decimal' || kwType === 'number') {
-        const dataType = (field.keyworddatatype ?? '').toLowerCase()
-        if (dataType === 'integer') return 'integer'
-        return 'number'
-    }
+    if (kwType === 'decimal') return 'number'
 
-    if (isCurrencyField(field)) return 'currency'
-    if (isTextareaField(field)) return 'textarea'
-
+    // String and everything else → text
     return 'text'
 }
 
@@ -253,14 +178,6 @@ export function parseKeywordMetadata(
     } catch {
         return {}
     }
-}
-
-/** Get fields that have calculation formulas */
-export function getCalculatedFields(config: ProductConfig): ProductKeyword[] {
-    return config.keywords.filter((k) => {
-        const meta = parseKeywordMetadata(k)
-        return meta.formula || meta.calculation
-    })
 }
 
 // ============================================
@@ -504,8 +421,9 @@ export function evaluateDefaultValue(
         }
     }
 
-    // 4. Y/N field name pattern default
-    if (isYesNoField(field)) return 'N'
+    // 4. Flag/Bool fields default to 'N'
+    const kwType = (field.keywordtype ?? '').toLowerCase()
+    if (kwType === 'flag' || kwType === 'bool') return 'N'
 
     return ''
 }
@@ -532,13 +450,4 @@ export function getWizardSteps(config: ProductConfig): WizardStepConfig[] {
     }
 
     return []
-}
-
-/** Get fields for a wizard step */
-export function getStepFields(
-    config: ProductConfig,
-    step: WizardStepConfig
-): ProductKeyword[] {
-    if (step.sections.length === 0) return []
-    return getSectionFields(config, step.sections)
 }

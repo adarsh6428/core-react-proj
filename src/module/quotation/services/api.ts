@@ -7,15 +7,15 @@ import { api } from '@/services/http-client'
 
 import { buildDatasourceIndex } from './datasource-helpers'
 import type {
+    APIResponse,
+    CoverageSectionConfig,
+    FieldDependency,
+    IndexedDatasourceMap,
     ProductConfig,
     ProductConfigAPIResponse,
-    APIResponse,
     ProductKeyword,
     ProductKeywordValue,
-    FieldDependency,
     ValueDependency,
-    CoverageSectionConfig,
-    IndexedDatasourceMap,
 } from './types'
 
 /**

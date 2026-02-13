@@ -60,21 +60,13 @@ export {
     getSectionFields,
     getRootFields,
     getChildFields,
-    isYesNoField,
-    isCurrencyField,
-    isDateField,
-    isTextareaField,
-    isDateRangeField,
-    isGenderField,
     isCalculatedAgeField,
     getFieldUIType,
     parseKeywordMetadata,
-    getCalculatedFields,
     evaluateFormula,
     evaluateDateFormula,
     evaluateDefaultValue,
     getWizardSteps,
-    getStepFields,
 } from './field-utils'
 export type { FieldUIType, DefaultValueOption } from './field-utils'
 
@@ -91,7 +83,5 @@ export {
     getPolicyFields,
     getHistoryFields,
     getPageFields,
-    getFieldsGroupedByParent,
-    filterProposerData,
     PROPOSER_SECTIONS,
 } from './helpers'

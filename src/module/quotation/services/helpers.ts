@@ -169,39 +169,3 @@ export function getPageFields(
 ): ProductKeyword[] {
     return collectSectionFields(config, pageSections)
 }
-
-/** Get fields grouped by parent keyword */
-export function getFieldsGroupedByParent(
-    config: ProductConfig,
-    section: string
-): Record<string, ProductKeyword[]> {
-    const sectionFields = config.keywordsBySection?.get(section) ?? []
-    const grouped: Record<string, ProductKeyword[]> = { _root: [] }
-
-    for (const field of sectionFields) {
-        const parent = field.parentkeyword || '_root'
-        if (!grouped[parent]) grouped[parent] = []
-        grouped[parent].push(field)
-    }
-    // Already pre-sorted by keysequence from the index
-    return grouped
-}
-
-/** Filter formData to only include proposer-related fields */
-export function filterProposerData(
-    config: ProductConfig,
-    formData: Record<string, unknown>
-): Record<string, unknown> {
-    const proposerKeywords = new Set(
-        getProposerFields(config).map((k) => k.keyword.toUpperCase())
-    )
-
-    const filtered: Record<string, unknown> = {}
-    for (const [key, value] of Object.entries(formData)) {
-        if (proposerKeywords.has(key.toUpperCase())) {
-            filtered[key] = value
-        }
-    }
-
-    return filtered
-}

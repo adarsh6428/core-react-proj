@@ -16,11 +16,9 @@ import { DynamicSectionRenderer } from '../components/dynamic-section-renderer'
 import { Section } from '../components/section'
 import { StepHeader } from '../components/step-header'
 import { buildStepsFromConfig, getStepsForLob } from '../config'
-import { useProductConfig, ProductConfigProvider } from '../context'
+import { ProductConfigProvider, useProductConfig } from '../context'
 import { CoverageStep } from '../steps/coverage-step'
-import { PolicyInfoStep } from '../steps/policy-info-step'
 import { PremiumStep } from '../steps/premium-step'
-import { ProposerInfoStep } from '../steps/proposer-info-step'
 import { ReviewStep } from '../steps/review-step'
 import type { StepDefinition, WizardConfig } from '../types'
 
@@ -133,32 +131,9 @@ function renderStepByKey(
     const { key, sections } = step
 
     switch (key) {
-        case 'policyinfo':
-        case 'projectinfo':
-            return (
-                <PolicyInfoStep
-                    formData={formData}
-                    updateFormData={updateFormData}
-                    errorFields={errorFields}
-                    readOnly={readOnly}
-                    sections={sections}
-                />
-            )
-
         case 'coverage':
             return (
                 <CoverageStep
-                    formData={formData}
-                    updateFormData={updateFormData}
-                    errorFields={errorFields}
-                    readOnly={readOnly}
-                    sections={sections}
-                />
-            )
-
-        case 'proposer':
-            return (
-                <ProposerInfoStep
                     formData={formData}
                     updateFormData={updateFormData}
                     errorFields={errorFields}

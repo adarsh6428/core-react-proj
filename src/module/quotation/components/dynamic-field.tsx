@@ -2,20 +2,19 @@
  * DynamicField — Renders a form field dynamically based on ProductKeyword definition
  *
  * Maps API keywordtype to the project's component library:
- * - TextBox → TextField
- * - List (2 Y/N) → Toggle
- * - List (3+) → Dropdown
- * - Decimal/Integer → TextField (number/amount)
- * - Date → DatePicker
- * - TextArea → Textarea
- * - DateRange → Read-only text
+ * - String           → TextField (text)
+ * - List (Y/N opts)  → Toggle
+ * - List (3+)        → Dropdown
+ * - Flag / Bool      → Toggle
+ * - Integer          → TextField (digits only)
+ * - Decimal          → TextField (number with decimals)
+ * - Date             → DatePicker
  */
 import {
     DatePicker,
     Dropdown,
     FormControl,
     TextField,
-    Textarea,
     Toggle,
 } from '@nvest-solutions/common-react-components'
 import { memo, useMemo } from 'react'
@@ -95,7 +94,6 @@ function DynamicFieldComponent({
                 </div>
             )
 
-        case 'gender':
         case 'select':
             return (
                 <FormControl
@@ -161,50 +159,6 @@ function DynamicFieldComponent({
             )
         }
 
-        case 'daterange':
-            return (
-                <FormControl id={id} label={label}>
-                    <div className="flex h-10 items-center rounded-md border border-border bg-muted px-3 text-sm text-muted-foreground">
-                        {value || '-'}
-                    </div>
-                </FormControl>
-            )
-
-        case 'calculatedAge':
-            return (
-                <FormControl id={id} label={label}>
-                    <div className="flex h-10 items-center rounded-md border border-border bg-muted px-3 text-sm font-medium text-foreground">
-                        {value ? `${value} years` : '-'}
-                    </div>
-                </FormControl>
-            )
-
-        case 'currency':
-            return (
-                <FormControl
-                    id={id}
-                    label={label}
-                    required={required}
-                    error={error}
-                >
-                    <TextField
-                        id={id}
-                        fieldType="amount"
-                        value={value}
-                        onChange={(e) => {
-                            const numericValue = e.target.value.replace(
-                                /[^\d]/g,
-                                ''
-                            )
-                            onChange(numericValue)
-                        }}
-                        placeholder={`Enter ${label.toLowerCase()}`}
-                        disabled={isDisabled}
-                        aria-invalid={!!error}
-                    />
-                </FormControl>
-            )
-
         case 'integer':
             return (
                 <FormControl
@@ -260,27 +214,6 @@ function DynamicFieldComponent({
                         placeholder={`Enter ${label.toLowerCase()}`}
                         min={field.keyminvalue}
                         max={field.keymaxvalue}
-                        disabled={isDisabled}
-                        aria-invalid={!!error}
-                    />
-                </FormControl>
-            )
-
-        case 'textarea':
-            return (
-                <FormControl
-                    id={id}
-                    label={label}
-                    required={required}
-                    error={error}
-                    className="col-span-full"
-                >
-                    <Textarea
-                        id={id}
-                        value={value}
-                        onChange={(e) => onChange(e.target.value)}
-                        placeholder={`Enter ${label.toLowerCase()}`}
-                        maxLength={field.maxlength ?? undefined}
                         disabled={isDisabled}
                         aria-invalid={!!error}
                     />
