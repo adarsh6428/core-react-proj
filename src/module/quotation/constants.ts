@@ -15,15 +15,22 @@ export const API_HEADERS = {
 } as const
 
 /** Default company code */
-export const DEFAULT_COMPANY_CODE = 'KIWI'
+export const DEFAULT_COMPANY_CODE = 'LIBERTYGEN'
 
 /** Default product config request parameters */
 export const DEFAULT_REQUEST_PARAMS = {
-    riderid: '0',
     prodtype: 'PRODUCT',
     transactioncode: 'ISSU',
     calcstep: 'NBQUOTE',
-    fkkeywordgroupid: '',
+    appcode: 'INSURANCEAPP',
+    inforequired: {
+        PRODUCTCOVERAGEMAP: '',
+        PRODUCTCOVERAGERISKMAP: '',
+        PRODUCTRISKITEMMAP: '',
+    },
+    templatelist: {
+        PRODINPUT: [] as string[],
+    },
 } as const
 
 /**
@@ -33,9 +40,10 @@ export const DEFAULT_REQUEST_PARAMS = {
  * Final routing strategy TBD.
  */
 export const ACTIVE_PRODUCT = {
-    productId: '35002',
-    lob: 'GHI',
-    sublob: 'GMC',
-    productName: 'Group Mediclaim',
-    companycode: 'KIWI',
+    productId: '40002',
+    lob: 'ENGR',
+    sublob: 'CAR',
+    productName: 'CAR',
+    companycode: 'LIBERTYGEN',
+    rolecode: 'UW',
 } as const

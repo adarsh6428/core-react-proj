@@ -34,7 +34,8 @@ export default function Quotation() {
             parseInt(ACTIVE_PRODUCT.productId, 10),
             ACTIVE_PRODUCT.lob,
             ACTIVE_PRODUCT.sublob,
-            ACTIVE_PRODUCT.companycode
+            ACTIVE_PRODUCT.companycode,
+            ACTIVE_PRODUCT.rolecode
         )
             .then(setConfig)
             .catch((err) =>

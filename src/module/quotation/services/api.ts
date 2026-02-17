@@ -11,6 +11,8 @@ import {
 
 import { api } from '@/services/http-client'
 
+import { DEFAULT_REQUEST_PARAMS } from '../constants'
+
 interface APIEnvelope<T> {
     statusCode: number
     statusMsg?: string
@@ -25,18 +27,21 @@ export async function fetchProductConfig(
     productId: number,
     lob: string,
     sublob: string,
-    companycode: string
+    companycode: string,
+    rolecode: string
 ): Promise<ProductConfig> {
     const requestBody = {
-        productid: String(productId),
-        riderid: '0',
-        prodtype: 'PRODUCT',
+        productid: productId,
+        prodtype: DEFAULT_REQUEST_PARAMS.prodtype,
         lob,
         sublob,
-        transactioncode: 'ISSU',
-        calcstep: 'NBQUOTE',
+        transactioncode: DEFAULT_REQUEST_PARAMS.transactioncode,
+        calcstep: DEFAULT_REQUEST_PARAMS.calcstep,
         companycode,
-        fkkeywordgroupid: '',
+        inforequired: DEFAULT_REQUEST_PARAMS.inforequired,
+        inputparams: { rolecode },
+        templatelist: DEFAULT_REQUEST_PARAMS.templatelist,
+        appcode: DEFAULT_REQUEST_PARAMS.appcode,
     }
 
     const response = await api.post<APIEnvelope<ProductConfigAPIResponse>>(
